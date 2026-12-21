@@ -58,90 +58,91 @@ Do it in this order. Parts 1 and 2 are in Microsoft, 3 and 4 in Google.
 
 ## Part 1. Power BI: the "Behaviour" model (nightly)
 
-Everything nightly comes from the attendance data (id, last name, first name, year, tutor group, date, period, class, lesson code, subject), 4s included. Power Query does the filtering and counting, so the flow only has to read three small tables, each well under Power Automate's 100,000-row limit for one query. Paste the code blocks as they are: the only thing you may need to change is the column names in **BehaviourAll** (the words on the left of each pair).
+Built in the browser (powerbi.com), straight from Synergy's data access feed. Synergy's two entities used: **GetAttendanceLessons** (StudentId, LastName, FirstName, Year, TutorGroup, Date, Period, Class, Code, Comment, MinutesLate: one row per student per lesson, 4s included) and **Students** (StudentId, Admission Number, FirstName, LastName, YearGroup, RegGroup, SEND, PP and more). Power Query does the filtering and counting, so each table the flow reads is well under Power Automate's 100,000-row limit. Paste each block whole; no M to write.
 
-1. Open the Attendance `.pbix` in Power BI Desktop. **File → Save as** → `Behaviour.pbix`. (The Attendance report stays as it is.)
-2. **Home → Transform data**. In the Queries list, note the name of the query that holds the attendance rows (below it's `Attendance`).
-3. **New Source → Blank Query**, rename it **BehaviourAll**, **Home → Advanced Editor**, replace everything with:
+1. **Connect**: powerbi.com → **Create → Get data → OData**. URL: the Synergy data access address. Connection: **Create new connection**, **Basic** with the Synergy data access login, privacy **Organizational**. In the Navigator tick **GetAttendanceLessons** and **Students** → **Transform data**.
+2. Rename them (right-click → Rename) **Attendance** and **StudentInfo**.
+3. For each query below: **Home → Get data → Blank query**, rename it, **Home → Advanced editor**, replace everything with the block, **OK**.
+4. Right-click **Attendance**, **StudentInfo** and **BehaviourBase** → untick **Enable load**. Codes, Lessons and Students stay loaded.
+
+**BehaviourBase** (the last 21 days, Years 7 to 11):
+```
+let
+    Source = Attendance,
+    Since = Date.AddDays(Date.From(DateTime.LocalNow()), -20),
+    Recent = Table.SelectRows(Source, each Date.From([Date]) >= Since),
+    Kept = Table.SelectColumns(Recent, {"StudentId", "Year", "Date", "Period", "Class", "Code"}),
+    Renamed = Table.RenameColumns(Kept, {{"StudentId", "id"}, {"Year", "year"}, {"Date", "date"}, {"Period", "period"}, {"Class", "class"}, {"Code", "lesson code"}}),
+    Typed = Table.TransformColumns(Renamed, {
+        {"id", each Text.From(_), type text}, {"year", each Text.From(_), type text}, {"date", each Date.From(_), type date},
+        {"period", each Text.From(_), type text}, {"class", each Text.From(_), type text},
+        {"lesson code", each Text.Upper(Text.Trim(Text.From(_ ?? ""))), type text}}),
+    Years7to11 = Table.SelectRows(Typed, each List.Contains({"7", "8", "9", "10", "11"}, Text.Select([year] ?? "", {"0".."9"})))
+in
+    Years7to11
+```
+**Codes** (every code except 4):
+```
+let
+    Source = BehaviourBase,
+    Not4 = Table.SelectRows(Source, each [lesson code] <> "4" and [lesson code] <> ""),
+    Codes = Table.SelectColumns(Not4, {"id", "date", "period", "class", "lesson code"})
+in
+    Codes
+```
+**Lessons** (one row per lesson, how many of each code, 4s included):
+```
+let
+    Source = BehaviourBase,
+    n = (t, c) => List.Count(List.Select(t[lesson code], each _ = c)),
+    Lessons = Table.Group(Source, {"date", "period", "class"}, {
+        {"students", each Table.RowCount(_), Int64.Type},
+        {"n6", each n(_, "6"), Int64.Type}, {"n5", each n(_, "5"), Int64.Type}, {"n4", each n(_, "4"), Int64.Type},
+        {"n3", each n(_, "3"), Int64.Type}, {"n2", each n(_, "2"), Int64.Type}, {"n1", each n(_, "1"), Int64.Type},
+        {"n0", each n(_, "0"), Int64.Type}, {"nL", each n(_, "L"), Int64.Type}, {"nN", each n(_, "N"), Int64.Type}})
+in
+    Lessons
+```
+**Students** (Years 7 to 11 with a lesson in the last 3 weeks, with SEND, PP and the admission number):
+```
+let
+    Source = StudentInfo,
+    Kept = Table.SelectColumns(Source, {"StudentId", "Admission Number", "FirstName", "LastName", "YearGroup", "RegGroup", "SEND", "PP"}),
+    Renamed = Table.RenameColumns(Kept, {{"StudentId", "id"}, {"Admission Number", "adno"}, {"FirstName", "first name"}, {"LastName", "last name"},
+        {"YearGroup", "year"}, {"RegGroup", "tutor group"}, {"SEND", "sen"}, {"PP", "pp"}}),
+    Typed = Table.TransformColumns(Renamed, {{"id", each Text.From(_), type text}, {"adno", each Text.From(_), type text},
+        {"year", each Text.From(_), type text}, {"sen", each Text.From(_), type text}, {"pp", each Text.From(_), type text}}),
+    Years7to11 = Table.SelectRows(Typed, each List.Contains({"7", "8", "9", "10", "11"}, Text.Select([year] ?? "", {"0".."9"}))),
+    Current = List.Buffer(List.Distinct(BehaviourBase[id])),
+    OnRoll = Table.SelectRows(Years7to11, each List.Contains(Current, [id]))
+in
+    OnRoll
+```
+The app reads SEND and PP values such as Y, Yes, True, K, E or EHCP as yes, and blank, N, No, False or None as no. With the admission number in this table, an **Adno** column in the student timetable export matches every student exactly.
+
+5. **Create a semantic model only**, name **Behaviour**, in the Attendance workspace. Then the model's **⋯ → Settings**: Data source credentials (the Basic connection) and **Scheduled refresh** daily at **20:30**. You need Build permission for Power Automate. To change a query later: open the model → **Open data model** → **Transform data**.
+6. **If the web editor refuses**: workspace **New → Dataflow (Gen1) → Add new tables → OData**, same steps and blocks (on Pro, the helper queries must have load off, or they count as Premium-only computed tables), save as **Behaviour data**, refresh 20:00. Then **Create → Get data → Dataflows**, pick Codes, Lessons and Students → **Create a semantic model only** named **Behaviour**, refresh 20:30.
+7. **Optional, codes after each period**: a second model **Behaviour today** made the same way, with BehaviourBase's `Recent` line changed to `each Date.From([Date]) = Date.From(DateTime.LocalNow())` and no Students. No scheduled refresh: the daytime flow refreshes it (Part 3, step 9).
+8. **One-off history** (go-live only, so trends work from day one), in Behaviour, load on, then delete after the history flow has run:
    ```
    let
-       Source = Attendance,
-       // left = your column name, right = the name the app expects. Change only the left-hand words.
-       Names = {
-           {"id", "id"}, {"first name", "first name"}, {"last name", "last name"}, {"year", "year"},
-           {"tutor group", "tutor group"}, {"date", "date"}, {"period", "period"}, {"class", "class"},
-           {"lesson code", "lesson code"}, {"subject", "subject"}},
-       Renamed = Table.RenameColumns(Source, List.Select(Names, each _{0} <> _{1})),
-       Kept = Table.SelectColumns(Renamed, {"id", "first name", "last name", "year", "tutor group", "date", "period", "class", "lesson code", "subject"}),
-       Typed = Table.TransformColumnTypes(Kept, {{"date", type date}, {"lesson code", type text}, {"id", type text}, {"period", type text}, {"year", type text}}),
-       Trimmed = Table.TransformColumns(Typed, {{"lesson code", each Text.Upper(Text.Trim(_ ?? "")), type text}}),
-       Years7to11 = Table.SelectRows(Trimmed, each List.Contains({"7", "8", "9", "10", "11"}, Text.Select([year] ?? "", {"0".."9"})))
-   in
-       Years7to11
-   ```
-   Right-click it → untick **Enable load** (it's a building block, not a table).
-4. **BehaviourBase** (Blank Query, Advanced Editor), also **Enable load** off. The last 21 days:
-   ```
-   let
-       Source = BehaviourAll,
-       Last21Days = Table.SelectRows(Source, each [date] >= Date.AddDays(Date.From(DateTime.LocalNow()), -20))
-   in
-       Last21Days
-   ```
-5. **Codes** (load on): every code except 4.
-   ```
-   let
-       Source = BehaviourBase,
-       Not4 = Table.SelectRows(Source, each [lesson code] <> "4"),
-       Codes = Table.SelectColumns(Not4, {"id", "date", "period", "class", "lesson code", "subject"})
-   in
-       Codes
-   ```
-6. **Lessons** (load on): one row per lesson with how many of each code, 4s included.
-   ```
-   let
-       Source = BehaviourBase,
-       n = (t, c) => List.Count(List.Select(t[lesson code], each _ = c)),
-       Lessons = Table.Group(Source, {"date", "period", "class"}, {
-           {"students", each Table.RowCount(_), Int64.Type},
-           {"n6", each n(_, "6"), Int64.Type}, {"n5", each n(_, "5"), Int64.Type}, {"n4", each n(_, "4"), Int64.Type},
-           {"n3", each n(_, "3"), Int64.Type}, {"n2", each n(_, "2"), Int64.Type}, {"n1", each n(_, "1"), Int64.Type},
-           {"n0", each n(_, "0"), Int64.Type}, {"nL", each n(_, "L"), Int64.Type}, {"nN", each n(_, "N"), Int64.Type}})
-   in
-       Lessons
-   ```
-7. **Students** (load on): everyone in Years 7 to 11 with their latest tutor group, plus SEN and PP. Change `StudentInfo`, `sen flag` and `pp flag` to the table and columns that hold the flags; if the flags are already in the attendance table, delete the `WithFlags` and `Flags` lines and add `"sen flag", "pp flag"` to `Kept` in step 3 and to the list in `Latest`.
-   ```
-   let
-       Source = BehaviourAll,
-       Newest = Table.Buffer(Table.Sort(Source, {{"date", Order.Descending}})),
-       Latest = Table.Distinct(Table.SelectColumns(Newest, {"id", "first name", "last name", "year", "tutor group"}), {"id"}),
-       WithFlags = Table.NestedJoin(Latest, {"id"}, StudentInfo, {"id"}, "info", JoinKind.LeftOuter),
-       Flags = Table.ExpandTableColumn(WithFlags, "info", {"sen flag", "pp flag"}, {"sen", "pp"})
-   in
-       Flags
-   ```
-   The app reads Y, Yes, True, 1, K, E or EHCP as yes; anything else (blank, N) as no.
-8. **Close & Apply**. Check the row counts in the Data view: Codes a few thousand to 15,000, Lessons about 4,000, Students about 1,500.
-9. **Publish** to the same workspace as Attendance. In the service, on the **Behaviour** semantic model: **Settings → Data source credentials** (Basic, same as Attendance), **Refresh → Scheduled refresh** on, daily at **20:30** (London time). The flow runs at 21:30. Give yourself **Build** permission if you're not the owner.
-10. **Optional, codes after each period**: **File → Save as** `Behaviour today.pbix`, change BehaviourBase's filter line to `each [date] = Date.From(DateTime.LocalNow())`, delete Students, Close & Apply, publish. No scheduled refresh: the daytime flow refreshes it (Part 3, step 9). This only helps if the source gives Power BI today's codes when it refreshes.
-11. **One-off history** (go-live only, so trends work from day one), in Behaviour: a query **HistoryWeekly** from BehaviourAll (no 21-day filter), codes other than 4, doubles merged, counted per week:
-   ```
-   let
-       Source = Table.SelectRows(BehaviourAll, each [lesson code] <> "4"),
+       Source = Table.SelectRows(Attendance, each List.Contains({"7", "8", "9", "10", "11"}, Text.Select(Text.From([Year] ?? ""), {"0".."9"}))),
+       Typed = Table.TransformColumns(Table.SelectColumns(Source, {"StudentId", "Date", "Period", "Class", "Code"}),
+           {{"StudentId", each Text.From(_), type text}, {"Date", each Date.From(_), type date}, {"Period", each Text.From(_), type text}, {"Code", each Text.Upper(Text.Trim(Text.From(_ ?? ""))), type text}}),
        Digits = (t) => Text.Select(t ?? "", {"0".."9"}),
-       Firsts = Table.Distinct(Table.SelectRows(Table.AddColumn(Table.SelectColumns(BehaviourAll, {"date", "class", "period"}), "p", each Digits([period])), each [p] = "2" or [p] = "4"), {"date", "class", "p"}),
-       WithP = Table.AddColumn(Source, "p", each Digits([period])),
+       Firsts = Table.Distinct(Table.SelectRows(Table.AddColumn(Table.SelectColumns(Typed, {"Date", "Class", "Period"}), "p", each Digits([Period])), each [p] = "2" or [p] = "4"), {"Date", "Class", "p"}),
+       Not4 = Table.SelectRows(Typed, each [Code] <> "4" and [Code] <> ""),
+       WithP = Table.AddColumn(Not4, "p", each Digits([Period])),
        WithPrev = Table.AddColumn(WithP, "prev", each if [p] = "3" then "2" else if [p] = "5" then "4" else null),
-       Joined = Table.NestedJoin(WithPrev, {"date", "class", "prev"}, Firsts, {"date", "class", "p"}, "d", JoinKind.LeftOuter),
+       Joined = Table.NestedJoin(WithPrev, {"Date", "Class", "prev"}, Firsts, {"Date", "Class", "p"}, "d", JoinKind.LeftOuter),
        Keyed = Table.AddColumn(Joined, "slot", each if Table.RowCount([d]) > 0 then [prev] else [p]),
-       Week = Table.AddColumn(Keyed, "week_start", each Date.StartOfWeek([date], Day.Monday), type date),
-       OneEach = Table.Distinct(Week, {"id", "date", "class", "slot", "lesson code"}),
-       Counted = Table.Group(OneEach, {"week_start", "id", "class", "lesson code"}, {{"count", each Table.RowCount(_), Int64.Type}})
+       Week = Table.AddColumn(Keyed, "week_start", each Date.StartOfWeek([Date], Day.Monday), type date),
+       OneEach = Table.Distinct(Week, {"StudentId", "Date", "Class", "slot", "Code"}),
+       Counted = Table.Group(OneEach, {"week_start", "StudentId", "Class", "Code"}, {{"count", each Table.RowCount(_), Int64.Type}})
    in
        Counted
    ```
-   Refresh once, run the history flow, then delete it.
+   Name it **HistoryWeekly**.
 
 ## Part 2. Timetables and staff (when they change)
 

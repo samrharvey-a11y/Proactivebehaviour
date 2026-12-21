@@ -126,11 +126,13 @@ function parseStudentTT_(rows, students) {
     add(n + '|' + y + '|' + String(s.form).toLowerCase(), s.student_id); add(n + '|' + y, s.student_id); });
   const key = r => { const n = nm(r[iName]), y = yearNum_(r[iYear]), k1 = n + '|' + y + '|' + String(iReg >= 0 ? r[iReg] : '').toLowerCase();
     return byKey[k1] && !dup[k1] ? k1 : n + '|' + y; };
-  const ids = new Set(students.map(s => String(s.student_id)));
+  const ids = new Set(students.map(s => String(s.student_id))), byAdno = {};
+  students.forEach(s => { if (s.adno) byAdno[String(s.adno).trim()] = s.student_id; });
   const out = []; let unmatched = 0, ambiguous = 0;
   rows.slice(hi + 1).forEach(r => {
     if (!r.some(c => c)) return;
     let id = iId >= 0 ? String(r[iId]).trim() : '';
+    if (id && byAdno[id]) id = byAdno[id];
     if (!id || !ids.has(id)) {
       const k = key(r);
       if (dup[k]) { ambiguous++; return; }

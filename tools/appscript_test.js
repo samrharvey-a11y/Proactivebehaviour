@@ -123,9 +123,9 @@ function flowRun(stamp, lastDay, opts = {}) {
   const files = {
     codes: T('Attendance', ['id', 'last name', 'first name', 'year', 'tutor group', 'date', 'period', 'class', 'lesson code', 'subject'],
       readDD('lesson_codes_raw.csv').filter(r => win.includes(r.date)).map(r => { const st = STU[r.student_id]; return [sid(r.student_id), st.last_name, st.first_name, st.year, reg(st), r.date + 'T00:00:00', r.period, code_[r.class_id], r.code, CL[r.class_id].subject]; })),
-    students: T('Students', ['id', 'last name', 'first name', 'year', 'tutor group', 'sen', 'pupil premium'], readDD('students.csv').map(r => [sid(r.student_id), r.last_name, r.first_name, 'Year ' + r.year, reg(r), r.sen, r.pupil_premium]))
+    students: T('Students', ['id', 'adno', 'last name', 'first name', 'year', 'tutor group', 'sen', 'pp'], readDD('students.csv').map(r => [sid(r.student_id), 'A' + sid(r.student_id), r.last_name, r.first_name, 'Year ' + r.year, reg(r), r.sen === 'True' ? 'K - SEN Support' : 'N - No Special Educational Need', r.pupil_premium]))
   };
-  files.students.push(['999999', 'Sixth', 'Former', 'Year 12', '12ABC', '', '']);   // Year 12: must be left out
+  files.students.push(['999999', 'A999999', 'Sixth', 'Former', 'Year 12', '12ABC', '', '']);   // Year 12: must be left out
   files.codes.push(['999999', 'Sixth', 'Former', '12', '12ABC', win[win.length - 1] + 'T00:00:00', 'P1', '12a/Ma1', '2', 'Maths']);
   if (opts.cut) files.codes = files.codes.slice(0, opts.cut);
   Object.entries(files).forEach(([k, rows]) => importFolder.createFile('behaviour-' + k + '-' + stamp + '.csv', '\uFEFF' + toCsv(rows)));
