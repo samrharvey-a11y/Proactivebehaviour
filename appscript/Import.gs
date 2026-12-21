@@ -9,7 +9,7 @@ const CODES_HEAD = ['date', 'period', 'class_id', 'student_id', 'staff_id', 'cod
 const HEADS = {
   codes: CODES_HEAD, lessons: LESSON_HEAD, timetable: ['class_id', 'day', 'period', 'staff_id', 'room'],
   classes: ['class_id', 'subject', 'department', 'year', 'set', 'teacher_id', 'room'], classstudents: ['class_id', 'student_id'],
-  students: ['student_id', 'first_name', 'last_name', 'year', 'form', 'sen', 'pupil_premium'],
+  students: ['student_id', 'first_name', 'last_name', 'year', 'form', 'sen', 'pupil_premium', 'adno'],
   staff: ['staff_id', 'title', 'first_name', 'last_name', 'email', 'department'], forms: ['form', 'year', 'tutor_id', 'room']
 };
 

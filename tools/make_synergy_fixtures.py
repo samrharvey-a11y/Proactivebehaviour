@@ -45,7 +45,7 @@ ws.append(['General Student List as of 25/11/2026']); ws.append([])
 ws.append((['Adno'] if with_id else []) + ['Full Name', 'Year Group', 'Reg Group'] + [f'Class {i}' for i in range(1, 27)])
 for s in rows('students.csv'):
     reg = s['year'] + forms[s['form']]['tutor_id']
-    ws.append(([s['student_id'][1:]] if with_id else []) + [f"{s['last_name']}, {s['first_name']}", f"Year {s['year']}", reg] + members[s['student_id']])
+    ws.append((['A' + s['student_id'][1:]] if with_id else []) + [f"{s['last_name']}, {s['first_name']}", f"Year {s['year']}", reg] + members[s['student_id']])
 wb.save(os.path.join(out, 'SS TT.xlsx'))
 
 import json, re

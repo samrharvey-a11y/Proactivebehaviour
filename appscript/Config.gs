@@ -73,6 +73,7 @@ const FILES = {
   students: { tab: 'Students', need: ['student_id', 'first_name', 'last_name', 'year', 'form'],
     cols: { student_id: ID_COL, first_name: /^(firstname|forename|preferredforename|legalforename)$/,
       last_name: /^(lastname|surname|familyname|preferredsurname)$/, year: /^(year|yeargroup|ncyear)$/, form: /^(tutorgroup|reggroup|regroup|form|reg)$/,
+      adno: /^(adno|admissionnumber|admissionno)$/,
       sen: /^(sen|send|senstatus|senneed)$/, pupil_premium: /^(pupilpremium|pp|disadvantaged|da)$/ } }
 };
 
