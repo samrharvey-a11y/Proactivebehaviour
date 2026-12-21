@@ -583,6 +583,8 @@ const nowLabel = ()=>`${st.day} ${Data.dateLabel(Data.dayIndex(st.day)).split(' 
 function renderMock(){
   const people = Data.allStaff().filter(ROLES[st.role].pick).sort((a,b)=>a.last.localeCompare(b.last));
   const desc = s=>st.role==='tutor'?`Tutor ${s.tutorForm}`:s.roles.includes('Learning Leader')?`LL Year ${s.year}`:s.roles.includes('Head of Department')?`HoD ${s.dept}`:s.slt?s.slt:s.dept;
+  const mini = st.mockMin===undefined ? window.innerWidth<=1180 : st.mockMin;
+  if(mini){ $('#mock').innerHTML = `<span class="lab">Mock-up</span><span>${esc(ROLES[st.role].label)} · ${esc(me().name)} · ${esc(st.day)} ${esc(st.period)}${isAdmin()?' · Admin':''}</span><span class="sp"></span><a data-act="mockmin" data-v="0">Change ▾</a>`; return; }
   $('#mock').innerHTML = `<span class="lab">Mock-up</span>
     <div class="grp">View as ${Object.entries(ROLES).map(([k,r])=>`<button class="r ${st.role===k?'on':''}" data-act="role" data-v="${k}">${r.label}</button>`).join('')}</div>
     <select data-ch="who">${people.map(s=>`<option value="${s.id}" ${s.id===st.who?'selected':''}>${esc(s.name)} · ${esc(desc(s))}</option>`).join('')}</select>
@@ -591,7 +593,7 @@ function renderMock(){
       <select data-ch="day">${Data.DAYS.map(d=>`<option ${d===st.day?'selected':''}>${d}</option>`).join('')}</select>
       <select data-ch="period">${['Form',...Data.PERIODS].map(p=>`<option ${p===st.period?'selected':''}>${p}</option>`).join('')}</select></div>
     <label style="display:flex;gap:5px;align-items:center;cursor:pointer" title="Admins see the Settings tab"><input type="checkbox" data-ch="admin" ${isAdmin()?'checked':''}>Admin</label>
-    ${window.self!==window.top?'':'<a href="tablet.html">Tablet view</a>'}<a data-act="reset">Reset demo data</a>`;
+    ${window.self!==window.top?'':'<a href="tablet.html">Tablet view</a>'}<a data-act="reset">Reset demo data</a><a data-act="mockmin" data-v="1" title="Fold this bar">▴</a>`;
 }
 function renderHeader(){
   const m=me(), tabs=tabsFor();
@@ -1525,6 +1527,7 @@ document.addEventListener('click', e=>{
     case 'period': st.period=v; break;
     case 'yr': st.yr=v; break;
     case 'pday': st.pday=v; break;
+    case 'mockmin': st.mockMin=v==='1'; break;
     case 'vexport': { const sid=st.vs, S=Data.student(sid), E=vaultEntries(sid), cms=Data.comments().filter(c=>c.student===sid&&c.ref);
       const rowsOf=e=>[[e.at.slice(0,10), e.at.slice(11,16), VKINDS[e.k][0], e.title, e.k==='request'?'':tname(e.who), e.meta, e.note||'', e.status?e.status[1]:'', e.reply||''],
         ...cms.filter(c=>c.ref===e.id).map(c=>[c.at.slice(0,10), c.at.slice(11,16), 'Comment', 'Comment on: '+e.title, tname(c.staff), '', c.text, '', ''])];
