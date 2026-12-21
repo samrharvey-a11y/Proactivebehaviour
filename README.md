@@ -12,12 +12,16 @@ Open `index.html` (works offline too). Use the dark bar at the top to switch pro
 | `tablet.html` | The app inside an iPad mini frame |
 | `data.js` | Dummy data packed for the app (generated) |
 | `tools/build_data.py` | Rebuilds `data.js` from `dummy-data/` (`python3 tools/build_data.py`) |
+| `appscript/` | The Google Apps Script version and its set-up plan |
+| `tools/build_appscript.py`, `tools/appscript_test.js` | Copy the page into `appscript/`, and test the Apps Script code against the dummy data in Node |
 | `dummy-data/` | Simulated school data and its generator |
 
 ## Moving to Apps Script
-Views only read data through the `Data` object at the top of the script in `index.html`. To go live, replace it with
-`google.script.run` calls that return the same shapes from the Drive import, and save actions, delegations and drop-ins to a Sheet
-instead of the browser.
+The live version is in [`appscript/`](appscript/README.md), with the step-by-step set-up (Power BI, Power Automate, Drive, Apps Script).
+Views only read data through the `Data` object at the top of the script in `index.html`; in Apps Script the server fills it with the same shapes
+from the nightly Drive import, and what staff log is saved to a shared Google Sheet instead of the browser. That code only switches on when
+Apps Script serves the page (`window.PBM_LIVE`), so this mock-up works exactly as before. After changing `index.html`, run
+`python3 tools/build_appscript.py` to refresh `appscript/Index.html`, and `node tools/appscript_test.js` to test the import against the dummy data.
 
 ## Definitions used
 - **Warnings** = codes 3, 2, 1 and 0. 4s are the default and never shown.
