@@ -192,6 +192,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .act.pos{border-color:#bfe0cb;color:var(--ok)}
 .act.pos:hover:not(:disabled){background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
 .act:disabled{opacity:.4;cursor:not-allowed}
+.act.on,.act.on:hover:not(:disabled){background:var(--red);border-color:var(--red);color:#fff}
+.act.pos.on,.act.pos.on:hover:not(:disabled){background:var(--ok);border-color:var(--ok);color:#fff}
 .panel.asked{border-left:4px solid var(--gold)}
 .panel.asked.quiet{border-left-color:var(--ok);padding-bottom:6px}
 .askgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
@@ -644,6 +646,9 @@ function renderHeader(){
    ===================================================================== */
 const dIdx = (wk,day)=>25+5*wk+Data.DAYS.indexOf(day);
 const isPool = r=>!r.to_staff_id;
+const picked = ()=>st.pick||(st.pick=[]);
+const actRow = (label,cls,list,pos,ctx,extra='')=>`<div class="actrow"><span class="lab ${cls}">${label}</span><div class="acts">${list.map(a=>`<button class="act ${pos?'pos':''} ${picked().includes(a)?'on':''}" data-act="actpick" data-ctx="${ctx}" ${extra} data-v="${esc(a)}">${picked().includes(a)?'✓ ':''}${esc(a)}</button>`).join('')}</div></div>`;
+const recordBtn = (act, n, extra='')=>{ const k=picked().length; return `<div class="row" style="margin-top:8px"><span class="sp"></span><button class="btn primary" data-act="${act}" ${extra} ${k&&n?'':'disabled'}>Record${k&&n?` for ${n} student${n>1?'s':''}`:''}</button></div>`; };
 function viewLessons(){
   const wk = st.wk||0, todayDay = st.day;
   const slots = Data.DAYS.flatMap(day=>Data.PERIODS.map(p=>({day,p,s:Data.staffSlot(st.who,day,p)}))).filter(x=>x.s);
@@ -674,7 +679,7 @@ function viewLessons(){
         <small>${tags(S)||'&nbsp;'}${got?` <span class="pill ok" style="padding:0 6px;font-size:10.5px">✓ ${got}</span>`:''}</small>
         ${neg?`<span class="neg" title="Warnings in this class, last 3 weeks">${neg}</span>`:''}</div>`; }).join('');
     const n = st.sel.size, set = Data.settings(), isToday = L.wk===0 && L.day===todayDay;
-    const row = (label,cls,list,pos)=>`<div class="actrow"><span class="lab ${cls}">${label}</span><div class="acts">${list.map(a=>`<button class="act ${pos?'pos':''}" data-act="log" data-v="${esc(a)}" ${n?'':'disabled'}>${esc(a)}</button>`).join('')}</div></div>`;
+    const row = (label,cls,list,pos)=>actRow(label,cls,list,pos,'lesson');
     mid = `<div class="panel">
       <div class="ph"><div><div class="eyebrow">${esc(Data.dateLabel(d))} · ${L.p} · ${periodTime(L.p)} · Room ${esc(room)}</div>
         <h2 style="font-weight:700;font-size:22px">${esc(C.code)} <span class="muted" style="font:400 14px system-ui">${esc(C.subject)}, ${Data.members(C.id).length} students</span></h2></div>
@@ -688,6 +693,7 @@ function viewLessons(){
         ${row('Praise','pos',set.praise,true)}
         ${row('Sanctions','neg',set.sanctions,false)}
         <textarea data-ch="note" rows="2" style="margin-top:8px" placeholder="Note (optional)">${esc(st.note)}</textarea>
+        ${recordBtn('log', n)}
       </div></div>`;
   }
   return `<div class="pagehead"><div><div class="eyebrow">${esc(nowLabel())}</div><h1>Good ${(st.period==='Form'||st.period<'P4')?'morning':'afternoon'}, ${esc(me().name)}</h1></div></div>
@@ -1428,8 +1434,10 @@ function drawerClass(c){
      ${studs.map(({S,n})=>{ const ch=Data.studentClassChange(S.id,c); return `<tr><td><input type="checkbox" data-ch="dsel" data-s="${S.id}" ${dsel.has(S.id)?'checked':''} style="accent-color:var(--red);width:16px;height:16px"></td><td class="click" data-act="openstu" data-s="${S.id}" style="cursor:pointer"><b>${esc(S.first)} ${esc(S.last)}</b> ${tags(S)}</td>${n.map(v=>`<td class="n ${v?'':'muted'}">${v||'·'}</td>`).join('')}
        <td class="n ${ch>0?'up':ch<0?'down':''}">${ch>0?'+':''}${ch}</td><td><button class="btn small" data-act="delegate" data-s="${S.id}" data-c="${c}">Follow up</button></td></tr>`;}).join('')}</tbody></table></div></div>
     ${dsel.size?`<div class="panel" style="position:sticky;bottom:0;margin:0;border-color:var(--red)"><b style="font-size:13.5px">Log for ${dsel.size} selected</b>
-      <div class="actrow"><span class="lab pos">Praise</span><div class="acts">${Data.settings().praise.map(a=>`<button class="act pos" data-act="dlog" data-c="${c}" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div></div>
-      <div class="actrow"><span class="lab neg">Sanctions</span><div class="acts">${Data.settings().sanctions.map(a=>`<button class="act" data-act="dlog" data-c="${c}" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div></div></div>`:''}
+      ${actRow('Praise','pos',Data.settings().praise,true,'cls',`data-c="${c}"`)}
+      ${actRow('Sanctions','neg',Data.settings().sanctions,false,'cls',`data-c="${c}"`)}
+      <textarea data-ch="note" rows="2" style="margin-top:8px" placeholder="Note (optional)">${esc(st.note)}</textarea>
+      ${recordBtn('dlog',dsel.size,`data-c="${c}"`)}</div>`:''}
     </div>`);
 }
 
@@ -1503,9 +1511,10 @@ function drawerDelegate(s, c){
 }
 function drawerQuickLog(s){
   const S=Data.student(s);
-  openDrawer(`<div class="dh"><div class="eyebrow">Log an action</div><h2>${esc(S.first)} ${esc(S.last)}</h2></div><div class="db"><div class="panel"><div class="actrow"><span class="lab pos">Praise</span><div class="acts">${Data.settings().praise.map(a=>`<button class="act pos" data-act="logone" data-s="${s}" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div></div>
-   <div class="actrow"><span class="lab neg">Sanctions</span><div class="acts">${Data.settings().sanctions.map(a=>`<button class="act" data-act="logone" data-s="${s}" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div></div>
-   <textarea data-ch="note" style="margin-top:12px" placeholder="Note (optional)">${esc(st.note)}</textarea></div></div>`);
+  openDrawer(`<div class="dh"><div class="eyebrow">Log an action</div><h2>${esc(S.first)} ${esc(S.last)}</h2></div><div class="db"><div class="panel">${actRow('Praise','pos',Data.settings().praise,true,'quick',`data-s="${s}"`)}
+   ${actRow('Sanctions','neg',Data.settings().sanctions,false,'quick',`data-s="${s}"`)}
+   <textarea data-ch="note" style="margin-top:12px" placeholder="Note (optional)">${esc(st.note)}</textarea>
+   ${recordBtn('logone',1,`data-s="${s}"`)}</div></div>`);
 }
 const REASONS = ['Group not settling','Specific student','Support with seating plan','Second pair of eyes','Other'];
 let dreq={};
@@ -1596,12 +1605,14 @@ document.addEventListener('click', e=>{
     case 'delaction': if(!confirm('Delete this logged action?')) return; Data.removeAction(el.dataset.id); toast('Deleted'); break;
     case 'pick': { const s=el.dataset.s; st.sel.has(s)?st.sel.delete(s):st.sel.add(s); break; }
     case 'selall': if(st.sel.size) st.sel.clear(); else Data.members(st.lesson.cls).forEach(s=>st.sel.add(s)); break;
-    case 'log': {
-      const recs=[...st.sel].map(s=>Data.addAction({d:dIdx(st.lesson.wk||0,st.lesson.day||st.day),period:st.lesson.p,student:s,cls:st.lesson.cls,staff:st.who,action:v,note:st.note}));
-      const n=recs.length; st.sel.clear(); st.note='';
-      toast(`${v} logged for ${n===1?sname(recs[0].student):n+' students'}`, ()=>recs.forEach(r=>Data.removeAction(r.id))); break; }
-    case 'logone': { const r=Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:el.dataset.s,cls:null,staff:st.who,action:v,note:st.note}); st.note='';
-      toast(`${v} logged for ${sname(el.dataset.s)}`,()=>Data.removeAction(r.id)); drawerStudent(el.dataset.s); break; }
+    case 'actpick': { const P=picked(); st.pick = P.includes(v)?P.filter(x=>x!==v):P.concat(v);
+      if(el.dataset.ctx==='quick'){ drawerQuickLog(el.dataset.s); return; } if(el.dataset.ctx==='cls'){ drawerClass(el.dataset.c); return; } break; }
+    case 'log': { const acts=picked(); if(!acts.length||!st.sel.size) return;
+      const recs=[...st.sel].flatMap(s=>acts.map(a=>Data.addAction({d:dIdx(st.lesson.wk||0,st.lesson.day||st.day),period:st.lesson.p,student:s,cls:st.lesson.cls,staff:st.who,action:a,note:st.note})));
+      const n=st.sel.size, first=[...st.sel][0]; st.sel.clear(); st.note=''; st.pick=[];
+      toast(`${acts.join(', ')} recorded for ${n===1?sname(first):n+' students'}`, ()=>recs.forEach(r=>Data.removeAction(r.id))); break; }
+    case 'logone': { const acts=picked(); if(!acts.length) return; const recs=acts.map(a=>Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:el.dataset.s,cls:null,staff:st.who,action:a,note:st.note})); st.note=''; st.pick=[];
+      toast(`${acts.join(', ')} recorded for ${sname(el.dataset.s)}`,()=>recs.forEach(r=>Data.removeAction(r.id))); drawerStudent(el.dataset.s); break; }
     case 'undo': if(toast.undo){ toast.undo(); toast.undo=null; $('#toast').classList.remove('on'); } break;
     case 'done': openDone(el.dataset.id); return;
     case 'doneopt': doneSt.outcome = doneSt.outcome===v?'':v; openDone(doneSt.id); return;
@@ -1655,8 +1666,10 @@ document.addEventListener('click', e=>{
     case 'rulecode': { const r=Data.settings().rule, c=+v, codes=r.codes.includes(c)?r.codes.filter(x=>x!==c):r.codes.concat(c);
       if(!codes.length){ toast('At least one code has to count'); return; } Data.saveSettings({rule:Object.assign(r,{codes})}); break; }
     case 'dlog': { const c=el.dataset.c, slot=Data.slotAt(st.day,st.period).find(o=>o.cls===c);
-      const recs=[...dsel].map(sid=>Data.addAction({d:Data.dayIndex(st.day),period:slot?st.period:'',student:sid,cls:c,staff:st.who,action:v,note:''}));
-      toast(`${v} logged for ${recs.length===1?sname(recs[0].student):recs.length+' students'}`,()=>recs.forEach(r=>Data.removeAction(r.id))); dsel=new Set(); drawerClass(c); return; }
+      const acts=picked(); if(!acts.length||!dsel.size) return; const n=dsel.size, first=[...dsel][0];
+      const recs=[...dsel].flatMap(sid=>acts.map(a=>Data.addAction({d:Data.dayIndex(st.day),period:slot?st.period:'',student:sid,cls:c,staff:st.who,action:a,note:st.note})));
+      st.pick=[]; st.note='';
+      toast(`${acts.join(', ')} recorded for ${n===1?sname(first):n+' students'}`,()=>recs.forEach(r=>Data.removeAction(r.id))); dsel=new Set(); drawerClass(c); return; }
     case 'ocopen': { const k=el.dataset.k; closeDrawer();
       const rq=k==='dropin'&&Data.dropins().find(x=>x.request_id===el.dataset.id);
       openOutcome({kind:k, id:el.dataset.id||'', cls:el.dataset.c||'', student:el.dataset.s||'', sub:el.dataset.sub||'', focus:rq?dStu(rq):[], plan:el.dataset.plan||''}); return; }

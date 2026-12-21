@@ -39,5 +39,6 @@ instead of the browser.
 - **Plan** (replaces Requests for LL, HoD, SLT): a day strip (today plus the next 5 school days), the day's list to tick off, and suggestions to add: drop in on classes above expectations (1.25x the school rate), see the students rising most in action, meet the teacher once drop-ins have been tried and it has lasted 3+ weeks, then the HoD (or LL, for a HoD) if it lasts 5+ weeks or after meeting. Slots are picked where you are free and the class (or person) is on. Requests sit below.
 - **Student vault** is the last tab; export a student's file as .csv or print / save as PDF.
 - **Header** (Sam chose one row): logo, icon tabs (short labels on tablets, icon over label when upright) and an initials menu holding your name, the Teacher/Leader switch and Settings. A gold dot on the initials means a leader is in teacher mode.
+- **Logging actions**: tap one or more praise or sanction buttons (they stay highlighted), add a note, then **Record**. Same in the class panel and the student Log an action panel.
 - **Design rule (Sam)**: no explanatory text on pages. If a screen needs instructions, the design needs fixing.
 - Attendance and patrol are handled by other teams and are out of scope.
