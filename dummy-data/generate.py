@@ -86,6 +86,9 @@ ROOM_PREFIX = {"English": "E", "Maths": "M", "Science": "S", "Humanities": "H", 
 YEARS = [7, 8, 9, 10, 11]
 FORM_LETTERS = "RAINFOPDHS"  # 10 forms per year, e.g. 7R, 7A ... (P replaces the second R; same sort order)
 STUDENTS_PER_FORM = 30
+# Chance of a warning (codes 3-0) per student per lesson, by hidden profile. Calibrated to Sam's real
+# November figures: over 3 weeks the worst student in a year had ~12 warnings, ~19 students had 3+.
+BASE_NEG = {"settled": 0.0007, "chatty": 0.005, "concern": 0.031, "declining": 0.008, "improving": 0.036}
 
 # ---------------------------------------------------------------- students
 students = []
@@ -103,8 +106,7 @@ for y in YEARS:
                 "student_id": f"S{sid}", "upn_mock": f"MOCK{sid:06d}", "first_name": f, "last_name": l,
                 "year": y, "form": f"{y}{fl}", "band": "X" if fi < 5 else "Y",
                 "sen": rng.random() < 0.14, "pupil_premium": rng.random() < 0.24,
-                "_profile": profile, "_base": {"settled": 0.06, "chatty": 0.16, "concern": 0.32,
-                                               "declining": 0.10, "improving": 0.30}[profile] * rng.uniform(0.7, 1.3),
+                "_profile": profile, "_base": BASE_NEG[profile] * rng.uniform(0.7, 1.3) ** 3,  # cubed: long tail
                 "_ability": rng.random(),
             })
 
@@ -210,8 +212,8 @@ for e in enrol:
     class_students.setdefault(e["class_id"], []).append(e["student_id"])
 
 def neg_code(severity):
-    r = rng.random() * severity
-    return 3 if r < 0.62 else 2 if r < 0.88 else 1 if r < 0.985 else 0
+    r = rng.random() ** (1 / severity)  # severity > 1 skews towards worse codes, stays below 1
+    return 3 if r < 0.56 else 2 if r < 0.88 else 1 if r < 0.985 else 0  # matches real mix 84:64:24:4
 
 raw_codes, lesson_summary, weekly = [], [], {}
 lesson_seq = 0
@@ -228,11 +230,11 @@ for di, day in enumerate(DAYS):
             t = tch[c["teacher_id"]]
             style = t["_style"]
             mult = c["_base"]
-            if c["_trend"] == "declining": mult *= 0.7 + 1.1 * progress
-            if c["_trend"] == "improving": mult *= 1.5 - 0.9 * progress
-            if style == "struggling": mult *= 2.2
-            if style == "strict": mult *= 1.4
-            if style == "improving_teacher": mult *= 2.0 - 1.3 * progress
+            if c["_trend"] == "declining": mult *= 0.4 + 2.6 * progress
+            if c["_trend"] == "improving": mult *= 2.6 - 2.2 * progress
+            if style == "struggling": mult *= 3.0
+            if style == "strict": mult *= 1.6
+            if style == "improving_teacher": mult *= 3.0 - 2.4 * progress
             if sp == "P5": mult *= 1.25
             if dname == "Fri": mult *= 1.1
             if c["year"] in (8, 9): mult *= 1.15
@@ -244,8 +246,8 @@ for di, day in enumerate(DAYS):
             for sid_ in class_students[c["class_id"]]:
                 s = stu[sid_]
                 p = s["_base"]
-                if s["_profile"] == "declining": p *= 0.6 + 2.2 * progress
-                if s["_profile"] == "improving": p *= 1.4 - 1.1 * progress
+                if s["_profile"] == "declining": p *= 0.3 + 5.0 * progress
+                if s["_profile"] == "improving": p *= 1.5 - 1.3 * progress
                 p_neg = min(0.85, p * mult)
                 p_pos = (0.22 if style == "generous_5s" else 0.07) * (1.3 - min(p, 0.6))
                 r = rng.random()
@@ -366,7 +368,7 @@ for (wk, sid_, _, code), n in weekly.items():
     if code in (0, 1, 2, 3):
         k = (sid_, date.fromisoformat(wk)); neg_week[k] = neg_week.get(k, 0) + n
 
-SHORTLIST_RULE = {"high_negatives": 6, "rising_by": 3, "rising_ratio": 2.0}
+SHORTLIST_RULE = {"high_negatives": 3, "rising_by": 2, "rising_ratio": 2.0}
 CONV_TOPICS = ["Check-in on recent warnings", "Talked through a difficult lesson", "Friendship issues",
                "Organisation and equipment", "Set a target for the week", "Praised improvement"]
 CONV_OUTCOMES = ["Positive, agreed a target", "Student engaged, will monitor", "Reluctant to talk, try again",
@@ -383,7 +385,7 @@ for i, based_on in enumerate(week_starts):
         prev = (neg_week.get((s["student_id"], week_starts[i - 1]), 0) + neg_week.get((s["student_id"], week_starts[i - 2]), 0)) / 2
         high = n >= SHORTLIST_RULE["high_negatives"]
         rising = n - prev >= SHORTLIST_RULE["rising_by"] and n >= SHORTLIST_RULE["rising_ratio"] * max(prev, 1)
-        manual = not (high or rising) and n >= 3 and trng.random() < 0.01
+        manual = not (high or rising) and n >= 2 and trng.random() < 0.08
         if not (high or rising or manual):
             continue
         reason = "added_by_ll" if manual else "both" if (high and rising) else "high_negatives" if high else "rising_negatives"

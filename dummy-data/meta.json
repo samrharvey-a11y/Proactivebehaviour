@@ -154,8 +154,8 @@
   11
  ],
  "tutor_shortlist_rule": {
-  "high_negatives": 6,
-  "rising_by": 3,
+  "high_negatives": 3,
+  "rising_by": 2,
   "rising_ratio": 2.0
  },
  "next_term_starts": "2027-01-04"

@@ -406,6 +406,8 @@ const Data = (() => {
   let local; try{ local = JSON.parse(localStorage.getItem(KEY)) || null; }catch(e){ local=null; }
   if(!local) local = {actions:[], delegations:[], dropins:[], status:{}, shortlist:[], convos:[]};
   const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(local)); }catch(e){} };
+  // data recalibrated to real November figures: drop rule values saved under the old scale
+  if(local.settings && local.settings.calib!==2){ delete local.settings.th; delete local.settings.rule; local.settings.calib=2; save(); }
 
   const forms = {}; (D.forms||[]).forEach(f=>forms[f.form]={form:f.form,year:+f.year,tutor:f.tutor_id,room:f.room});
   const formMembers = {}; Object.values(students).forEach(x=>(formMembers[x.form]=formMembers[x.form]||[]).push(x.id));
@@ -506,7 +508,7 @@ const Data = (() => {
         praise:['Praise postcard','Positive call home'],
         sanctions:['Called home','Seating plan changed','Detention set','Restorative conversation','Moved within room','Emailed parent','Put on department report'],
         followups:['Supportive','Left message','No answer','Agreed next steps','Parent not happy','Will try again'],
-        holidays:[{from:'2026-10-26',to:'2026-10-30',label:'October half term'},{from:'2026-12-19',to:'2027-01-03',label:'Christmas holiday'},{from:'2027-01-04',to:'2027-01-04',label:'INSET day'},{from:'2027-02-15',to:'2027-02-19',label:'February half term'}], dropReasons:['Group not settling','Specific student','Support with seating plan','Second pair of eyes','Other'], llYear:{}, hodDept:{}, subjectDept:{}, extraDepts:[], taskOutcomes:['Asked to call home'], incidentsPos:['Great work','Helping others','Excellent effort','Great answer'], incidentsNeg:['Low-level disruption','Off task','Talking over others','Defiance','Rudeness','Phone out','Unkind to peers','Refusal to work'], teacherTasks:TASKS_DEF.slice(), hodTasks:HOD_TASKS_DEF.slice(), followDays:4, leaderActions:['Spoke to the class','Spoke to students individually','Removed a student','Changed seating','Supported the teacher','Called home','Detention set','Restorative conversation','Put on report','No action needed']}, local.settings||{}, {th:Object.assign({}, TH_DEF, (local.settings||{}).th||{})}, {rule:Object.assign({high:6, risingBy:3, risingRatio:2, improving:true, improvingBy:3, codes:[3,2,1,0]}, (local.settings||{}).rule||{})}); },
+        holidays:[{from:'2026-10-26',to:'2026-10-30',label:'October half term'},{from:'2026-12-19',to:'2027-01-03',label:'Christmas holiday'},{from:'2027-01-04',to:'2027-01-04',label:'INSET day'},{from:'2027-02-15',to:'2027-02-19',label:'February half term'}], dropReasons:['Group not settling','Specific student','Support with seating plan','Second pair of eyes','Other'], llYear:{}, hodDept:{}, subjectDept:{}, extraDepts:[], taskOutcomes:['Asked to call home'], incidentsPos:['Great work','Helping others','Excellent effort','Great answer'], incidentsNeg:['Low-level disruption','Off task','Talking over others','Defiance','Rudeness','Phone out','Unkind to peers','Refusal to work'], teacherTasks:TASKS_DEF.slice(), hodTasks:HOD_TASKS_DEF.slice(), followDays:4, leaderActions:['Spoke to the class','Spoke to students individually','Removed a student','Changed seating','Supported the teacher','Called home','Detention set','Restorative conversation','Put on report','No action needed']}, local.settings||{}, {th:Object.assign({}, TH_DEF, (local.settings||{}).th||{})}, {rule:Object.assign({high:3, risingBy:2, risingRatio:2, improving:true, improvingBy:2, codes:[3,2,1,0]}, (local.settings||{}).rule||{})}); },
     saveSettings(x){ local.settings=Object.assign(api.settings(), x); save(); if('subjectDept' in x) api.applyDepts(); },
     applyDepts(){ const m=api.settings().subjectDept||{}; Object.values(classes).forEach(C=>C.dept=m[C.subject]||C.importDept); },
     /* concerns a tutor passes to the Learning Leader */
@@ -548,7 +550,7 @@ ICONS.settings = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0
 const icon = k=>ICONS[k]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICONS[k]}</svg>`:'';
 const ROLES = {
   teacher:{label:'Teacher', pick:s=>!s.roles.includes('SLT')&&!s.roles.includes('Learning Leader')&&!s.roles.includes('Head of Department'), def:'T013'},
-  tutor:{label:'Tutor', pick:s=>!!s.tutorForm, def:'T046'},
+  tutor:{label:'Tutor', pick:s=>!!s.tutorForm, def:'T002'},
   ll:{label:'Learning Leader', pick:s=>s.roles.includes('Learning Leader'), def:'T069', mode:'Learning Leader'},
   hod:{label:'Head of Department', pick:s=>s.roles.includes('Head of Department'), def:'T047', mode:'Head of Department'},
   slt:{label:'SLT', pick:s=>s.roles.includes('SLT'), def:'T054', mode:'SLT'}
@@ -597,23 +599,24 @@ const actKind = a=>{ const set=Data.settings();
   if(set.sanctions.includes(a.action)) return 'action';
   return 'support'; };
 const AKIND = {praise:['Praise','ok'], action:['Sanction','grey'], support:['Support','info'], followup:['Follow-up','gold']};
-const fmt1 = v=>v.toFixed(1);
+const fmt1 = v=>{ const r=Math.abs(v)<1?Math.round(v*100)/100:Math.round(v*10)/10; return Math.abs(r)<1&&r!==0?r.toFixed(2):(r===0?0:r).toFixed(1); };
 const cvar = c=>`var(--c${c})`;
 const CODE_SHORT = {6:'Toilet',5:'Amazing',3:'1 warning',2:'2 warnings',1:'Removed',0:'Patrol'};
 const periodTime = p=>(Data.meta.periods.find(x=>x.period===p)||{}).start;
 const periodTimeX = p=>p==='Form'?'08:50':periodTime(p);
 const tags = S=>(S.sen?'<span class="tag sen">SEN</span> ':'')+(S.pp?'<span class="tag pp">PP</span>':'');
 /* trend = slope of warnings per lesson across the 6 weeks, so one bad week doesn't flag a class */
-const relSlope = s=>s.slope/Math.max(1,(s.prate+s.rate)/2);
+const relSlope = s=>s.slope/Math.max(0.05,(s.prate+s.rate)/2);
+const enough = s=>Math.max(s.neg, Math.round(s.prate*(s.plessons||s.lessons)))>=TH('minCount');
 const TH = k=>{ if(k==='followDays') return Data.settings().followDays||4; const v=Data.settings().th[k]; return v==null?TH_DEF[k]:v; };
 const llOf = y=>{ const o=Data.settings().llYear[y]; return (o&&Data.staff(o))||Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===+y); };
 const hodOf = d=>{ const o=Data.settings().hodDept[d]; return (o&&Data.staff(o))||Data.allStaff().find(t=>t.roles.includes('Head of Department')&&t.dept==d); };
 const allLLs = ()=>[7,8,9,10,11].map(llOf).filter(Boolean);
 const allHoDs = ()=>[...new Set(Data.allClasses().map(C=>C.dept))].sort().map(hodOf).filter(Boolean).filter((t,i,a)=>a.indexOf(t)===i);
 const flat4 = s=>s.all4>=TH('notEntered')/100;
-const isDeclining = s=>s.slope>TH('declSlope') && relSlope(s)>TH('declRel')/100;
-const isSerious = s=>s.lessons>0 && s.serious/s.lessons>=TH('seriousPer');
-const isImproving = s=>s.slope<-TH('declSlope') && relSlope(s)<-TH('declRel')/100;
+const isDeclining = s=>enough(s) && s.slope>TH('declSlope') && relSlope(s)>TH('declRel')/100;
+const isSerious = s=>s.lessons>0 && s.serious>=TH('seriousN');
+const isImproving = s=>enough(s) && s.slope<-TH('declSlope') && relSlope(s)<-TH('declRel')/100;
 function trendPill(s){
   if(flat4(s)) return `<span class="pill warn" title="Most lessons have every student on 4">Codes not entered</span>`;
   if(isDeclining(s)) return `<span class="pill bad">▲ Declining</span>`;
@@ -1004,7 +1007,7 @@ function planSuggestions(){
   const visits = c=>plan.filter(x=>x.cls===c&&x.done&&(x.kind==='drop'||x.kind==='see')).length + Data.actions().filter(a=>a.cls===c&&a.action==='Drop-in visit'&&!plan.some(x=>x.cls===c&&x.done)).length + Data.dropins().filter(r=>r.class_id===c&&r.status==='completed').length;
   const met = c=>plan.some(x=>x.cls===c&&x.done&&x.kind==='meet');
   const out=[];
-  all.filter(x=>inScopeClass(x.C.id)&&x.C.teacher!==st.who&&x.s.rate>bar).forEach(({C,s})=>{
+  all.filter(x=>inScopeClass(x.C.id)&&x.C.teacher!==st.who&&x.s.rate>bar&&enough(x.s)).forEach(({C,s})=>{
     let run=0; for(let w=s.weekly.length-1; w>=0 && s.weekly[w]>bar; w--) run++;
     if(!run) return;
     // escalate only when earlier steps have been tried and it is still going on
@@ -1150,7 +1153,7 @@ function aggClasses(list){
   return {rate:lw?nw/lw:0, prate:lp?np/lp:0, ser, weekly:wn.map((v,i)=>wl[i]?v/wl[i]:0),
     dec:list.filter(x=>isDeclining(x.s)).length, imp:list.filter(x=>isImproving(x.s)).length, flat:list.filter(x=>flat4(x.s)).length, n:list.length};
 }
-const chg = (now,before)=>{ const d=now-before; return `<span style="color:${d>0.05?'var(--bad)':d<-0.05?'var(--ok)':'var(--muted)'};font-weight:600">${d>0.05?'▲':d<-0.05?'▼':'•'} ${d>0?'+':''}${fmt1(d)}</span>`; };
+const chg = (now,before)=>{ const d=now-before; return `<span style="color:${d>0.02?'var(--bad)':d<-0.02?'var(--ok)':'var(--muted)'};font-weight:600">${d>0.02?'▲':d<-0.02?'▼':'•'} ${d>0?'+':''}${fmt1(d)}</span>`; };
 const isWatch = x=>x.change>=TH('watchChange')&&x.neg>=TH('watchNeg');
 function viewOverview(){
   const all = Data.allClasses().map(C=>({C,s:Data.classStats(C.id)})).filter(x=>x.s&&x.s.lessons);
@@ -1183,7 +1186,7 @@ function viewOverview(){
       <td class="n" style="${r.a.dec?'color:var(--bad);font-weight:600':''}">${r.a.dec}</td><td class="n" style="${r.w?'color:var(--bad);font-weight:600':''}">${r.w}</td><td class="n">${r.a.flat}</td>
       <td style="min-width:150px">${r.conv==null?'<span class="muted">No list</span>':`<div class="row" style="gap:8px;flex-wrap:nowrap"><div class="meter" style="flex:1"><i style="width:${r.conv*100}%;background:${r.conv<0.5?'var(--warn)':'var(--ok)'}"></i></div><span style="font-size:12.5px">${Math.round(r.conv*100)}%</span></div>`}</td></tr>`).join('')}</tbody></table></div></div>
   <div class="grid2">
-    <div class="panel"><div class="ph"><h2>Classes getting worse fastest</h2></div>${worstCls.map(({C,s})=>`<div class="row click" data-act="openclass" data-c="${C.id}" style="padding:7px 0;border-top:1px solid var(--line);gap:10px;flex-wrap:nowrap;cursor:pointer"><b style="width:80px">${esc(C.code)}</b><span style="flex:1" class="muted">${esc(tname(C.teacher))} · ${esc(C.subject||C.dept)}</span>${lineSpark(s.weekly,70,20)}<span style="width:70px;text-align:right">${fmt1(s.prate)} → <b>${fmt1(s.rate)}</b></span></div>`).join('')||'<div class="empty">No classes getting worse.</div>'}</div>
+    <div class="panel"><div class="ph"><h2>Classes getting worse fastest</h2></div>${worstCls.map(({C,s})=>`<div class="row click" data-act="openclass" data-c="${C.id}" style="padding:7px 0;border-top:1px solid var(--line);gap:10px;flex-wrap:nowrap;cursor:pointer"><b style="width:80px">${esc(C.code)}</b><span style="flex:1" class="muted">${esc(tname(C.teacher))} · ${esc(C.subject||C.dept)}</span>${lineSpark(s.weekly,70,20)}<span style="min-width:90px;text-align:right;white-space:nowrap">${fmt1(s.prate)} → <b>${fmt1(s.rate)}</b></span></div>`).join('')||'<div class="empty">No classes getting worse.</div>'}</div>
     <div class="panel"><div class="ph"><h2>Students rising most</h2></div>${risers.map(({S,x})=>`<div class="row" data-act="openstu" data-s="${S.id}" style="padding:7px 0;border-top:1px solid var(--line);gap:10px;flex-wrap:nowrap;cursor:pointer"><b style="flex:1">${esc(S.first)} ${esc(S.last)} ${tags(S)}</b><span class="muted">${esc(S.form)}</span><span style="width:150px;text-align:right;white-space:nowrap">${x.neg} warnings <b style="color:var(--bad)">+${x.change}</b></span></div>`).join('')}</div></div>
   <div class="panel"><div class="ph"><h2>By department</h2><span class="sp"></span><span class="muted" style="font-size:12.5px">Biggest rise first</span></div><div class="scroll"><table><thead><tr><th>Department</th><th>Head of Department</th><th class="n">Warnings a lesson</th><th>Change</th><th>6 weeks</th><th class="n">Getting worse</th><th class="n">Registers not changed</th></tr></thead><tbody>
     ${depts.map(r=>`<tr ${r.hod?`class="click" data-act="openteacher" data-t="${r.hod.id}"`:''}><td><b>${esc(r.d)}</b></td><td>${esc(r.hod?r.hod.name:'')}</td><td class="n"><b>${fmt1(r.a.rate)}</b></td><td>${chg(r.a.rate,r.a.prate)}</td><td>${lineSpark(r.a.weekly,90,22)}</td><td class="n" style="${r.a.dec?'color:var(--bad);font-weight:600':''}">${r.a.dec}</td><td class="n">${r.a.flat}</td></tr>`).join('')}</tbody></table></div></div>`;
@@ -1315,7 +1318,7 @@ function viewSettings(){
   if(sec==='form') body = `<div class="grid2"><div>${optionList('topics','“What did you talk about?”')}${optionList('outcomes','“How did it go?”')}
     <div class="panel"><div class="ph"><h2>Outcomes that give the tutor a call-home task</h2></div><div class="chipsel">${set.outcomes.map(o=>`<button class="${(set.taskOutcomes||[]).includes(o)?'on':''}" data-act="taskout" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div></div>
     <div>${rulePanel(set.rule)}${thRows('Lists and tutors',[['Students per form list','formLimit',1,30,1,'then “also suggested”'],['Tutor is behind when under','tutorBehind',5,100,5,'% done','tutorBehindDay','by day','(1 = Monday)']])}</div></div>`;
-  if(sec==='rules') body = `<div class="grid2"><div>${thRows('Classes',[['Flag removals and patrol at','seriousPer',0.1,10,0.1,'a lesson'],['Getting worse: slope over','declSlope',0.1,5,0.1,'warnings a lesson a week','declRel','and','% up'],['Codes not entered: lessons all 4s','notEntered',10,100,5,'%']])}
+  if(sec==='rules') body = `<div class="grid2"><div>${thRows('Classes',[['Flag removals and patrol at','seriousN',1,30,1,'in 3 weeks'],['Ignore classes with fewer than','minCount',0,50,1,'warnings in 3 weeks'],['Getting worse: slope over','declSlope',0.1,5,0.1,'warnings a lesson a week','declRel','and','% up'],['Codes not entered: lessons all 4s','notEntered',10,100,5,'%']])}
     ${thRows('Students',[['To watch: up by at least','watchChange',1,50,1,'warnings','watchNeg','and at least','in 3 weeks']])}
     ${thRows('Analytics',[['Consistently high: above','highBar',1,3,0.05,'× school average','highWeeks','for at least','weeks running'],['Teacher “Check in”: warnings above','checkIn',1,3,0.1,'× average','checkInSerious','or removals above','× average'],['Rows in each list','anaRows',5,50,1,'']])}</div>
     <div>${thRows('Plan suggestions',[['Class needs a drop-in above','planBar',1,3,0.05,'× school average'],['Meet the teacher after','planMeet',1,10,1,'weeks running and a drop-in'],['Escalate after','planHod',1,15,1,'weeks running and 2 drop-ins']])}</div></div>`;
@@ -1356,7 +1359,7 @@ function summaryCard(o,C,s,w,dec,imp,req){
     <div class="t"><div><h3>${esc(C.code)}</h3><div class="sub">${esc(C.subject)} · ${esc(tname(o.staff))} · ${esc(o.room)}</div></div><span class="sp"></span>${trendPill(s)}</div>
     <div class="row" style="margin:12px 0 8px;align-items:flex-end;gap:16px;flex-wrap:nowrap">
       <div><div style="font-size:28px;font-weight:700;line-height:1">${fmt1(s.rate)}</div><div class="muted" style="font-size:12px">warnings a lesson</div></div>
-      <div style="font-size:13px;font-weight:600;padding-bottom:14px" class="${ch>0.05?'up':ch<-0.05?'down':'muted'}">${ch>0.05?'▲':ch<-0.05?'▼':'●'} ${ch>0?'+':''}${fmt1(ch)}</div>
+      <div style="font-size:13px;font-weight:600;padding-bottom:14px" class="${ch>0.02?'up':ch<-0.02?'down':'muted'}">${ch>0.02?'▲':ch<-0.02?'▼':'●'} ${ch>0?'+':''}${fmt1(ch)}</div>
       <div><div style="font-size:20px;font-weight:700;line-height:1;color:var(--ok)">${fmt1(fivesPL)}</div><div class="muted" style="font-size:12px">5s a lesson</div></div>
       <span class="sp"></span><div style="text-align:right">${lineSpark(s.weekly,80,28,dec?'var(--bad)':imp?'var(--ok)':'var(--muted)')}<div class="muted" style="font-size:11px">6 weeks</div></div></div>
     <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:#eef0f3" title="Last 3 weeks, 4s and toilet left out">${parts.map(x=>x.n?`<i style="flex:${x.n};background:${cvar(x.code)}"></i>`:'').join('')}</div>
@@ -1447,7 +1450,7 @@ function viewAna(){
   const schoolCls = Data.allClasses().map(C=>Data.classStats(C.id)).filter(x=>x&&x.lessons), schoolAvg = schoolCls.reduce((a,x)=>a+x.rate,0)/schoolCls.length, hbar = schoolAvg*TH('highBar');
   const runOf = s=>{ let r=0; for(let w=s.weekly.length-1; w>=0 && s.weekly[w]>hbar; w--) r++; return r; };
   const clsRows = st.anaT==='high'
-    ? classes.filter(x=>!flat4(x.s)).map(x=>({...x, run:runOf(x.s)})).filter(x=>x.run>=TH('highWeeks')).sort((a,b)=>b.run-a.run||b.s.rate-a.s.rate).slice(0,TH('anaRows'))
+    ? classes.filter(x=>!flat4(x.s)&&enough(x.s)).map(x=>({...x, run:runOf(x.s)})).filter(x=>x.run>=TH('highWeeks')).sort((a,b)=>b.run-a.run||b.s.rate-a.s.rate).slice(0,TH('anaRows'))
     : classes.filter(x=>!flat4(x.s)).sort((a,b)=>st.anaT==='decl'?b.s.change-a.s.change:a.s.change-b.s.change).slice(0,TH('anaRows'));
   const struggling = teachers.map(x=>({...x, flag:x.s.rate>avg*TH('checkIn')||x.s.serious>avgSer*TH('checkInSerious')})).sort((a,b)=>b.s.rate/avg-a.s.rate/avg).slice(0,TH('anaRows'));
   const flat = teachers.slice().sort((a,b)=>b.s.all4-a.s.all4).slice(0,TH('anaRows'));
@@ -1654,7 +1657,7 @@ function drawerTeacher(t){
 
 const REG_TASK = 'Update lesson codes on your registers';
 const reminded = t=>Data.delegations().filter(d=>d.to_staff_id===t&&d.task===REG_TASK).sort((a,b)=>b.created.localeCompare(a.created))[0];
-const TH_DEF = {declSlope:0.5, declRel:10, watchChange:8, watchNeg:12, notEntered:60, planBar:1.25, planMeet:3, planHod:5, regDays:2, tutorBehind:50, tutorBehindDay:3, formLimit:5, dropExpire:1, seriousPer:1.5, followDays:4, highBar:1.25, highWeeks:3, checkIn:1.5, checkInSerious:1.8, anaRows:12};
+const TH_DEF = {declSlope:0.1, declRel:10, minCount:5, seriousN:3, watchChange:2, watchNeg:3, notEntered:60, planBar:1.25, planMeet:3, planHod:5, regDays:2, tutorBehind:50, tutorBehindDay:3, formLimit:5, dropExpire:1, seriousPer:1.5, followDays:4, highBar:1.25, highWeeks:3, checkIn:1.5, checkInSerious:1.8, anaRows:12};
 const TASKS_DEF = ['Add details about this','Call home about recent warnings','Restorative conversation before next lesson','Check in at start of next lesson','Positive call home to recognise improvement','Set department detention','Change seating plan'];
 const HOD_TASKS_DEF = ['Speak to the class teacher','Put on subject report','Department detention','Observe the lesson','Consider a set or class move','Department call home'];
 const isHoD = t=>allHoDs().some(T=>T.id===t);
