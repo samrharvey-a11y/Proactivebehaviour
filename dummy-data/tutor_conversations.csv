@@ -1,69 +1,64 @@
 conversation_id,shortlist_id,date,period,student_id,tutor_id,topic,outcome,note,follow_up
 TC00001,TS00001,2026-11-30,Form,S1030,T076,Friendship issues,"Positive, agreed a target","Things difficult at home, passed on to LL.",
 TC00002,TS00002,2026-11-30,Form,S1041,T036,Check-in on recent warnings,Asked to call home,"Things difficult at home, passed on to LL.",Call home
-TC00003,TS00003,2026-11-30,Form,S1103,T048,Check-in on recent warnings,"Student engaged, will monitor",,
-TC00004,TS00004,2026-12-03,Form,S1206,T010,Talked through a difficult lesson,Concern passed to Learning Leader,Sitting next to a friend is a problem.,Learning Leader
-TC00005,TS00006,2026-12-03,Form,S1269,T083,Praised improvement,"Reluctant to talk, try again","Things difficult at home, passed on to LL.",
-TC00006,TS00007,2026-12-01,Form,S1292,T013,Check-in on recent warnings,"Positive, agreed a target",Said lessons after lunch are hardest.,
-TC00007,TS00008,2026-12-01,Form,S1394,T063,Praised improvement,"Reluctant to talk, try again","Things difficult at home, passed on to LL.",
-TC00008,TS00011,2026-12-01,Form,S1461,T011,Talked through a difficult lesson,"Reluctant to talk, try again",,
-TC00009,TS00012,2026-12-01,Form,S1563,T003,Organisation and equipment,Asked to call home,Said lessons after lunch are hardest.,Call home
-TC00010,TS00013,2026-12-01,Form,S1566,T003,Check-in on recent warnings,"Positive, agreed a target",,
-TC00011,TS00014,2026-12-01,Form,S1657,T077,Organisation and equipment,"Positive, agreed a target","Things difficult at home, passed on to LL.",
-TC00012,TS00015,2026-11-30,Form,S1765,T039,Organisation and equipment,Asked to call home,Said lessons after lunch are hardest.,Call home
-TC00013,TS00017,2026-12-01,Form,S1869,T040,Organisation and equipment,"Reluctant to talk, try again",Sitting next to a friend is a problem.,
-TC00014,TS00018,2026-11-30,Form,S1933,T045,Organisation and equipment,Asked to call home,"Things difficult at home, passed on to LL.",Call home
-TC00015,TS00019,2026-12-01,Form,S1992,T062,Check-in on recent warnings,"Student engaged, will monitor",Said lessons after lunch are hardest.,
-TC00016,TS00020,2026-12-03,Form,S2201,T060,Set a target for the week,"Student engaged, will monitor","Things difficult at home, passed on to LL.",
-TC00017,TS00023,2026-11-30,Form,S2265,T030,Praised improvement,"Student engaged, will monitor","Things difficult at home, passed on to LL.",
-TC00018,TS00027,2026-12-03,Form,S2355,T007,Set a target for the week,Asked to call home,Said lessons after lunch are hardest.,Call home
-TC00019,TS00030,2026-12-01,Form,S2498,T025,Check-in on recent warnings,"Reluctant to talk, try again",Said lessons after lunch are hardest.,
-TC00020,TS00031,2026-12-11,Form,S1012,T076,Friendship issues,"Reluctant to talk, try again",Sitting next to a friend is a problem.,
-TC00021,TS00032,2026-12-08,Form,S1013,T076,Praised improvement,"Student engaged, will monitor",,
-TC00022,TS00034,2026-12-11,Form,S1101,T048,Set a target for the week,"Positive, agreed a target",,
-TC00023,TS00035,2026-12-11,Form,S1117,T048,Friendship issues,"Student engaged, will monitor",,
-TC00024,TS00036,2026-12-10,Form,S1159,T038,Check-in on recent warnings,"Reluctant to talk, try again",,
-TC00025,TS00037,2026-12-10,Form,S1167,T038,Friendship issues,"Positive, agreed a target",,
-TC00026,TS00039,2026-12-09,Form,S1222,T004,Friendship issues,"Reluctant to talk, try again","Things difficult at home, passed on to LL.",
-TC00027,TS00040,2026-12-07,Form,S1229,T004,Organisation and equipment,Concern passed to Learning Leader,,Learning Leader
-TC00028,TS00041,2026-12-07,Form,S1281,T013,Set a target for the week,"Positive, agreed a target",,
-TC00029,TS00042,2026-12-10,Form,S1328,T034,Friendship issues,"Reluctant to talk, try again",Sitting next to a friend is a problem.,
-TC00030,TS00043,2026-12-10,Form,S1347,T043,Organisation and equipment,"Reluctant to talk, try again",Sitting next to a friend is a problem.,
-TC00031,TS00044,2026-12-08,Form,S1363,T059,Friendship issues,Concern passed to Learning Leader,"Things difficult at home, passed on to LL.",Learning Leader
-TC00032,TS00046,2026-12-07,Form,S1469,T011,Set a target for the week,Asked to call home,,Call home
-TC00033,TS00047,2026-12-07,Form,S1503,T023,Set a target for the week,Concern passed to Learning Leader,,Learning Leader
-TC00034,TS00048,2026-12-11,Form,S1521,T046,Praised improvement,"Positive, agreed a target",Sitting next to a friend is a problem.,
-TC00035,TS00049,2026-12-10,Form,S1541,T003,Talked through a difficult lesson,"Reluctant to talk, try again",Sitting next to a friend is a problem.,
-TC00036,TS00050,2026-12-11,Form,S1566,T003,Organisation and equipment,Asked to call home,,Call home
-TC00037,TS00051,2026-12-11,Form,S1648,T077,Set a target for the week,"Student engaged, will monitor",Sitting next to a friend is a problem.,
-TC00038,TS00052,2026-12-09,Form,S1688,T044,Check-in on recent warnings,"Reluctant to talk, try again","Things difficult at home, passed on to LL.",
-TC00039,TS00053,2026-12-11,Form,S1763,T039,Praised improvement,Concern passed to Learning Leader,,Learning Leader
-TC00040,TS00054,2026-12-11,Form,S1780,T039,Organisation and equipment,Concern passed to Learning Leader,Sitting next to a friend is a problem.,Learning Leader
-TC00041,TS00055,2026-12-11,Form,S1783,T070,Check-in on recent warnings,Asked to call home,Sitting next to a friend is a problem.,Call home
-TC00042,TS00056,2026-12-11,Form,S1807,T070,Set a target for the week,"Positive, agreed a target",,
-TC00043,TS00062,2026-12-09,Form,S1905,T016,Check-in on recent warnings,"Student engaged, will monitor",Said lessons after lunch are hardest.,
-TC00044,TS00063,2026-12-10,Form,S1911,T016,Friendship issues,Concern passed to Learning Leader,Said lessons after lunch are hardest.,Learning Leader
-TC00045,TS00064,2026-12-09,Form,S2036,T080,Organisation and equipment,Asked to call home,"Things difficult at home, passed on to LL.",Call home
-TC00046,TS00066,2026-12-08,Form,S2266,T030,Friendship issues,Asked to call home,,Call home
-TC00047,TS00067,2026-12-08,Form,S2277,T030,Check-in on recent warnings,"Positive, agreed a target",,
-TC00048,TS00068,2026-12-07,Form,S2327,T073,Organisation and equipment,"Positive, agreed a target",,
-TC00049,TS00069,2026-12-11,Form,S2408,T050,Organisation and equipment,"Student engaged, will monitor",Sitting next to a friend is a problem.,
-TC00050,TS00070,2026-12-10,Form,S2435,T054,Check-in on recent warnings,Concern passed to Learning Leader,Said lessons after lunch are hardest.,Learning Leader
-TC00051,TS00073,2026-12-09,Form,S2478,T025,Organisation and equipment,Asked to call home,"Things difficult at home, passed on to LL.",Call home
-TC00052,TS00076,2026-12-18,Form,S1092,T048,Organisation and equipment,Concern passed to Learning Leader,,Learning Leader
-TC00053,TS00077,2026-12-14,Form,S1151,T038,Praised improvement,"Positive, agreed a target",,
-TC00054,TS00079,2026-12-16,Form,S1277,T013,Talked through a difficult lesson,"Positive, agreed a target",Said lessons after lunch are hardest.,
-TC00055,TS00081,2026-12-17,Form,S1388,T059,Talked through a difficult lesson,"Reluctant to talk, try again",Said lessons after lunch are hardest.,
-TC00056,TS00082,2026-12-16,Form,S1394,T063,Praised improvement,Concern passed to Learning Leader,Said lessons after lunch are hardest.,Learning Leader
-TC00057,TS00083,2026-12-17,Form,S1556,T003,Friendship issues,Asked to call home,,Call home
-TC00058,TS00084,2026-12-15,Form,S1564,T003,Praised improvement,"Reluctant to talk, try again",,
-TC00059,TS00085,2026-12-14,Form,S1566,T003,Organisation and equipment,"Student engaged, will monitor",Said lessons after lunch are hardest.,
-TC00060,TS00086,2026-12-14,Form,S1613,T006,Praised improvement,Asked to call home,Said lessons after lunch are hardest.,Call home
-TC00061,TS00088,2026-12-18,Form,S1655,T077,Praised improvement,"Reluctant to talk, try again",Sitting next to a friend is a problem.,
-TC00062,TS00091,2026-12-14,Form,S1677,T044,Set a target for the week,Concern passed to Learning Leader,Sitting next to a friend is a problem.,Learning Leader
-TC00063,TS00093,2026-12-14,Form,S1765,T039,Talked through a difficult lesson,"Positive, agreed a target","Things difficult at home, passed on to LL.",
-TC00064,TS00094,2026-12-16,Form,S1795,T070,Organisation and equipment,Asked to call home,,Call home
-TC00065,TS00097,2026-12-16,Form,S1955,T045,Praised improvement,Concern passed to Learning Leader,Sitting next to a friend is a problem.,Learning Leader
-TC00066,TS00103,2026-12-18,Form,S2282,T030,Friendship issues,"Reluctant to talk, try again",,
-TC00067,TS00104,2026-12-15,Form,S2341,T073,Talked through a difficult lesson,Asked to call home,,Call home
-TC00068,TS00105,2026-12-15,Form,S2355,T007,Set a target for the week,"Positive, agreed a target",Sitting next to a friend is a problem.,
+TC00003,TS00003,2026-12-02,Form,S1103,T048,Check-in on recent warnings,Concern passed to Learning Leader,,Learning Leader
+TC00004,TS00004,2026-12-02,Form,S1154,T038,Friendship issues,Asked to call home,"Things difficult at home, passed on to LL.",Call home
+TC00005,TS00005,2026-12-03,Form,S1241,T083,Talked through a difficult lesson,Concern passed to Learning Leader,Sitting next to a friend is a problem.,Learning Leader
+TC00006,TS00006,2026-12-03,Form,S1269,T083,Praised improvement,"Reluctant to talk, try again","Things difficult at home, passed on to LL.",
+TC00007,TS00007,2026-12-01,Form,S1292,T013,Check-in on recent warnings,"Positive, agreed a target",Said lessons after lunch are hardest.,
+TC00008,TS00008,2026-12-01,Form,S1394,T063,Praised improvement,"Reluctant to talk, try again","Things difficult at home, passed on to LL.",
+TC00009,TS00010,2026-12-03,Form,S1422,T072,Check-in on recent warnings,Asked to call home,,Call home
+TC00010,TS00011,2026-12-01,Form,S1566,T003,Friendship issues,"Reluctant to talk, try again","Things difficult at home, passed on to LL.",
+TC00011,TS00012,2026-11-30,Form,S1765,T039,Talked through a difficult lesson,"Positive, agreed a target",Said lessons after lunch are hardest.,
+TC00012,TS00013,2026-11-30,Form,S1780,T039,Check-in on recent warnings,"Student engaged, will monitor",Sitting next to a friend is a problem.,
+TC00013,TS00014,2026-12-03,Form,S1869,T040,Praised improvement,"Positive, agreed a target",,
+TC00014,TS00015,2026-12-01,Form,S1933,T045,Set a target for the week,Concern passed to Learning Leader,"Things difficult at home, passed on to LL.",Learning Leader
+TC00015,TS00016,2026-11-30,Form,S1992,T062,Talked through a difficult lesson,Asked to call home,Said lessons after lunch are hardest.,Call home
+TC00016,TS00017,2026-12-04,Form,S2201,T060,Praised improvement,Concern passed to Learning Leader,"Things difficult at home, passed on to LL.",Learning Leader
+TC00017,TS00018,2026-12-02,Form,S2240,T027,Talked through a difficult lesson,"Positive, agreed a target",Sitting next to a friend is a problem.,
+TC00018,TS00019,2026-12-02,Form,S2261,T030,Check-in on recent warnings,"Student engaged, will monitor",,
+TC00019,TS00020,2026-12-04,Form,S2292,T053,Organisation and equipment,"Student engaged, will monitor",,
+TC00020,TS00022,2026-12-03,Form,S2411,T054,Talked through a difficult lesson,"Student engaged, will monitor",Sitting next to a friend is a problem.,
+TC00021,TS00023,2026-11-30,Form,S2413,T054,Praised improvement,"Student engaged, will monitor","Things difficult at home, passed on to LL.",
+TC00022,TS00025,2026-12-08,Form,S1117,T048,Praised improvement,Concern passed to Learning Leader,"Things difficult at home, passed on to LL.",Learning Leader
+TC00023,TS00026,2026-12-07,Form,S1159,T038,Organisation and equipment,"Student engaged, will monitor",,
+TC00024,TS00027,2026-12-07,Form,S1167,T038,Check-in on recent warnings,"Reluctant to talk, try again",Sitting next to a friend is a problem.,
+TC00025,TS00028,2026-12-09,Form,S1202,T010,Organisation and equipment,"Reluctant to talk, try again",Sitting next to a friend is a problem.,
+TC00026,TS00031,2026-12-11,Form,S1281,T013,Praised improvement,Asked to call home,,Call home
+TC00027,TS00032,2026-12-10,Form,S1347,T043,Praised improvement,"Reluctant to talk, try again","Things difficult at home, passed on to LL.",
+TC00028,TS00033,2026-12-08,Form,S1363,T059,Praised improvement,"Reluctant to talk, try again",Sitting next to a friend is a problem.,
+TC00029,TS00034,2026-12-10,Form,S1394,T063,Check-in on recent warnings,Concern passed to Learning Leader,Said lessons after lunch are hardest.,Learning Leader
+TC00030,TS00035,2026-12-10,Form,S1469,T011,Organisation and equipment,"Reluctant to talk, try again",Sitting next to a friend is a problem.,
+TC00031,TS00036,2026-12-11,Form,S1503,T023,Praised improvement,"Positive, agreed a target",,
+TC00032,TS00038,2026-12-11,Form,S1541,T003,Organisation and equipment,"Student engaged, will monitor",Sitting next to a friend is a problem.,
+TC00033,TS00039,2026-12-08,Form,S1578,T009,Set a target for the week,"Reluctant to talk, try again",Said lessons after lunch are hardest.,
+TC00034,TS00040,2026-12-09,Form,S1648,T077,Organisation and equipment,"Reluctant to talk, try again",,
+TC00035,TS00041,2026-12-10,Form,S1763,T039,Praised improvement,Concern passed to Learning Leader,Said lessons after lunch are hardest.,Learning Leader
+TC00036,TS00042,2026-12-10,Form,S1765,T039,Praised improvement,"Reluctant to talk, try again","Things difficult at home, passed on to LL.",
+TC00037,TS00043,2026-12-11,Form,S1780,T039,Set a target for the week,"Positive, agreed a target",Sitting next to a friend is a problem.,
+TC00038,TS00044,2026-12-07,Form,S1807,T070,Set a target for the week,Asked to call home,,Call home
+TC00039,TS00045,2026-12-07,Form,S1824,T008,Set a target for the week,Concern passed to Learning Leader,,Learning Leader
+TC00040,TS00046,2026-12-11,Form,S1846,T040,Praised improvement,"Positive, agreed a target",Sitting next to a friend is a problem.,
+TC00041,TS00047,2026-12-10,Form,S1848,T040,Talked through a difficult lesson,"Reluctant to talk, try again",Sitting next to a friend is a problem.,
+TC00042,TS00049,2026-12-07,Form,S1905,T016,Organisation and equipment,"Positive, agreed a target","Things difficult at home, passed on to LL.",
+TC00043,TS00051,2026-12-10,Form,S2266,T030,Organisation and equipment,Concern passed to Learning Leader,Said lessons after lunch are hardest.,Learning Leader
+TC00044,TS00052,2026-12-07,Form,S2277,T030,Talked through a difficult lesson,"Student engaged, will monitor","Things difficult at home, passed on to LL.",
+TC00045,TS00053,2026-12-08,Form,S2327,T073,Check-in on recent warnings,Asked to call home,Sitting next to a friend is a problem.,Call home
+TC00046,TS00054,2026-12-10,Form,S2456,T026,Set a target for the week,"Positive, agreed a target","Things difficult at home, passed on to LL.",
+TC00047,TS00055,2026-12-11,Form,S2464,T026,Talked through a difficult lesson,Asked to call home,"Things difficult at home, passed on to LL.",Call home
+TC00048,TS00056,2026-12-10,Form,S2478,T025,Check-in on recent warnings,Asked to call home,"Things difficult at home, passed on to LL.",Call home
+TC00049,TS00057,2026-12-15,Form,S1022,T076,Talked through a difficult lesson,"Reluctant to talk, try again",Said lessons after lunch are hardest.,
+TC00050,TS00058,2026-12-14,Form,S1153,T038,Friendship issues,"Reluctant to talk, try again",,
+TC00051,TS00059,2026-12-16,Form,S1310,T034,Set a target for the week,Concern passed to Learning Leader,,Learning Leader
+TC00052,TS00063,2026-12-15,Form,S1556,T003,Friendship issues,"Student engaged, will monitor",Said lessons after lunch are hardest.,
+TC00053,TS00064,2026-12-14,Form,S1564,T003,Set a target for the week,"Reluctant to talk, try again",,
+TC00054,TS00067,2026-12-18,Form,S1672,T044,Organisation and equipment,"Student engaged, will monitor",Sitting next to a friend is a problem.,
+TC00055,TS00068,2026-12-18,Form,S1675,T044,Set a target for the week,Asked to call home,Said lessons after lunch are hardest.,Call home
+TC00056,TS00069,2026-12-16,Form,S1677,T044,Friendship issues,"Positive, agreed a target",Sitting next to a friend is a problem.,
+TC00057,TS00072,2026-12-18,Form,S1807,T070,Check-in on recent warnings,"Student engaged, will monitor",Sitting next to a friend is a problem.,
+TC00058,TS00073,2026-12-17,Form,S1927,T016,Set a target for the week,"Student engaged, will monitor","Things difficult at home, passed on to LL.",
+TC00059,TS00074,2026-12-17,Form,S1955,T045,Praised improvement,"Student engaged, will monitor",,
+TC00060,TS00075,2026-12-14,Form,S1966,T067,Talked through a difficult lesson,"Student engaged, will monitor",Sitting next to a friend is a problem.,
+TC00061,TS00076,2026-12-18,Form,S2084,T042,Check-in on recent warnings,"Positive, agreed a target",Sitting next to a friend is a problem.,
+TC00062,TS00078,2026-12-16,Form,S2141,T061,Praised improvement,"Positive, agreed a target","Things difficult at home, passed on to LL.",
+TC00063,TS00082,2026-12-15,Form,S2375,T007,Check-in on recent warnings,Asked to call home,,Call home

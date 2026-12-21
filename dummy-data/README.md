@@ -16,12 +16,12 @@ Six school weeks: 9 Nov to 18 Dec 2026.
 | `periods.csv` | 8 | Form 08:50, P1 09:15, P2 10:30, P3 11:30, P4 13:15, P5 14:15 to 15:15 |
 | `lesson_codes_raw.csv` | ~13k | **Last 3 weeks only, non-4 codes only.** One row per student per lesson, with `last_modified` (about 12% entered a day late) |
 | `lesson_summary.csv` | 7,500 | One row per taught lesson, all 6 weeks: count of each code including 4s, `all_fours` flag |
-| `weekly_code_counts.csv` | ~12k | Weeks 1 to 3 rolled up: week, student, class, code, count |
+| `weekly_code_counts.csv` | ~10k | Weeks 1 to 3 rolled up: week, student, class, code, count |
 | `actions.csv` | ~800 | Logged actions (called home, seating plan changed, detention...) with optional note |
 | `delegations.csv` | 60 | Actions delegated by LL/HoD/SLT to teachers, with due date and status |
 | `dropin_requests.csv` | 30 | Teacher requests for a drop-in, to their LL or HoD, with status |
-| `tutor_shortlist.csv` | ~130 | Weekly list of students for tutors to speak to, auto-picked from negative codes. Each row: reason, last week's negatives, previous 2-week average, change, and Learning Leader decision (`pending`, `approved`, `removed`, or `added_by_ll`) |
-| `tutor_conversations.csv` | ~70 | Conversations tutors logged in form time for approved students: topic, outcome, note, follow-up |
+| `tutor_shortlist.csv` | ~115 | Weekly list of students for tutors to speak to, auto-picked from negative codes. Each row: reason, last week's negatives, previous 2-week average, change, and Learning Leader decision (`pending`, `approved`, `removed`, or `added_by_ll`) |
+| `tutor_conversations.csv` | ~65 | Conversations tutors logged in form time for approved students: topic, outcome, note, follow-up |
 | `meta.json` | | Code labels, action types, periods, school days, raw window dates |
 | `answer_key.json` | | Hidden patterns, for checking the analytics. Not for the UI |
 
@@ -56,5 +56,6 @@ once and the same code is copied into both periods, so every warning in a double
 (the partner lesson). `lesson_codes_raw.csv` has no flag, like the real import. The app should find doubles from the
 timetable (same class, same day, adjacent periods) and count each double once.
 The calibration figures above are in import terms, duplicates included, like Sam's real figures.
+`weekly_code_counts.csv` is the exception: older weeks are frozen by the nightly roll-up after doubles are merged, so each double counts once there. The tutor shortlist also counts each double once.
 
 Attendance and patrol are run by other systems, so they are not simulated.

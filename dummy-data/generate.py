@@ -248,9 +248,7 @@ for di, day in enumerate(DAYS):
                 for row in first_rows:
                     if day >= RAW_FROM:
                         raw_codes.append({**row, "period": sp, "lesson_id": lesson_id})
-                    else:
-                        key = ((day - timedelta(days=day.weekday())).isoformat(), row["student_id"], c["class_id"], row["code"])
-                        weekly[key] = weekly.get(key, 0) + 1
+                    # older weeks are frozen by the nightly roll-up AFTER doubles are merged, so no copy here
                 lesson_summary.append({"lesson_id": lesson_id, "date": day.isoformat(), "day": dname, "period": sp,
                                        "class_id": c["class_id"], "staff_id": t["staff_id"], "room": c["room"],
                                        "students": len(class_students[c["class_id"]]),
@@ -404,8 +402,9 @@ ll_for_year = {t["year_responsibility"]: t["staff_id"] for t in staff if t["year
 # negatives per student per week (all 6 weeks: raw rows for recent weeks, rollups for older)
 week_starts = sorted({(d - timedelta(days=d.weekday())) for d in DAYS})
 neg_week = {}
+second_halves = {r["lesson_id"] for r in lesson_summary if r["double_part"] == 2}
 for r in raw_codes:
-    if r["code"] in (0, 1, 2, 3):
+    if r["code"] in (0, 1, 2, 3) and r["lesson_id"] not in second_halves:  # count each double once
         d = date.fromisoformat(r["date"]); wk = d - timedelta(days=d.weekday())
         neg_week[(r["student_id"], wk)] = neg_week.get((r["student_id"], wk), 0) + 1
 for (wk, sid_, _, code), n in weekly.items():
