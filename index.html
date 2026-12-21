@@ -227,6 +227,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .ventry .vk{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;min-width:74px}
 .ventry .vacts{display:flex;gap:2px;opacity:0;transition:opacity .15s;flex:none}
 .ventry:hover .vacts{opacity:1}
+.vcm.vreq{background:#fff;border:1px solid var(--line);border-left:3px solid var(--red)}
 .vcm{margin-top:8px;padding:7px 10px;background:#f5f6f8;border-radius:6px;font-size:13px}
 @media (max-width:1180px){.vault{grid-template-columns:1fr}.vleft{position:static;max-height:260px}.ventry .vacts{opacity:1}}
 .task{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff}
@@ -732,6 +733,7 @@ function taskCard(d){
   const S=Data.student(d.student_id), C=Data.cls(d.class_id);
   return `<div class="task ${d.status}"><b>${esc(d.task)}</b>
     <div class="m">${S?esc(S.first+' '+S.last)+' · ':''}${C?esc(C.code)+' · ':''}from ${esc(tname(d.from_staff_id))} · due ${esc(fmtDate(d.due))}</div>
+    ${d.ref&&S?(e=>e?`<div class="m" style="color:var(--ink)"><b>About:</b> ${esc(e.title)} · ${esc(e.meta)}</div>`:'')(vaultEntries(S.id).find(e=>e.id===d.ref)):''}
     ${d.note?`<div class="m" style="color:var(--ink)">“${esc(d.note)}”</div>`:''}
     ${d.status==='done'?`<span class="pill ok">✓ Done${d.done&&d.done.outcome?': '+esc(d.done.outcome):''}</span>${d.done&&d.done.note?`<div class="m" style="margin-top:4px">“${esc(d.done.note)}”</div>`:''}`:`<div class="row"><button class="btn small primary" data-act="done" data-id="${d.delegation_id}">Mark done</button>${d.status==='overdue'?'<span class="pill bad">Overdue</span>':''}</div>`}</div>`;
 }
@@ -965,14 +967,14 @@ function vaultScope(S){
 }
 function vaultEntries(sid){
   const E=[], tm=p=>periodTimeX(p)||'09:00';
-  Data.actions().filter(a=>a.student===sid).forEach(a=>{ const C=a.cls&&Data.cls(a.cls); const pos=Data.settings().praise.includes(a.action);
+  Data.actions().filter(a=>a.student===sid&&!a.ref).forEach(a=>{ const C=a.cls&&Data.cls(a.cls); const pos=Data.settings().praise.includes(a.action);
     E.push({id:a.id, k:pos?'praise':'action', at:a.at||(Data.dates[a.d]+'T'+tm(a.period)), title:a.action, who:a.staff, meta:(C?C.code+' · ':'')+Data.dateLabel(a.d)+(a.period?' '+a.period:''), note:a.note, c:a.cls}); });
   Data.studentRaw(sid).filter(r=>r.code<=1).forEach(r=>{ const C=Data.cls(r.cls);
     E.push({id:`RW-${r.d}-${r.p}-${r.cls}`, k:'incident', at:Data.dates[r.d]+'T'+tm(r.p), title:r.code===0?'Patrol called':'Removed from lesson', who:C.teacher, meta:`${C.code} · ${C.subject} · ${Data.dateLabel(r.d)} ${r.p}`, c:r.cls}); });
   Data.conversations().filter(c=>c.student_id===sid).forEach(c=>E.push({id:c.conversation_id, k:'form', at:c.date+'T08:50', title:'Tutor conversation: '+c.topic, who:c.tutor_id, meta:'Form time · '+fmtDate(c.date), note:[c.outcome,c.note].filter(Boolean).join('. ')}));
   Data.concerns().filter(c=>c.student_id===sid).forEach(c=>E.push({id:c.id, k:'concern', at:c.date+'T09:15', title:'Concern passed to Learning Leader', who:c.from, meta:fmtDate(c.date), note:c.note, status:c.status==='dealt'?['ok','Dealt with']:['gold','New']}));
   const today=Data.todayISO(st.day);
-  Data.delegations().filter(d=>d.student_id===sid).forEach(d=>{ const late=d.status!=='done'&&(d.status==='overdue'||d.due<today);
+  Data.delegations().filter(d=>d.student_id===sid&&!d.ref).forEach(d=>{ const late=d.status!=='done'&&(d.status==='overdue'||d.due<today);
     E.push({id:d.delegation_id, k:'request', at:d.created+'T12:00', title:d.task, who:d.from_staff_id, to:d.to_staff_id, meta:`${tname(d.from_staff_id)} asked ${tname(d.to_staff_id)} · by ${fmtDate(d.due)}`, note:d.note,
       status:d.status==='done'?['ok','Done']:late?['bad','Overdue']:['gold','Open'], reply:d.done&&[d.done.outcome,d.done.note].filter(Boolean).join('. '), c:d.class_id}); });
   Data.dropins().filter(r=>dStu(r).includes(sid)).forEach(r=>E.push({id:r.request_id, k:'dropin', at:r.requested+'T12:00', title:'Drop-in requested', who:r.from_staff_id, meta:`${(Data.cls(r.class_id)||{}).code||''} · ${r.day} ${r.period}`, note:r.reason, status:[r.status==='completed'?'ok':r.status==='requested'?'gold':'grey', r.status[0].toUpperCase()+r.status.slice(1)], reply:r.outcome, c:r.class_id}));
@@ -1004,14 +1006,18 @@ function viewVault(){
   const match=e=>f==='all'||e.k===f||(f==='action'&&(e.k==='praise'||e.k==='dropin'));
   const shown=all.filter(match);
   const cms=Data.comments().filter(c=>c.student===sid&&c.ref);
-  const cmBox = ref=>cm.ref===ref&&cm.text!==undefined?`<div style="margin-top:8px"><textarea data-ch="cmtext" rows="2" placeholder="Comment">${esc(cm.text||'')}</textarea><div class="row" style="margin-top:6px"><span class="sp"></span><button class="btn small" data-act="cmcancel">Cancel</button><button class="btn small primary" data-act="cmsave" ${cm.text&&cm.text.trim()?'':'disabled'}>Add comment</button></div></div>`:'';
+  const cmBox = ref=>cm.ref===ref&&cm.text!==undefined?`<div style="margin-top:8px"><textarea data-ch="cmtext" rows="2" placeholder="Comment">${esc(cm.text||'')}</textarea><div class="row" style="margin-top:6px"><span class="sp"></span><button class="btn small" data-act="cmcancel">Cancel</button>${ref?`<button class="btn small" data-act="cmreq" data-c="${(all.find(e=>e.id===ref)||{}).c||''}">Send as a request…</button>`:''}<button class="btn small primary" data-act="cmsave" ${cm.text&&cm.text.trim()?'':'disabled'}>Add comment</button></div></div>`:'';
   let lastDay='';
   const items = shown.map(e=>{ const [lab,col]=VKINDS[e.k], day=e.at.slice(0,10); const head=day!==lastDay?`<div class="vday">${esc(fmtDate(day))}</div>`:''; lastDay=day;
     const sub=cms.filter(c=>c.ref===e.id);
-    return `${head}<div class="ventry" style="border-left-color:${col}"><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="vk" style="color:${col}">${lab}</span><b style="flex:1">${esc(e.title)}</b>${e.k==='comment'||cm.ref===e.id?'':`<span class="vacts"><button class="btn ghost small" data-act="cmopen" data-ref="${e.id}">Comment</button><button class="btn ghost small" data-act="delegate" data-s="${sid}" data-c="${e.c||''}">Send a request</button></span>`}${e.status?`<span class="pill ${e.status[0]}">${esc(e.status[1])}</span>`:''}</div>
+    const today=Data.todayISO(st.day), linked=Data.delegations().filter(d=>d.ref===e.id);
+    return `${head}<div class="ventry" style="border-left-color:${col}"><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="vk" style="color:${col}">${lab}</span><b style="flex:1">${esc(e.title)}</b>${linked.some(d=>d.done&&d.done.date===today)?'<span class="pill ok">Updated</span>':''}${e.k==='comment'||cm.ref===e.id?'':`<span class="vacts"><button class="btn ghost small" data-act="cmopen" data-ref="${e.id}">Comment</button><button class="btn ghost small" data-act="delegate" data-s="${sid}" data-c="${e.c||''}" data-ref="${e.id}">Send a request</button></span>`}${e.status?`<span class="pill ${e.status[0]}">${esc(e.status[1])}</span>`:''}</div>
       <div class="muted" style="font-size:12.5px;margin-top:2px">${e.k==='request'?'':esc(tname(e.who))+' · '}${esc(e.meta)}</div>
       ${e.note?`<div style="font-size:13.5px;margin-top:5px">${esc(e.note)}</div>`:''}
       ${e.reply?`<div style="font-size:13px;margin-top:5px;color:var(--ok)">↳ ${esc(e.reply)}</div>`:''}
+      ${linked.map(d=>{ const late=d.status!=='done'&&(d.status==='overdue'||d.due<today); return `<div class="vcm vreq"><div class="row" style="gap:6px;flex-wrap:nowrap"><b style="flex:1">${esc(tname(d.from_staff_id))} asked ${esc(tname(d.to_staff_id))}: ${esc(d.task)}</b>${statusPill(d.status==='done'?'done':late?'overdue':'open')}</div>
+        <div class="muted">${esc(fmtDate(d.created))} · by ${esc(fmtDate(d.due))}${d.note?' · “'+esc(d.note)+'”':''}</div>
+        ${d.done?`<div style="color:var(--ok);margin-top:3px">↳ ${esc(tname(d.to_staff_id))}, ${esc(fmtDate(d.done.date||''))}: ${esc([d.done.outcome,d.done.note].filter(Boolean).join('. ')||'Done')}</div>`:''}</div>`; }).join('')}
       ${sub.map(c=>`<div class="vcm"><b>${esc(tname(c.staff))}</b> <span class="muted">${esc(fmtDate(c.at.slice(0,10)))}, ${esc(c.at.slice(11,16))}</span><div>${esc(c.text)}</div></div>`).join('')}
       ${cmBox(e.id)}
 </div>`; }).join('');
@@ -1480,20 +1486,21 @@ function drawerTeacher(t){
 
 const REG_TASK = 'Update lesson codes on your registers';
 const reminded = t=>Data.delegations().filter(d=>d.to_staff_id===t&&d.task===REG_TASK).sort((a,b)=>b.created.localeCompare(a.created))[0];
-const TASKS_DEF = ['Call home about recent warnings','Restorative conversation before next lesson','Check in at start of next lesson','Positive call home to recognise improvement','Set department detention','Change seating plan'];
+const TASKS_DEF = ['Add details about this','Call home about recent warnings','Restorative conversation before next lesson','Check in at start of next lesson','Positive call home to recognise improvement','Set department detention','Change seating plan'];
 const HOD_TASKS_DEF = ['Speak to the class teacher','Put on subject report','Department detention','Observe the lesson','Consider a set or class move','Department call home'];
 const isHoD = t=>{ const T=Data.staff(t); return !!T&&T.roles.includes('Head of Department'); };
 const tasksFor = asHod=>asHod?Data.settings().hodTasks:Data.settings().teacherTasks;
 let dlg = {};
-function drawerDelegate(s, c){
+function drawerDelegate(s, c, ref, note){
   const S=Data.student(s);
   const teachers = [...new Set(Data.classesOf(s).filter(k=>st.role!=='hod'||Data.cls(k).dept===me().dept).map(k=>Data.cls(k).teacher))];
   const F=Data.form(S.form), LLs=Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===S.year);
   const extra=[F&&F.tutor&&['Tutor',F.tutor], LLs&&['Learning Leader',LLs.id]].filter(x=>x&&x[1]!==st.who);
   const worst = Data.classesOf(s).map(k=>({k,n:Data.studentInClass(s,k)})).sort((a,b)=>(b.n[2]+b.n[3]+b.n[4]+b.n[5])-(a.n[2]+a.n[3]+a.n[4]+a.n[5]))[0];
   const defT = c?Data.cls(c).teacher:(worst?Data.cls(worst.k).teacher:teachers[0]);
-  dlg = {s, c:c||(worst&&worst.k)||'', to:defT, asHod:false, task:tasksFor(false)[0], due:followDue()};
-  const render=()=>openDrawer(`<div class="dh"><div class="eyebrow">Ask someone to follow up</div><h2>${esc(S.first)} ${esc(S.last)}</h2><div class="muted" style="font-size:13px">${esc(S.form)}</div></div>
+  dlg = {s, c:c||(worst&&worst.k)||'', to:defT, asHod:false, task:ref&&tasksFor(false).includes('Add details about this')?'Add details about this':tasksFor(false).find(t=>t!=='Add details about this')||tasksFor(false)[0], due:followDue(), ref:ref||'', note:note||''};
+  const refE = ref && vaultEntries(s).find(e=>e.id===ref);
+  const render=()=>openDrawer(`<div class="dh"><div class="eyebrow">Ask someone to follow up</div><h2>${esc(S.first)} ${esc(S.last)}</h2><div class="muted" style="font-size:13px">${esc(S.form)}</div>${refE?`<div class="where" style="margin-top:8px"><b>About:</b> ${esc(refE.title)} · ${esc(refE.meta)}</div>`:''}</div>
    <div class="db"><div class="panel">
     ${(()=>{ const chip=(t,sub,h)=>`<button class="${dlg.to===t&&!!h===!!dlg.asHod?'on':''}" data-act="dlg" data-k="to" data-v="${t}" ${h?'data-hod="1"':''}>${esc(tname(t))} <span style="opacity:.7">${esc(sub)}</span></button>`;
       const hods=[...new Set(Data.classesOf(s).map(k=>Data.cls(k).dept))].map(d=>Data.allStaff().find(t=>t.roles.includes('Head of Department')&&t.dept===d)).filter(t=>t&&t.id!==st.who).sort((a,b)=>a.dept.localeCompare(b.dept));
@@ -1568,6 +1575,7 @@ document.addEventListener('click', e=>{
     case 'mockmin': st.mockMin=v==='1'; break;
     case 'vexport': { const sid=st.vs, S=Data.student(sid), E=vaultEntries(sid), cms=Data.comments().filter(c=>c.student===sid&&c.ref);
       const rowsOf=e=>[[e.at.slice(0,10), e.at.slice(11,16), VKINDS[e.k][0], e.title, e.k==='request'?'':tname(e.who), e.meta, e.note||'', e.status?e.status[1]:'', e.reply||''],
+        ...Data.delegations().filter(d=>d.ref===e.id).map(d=>[d.created,'','Request','Request on: '+e.title+' · '+d.task, tname(d.from_staff_id)+' to '+tname(d.to_staff_id), 'by '+fmtDate(d.due), d.note||'', d.status==='done'?'Done':'Open', d.done?[d.done.outcome,d.done.note].filter(Boolean).join('. '):'']),
         ...cms.filter(c=>c.ref===e.id).map(c=>[c.at.slice(0,10), c.at.slice(11,16), 'Comment', 'Comment on: '+e.title, tname(c.staff), '', c.text, '', ''])];
       const name=`${S.last}-${S.first}-${S.form}-${Data.todayISO(st.day)}`.replace(/[^A-Za-z0-9-]/g,'');
       if(v==='csv'){ const head=['Date','Time','Type','What','Staff','Details','Note','Status','Reply'];
@@ -1620,7 +1628,7 @@ document.addEventListener('click', e=>{
     case 'modalclose': closeModal(); return;
     case 'donesave': { const d=Data.delegations().find(x=>x.delegation_id===doneSt.id);
       Data.completeDelegation(d.delegation_id,{outcome:doneSt.outcome||'',note:doneSt.note||'',date:Data.todayISO(st.day)});
-      if(d.student_id) Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:d.student_id,cls:d.class_id,staff:st.who,action:d.linked_action||d.task,note:[doneSt.outcome,doneSt.note].filter(Boolean).join('. ')+' (asked by '+tname(d.from_staff_id)+')'});
+      if(d.student_id) Data.addAction({ref:d.ref||'',d:Data.dayIndex(st.day),period:st.period,student:d.student_id,cls:d.class_id,staff:st.who,action:d.linked_action||d.task,note:[doneSt.outcome,doneSt.note].filter(Boolean).join('. ')+' (asked by '+tname(d.from_staff_id)+')'});
       closeModal(); toast(`Done. ${tname(d.from_staff_id)} can see how it went.`); break; }
     case 'dropreq': drawerDropReq(); return;
     case 'dreq': dreq[el.dataset.k]=v; drawerDropReq.render(); return;
@@ -1634,10 +1642,11 @@ document.addEventListener('click', e=>{
     case 'openclass': drawerClass(el.dataset.c); return;
     case 'openstu': drawerStudent(el.dataset.s); return;
     case 'openteacher': drawerTeacher(el.dataset.t); return;
-    case 'delegate': drawerDelegate(el.dataset.s, el.dataset.c); return;
+    case 'delegate': drawerDelegate(el.dataset.s, el.dataset.c, el.dataset.ref); return;
+    case 'cmreq': { const t=cm.text||'', r=cm.ref; cm={}; render(); drawerDelegate(st.vs, el.dataset.c, r, t); return; }
     case 'quicklog': drawerQuickLog(el.dataset.s); return;
     case 'dlg': dlg[el.dataset.k]=v; if(el.dataset.k==='to'){ dlg.asHod=!!el.dataset.hod; if(!tasksFor(dlg.asHod).includes(dlg.task)) dlg.task=tasksFor(dlg.asHod)[0]; } drawerDelegate.render(); return;
-    case 'senddlg': Data.addDelegation({created:Data.todayISO(st.day),from_staff_id:st.who,to_staff_id:dlg.to,student_id:dlg.s,class_id:dlg.c,task:dlg.task,linked_action:'',due:dlg.due,note:dlg.note||''});
+    case 'senddlg': Data.addDelegation({created:Data.todayISO(st.day),from_staff_id:st.who,to_staff_id:dlg.to,student_id:dlg.s,class_id:dlg.c,task:dlg.task,linked_action:'',due:dlg.due,note:dlg.note||'',ref:dlg.ref||''});
       closeDrawer(); toast(`Sent to ${tname(dlg.to)}. It's in their Asked of you list.`); break;
     case 'visit': Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:null,cls:el.dataset.c,staff:st.who,action:'Drop-in visit',note:''}); toast(`Drop-in visit to ${Data.cls(el.dataset.c).code} logged`); return;
     case 'msgteacher': toast(`In the real tool this opens an email to ${tname(el.dataset.t)}`); return;
@@ -1676,7 +1685,7 @@ document.addEventListener('click', e=>{
     case 'ocdone': oc.done = oc.done.includes(v)?oc.done.filter(x=>x!==v):oc.done.concat(v); openOutcome(); return;
     case 'ocadd': { const sid = oc.student || (oc.focus||[]).find(x=>!oc.fups.some(f=>f.student===x)) || Data.members(oc.cls).slice().sort((a,b)=>Data.studentStats(b).neg-Data.studentStats(a).neg)[0];
       const to = oc.cls?Data.cls(oc.cls).teacher:(Data.classesOf(sid).map(k=>({k,n:Data.studentInClass(sid,k)})).sort((a,b)=>(b.n[2]+b.n[3]+b.n[4]+b.n[5])-(a.n[2]+a.n[3]+a.n[4]+a.n[5]))[0]||{}).k;
-      oc.fups.push({student:sid, task:Data.settings().teacherTasks[0], to: oc.cls?to:Data.cls(to).teacher, due:followDue()}); openOutcome(); return; }
+      oc.fups.push({student:sid, task:Data.settings().teacherTasks.find(t=>t!=='Add details about this')||Data.settings().teacherTasks[0], to: oc.cls?to:Data.cls(to).teacher, due:followDue()}); openOutcome(); return; }
     case 'ocdel': oc.fups.splice(+el.dataset.i,1); openOutcome(); return;
     case 'ocsave': { const what=[oc.done.join(', '), oc.note].filter(Boolean).join('. ');
       if(oc.kind==='dropin'){ Data.setStatus(oc.id,'completed'); Data.setOutcome(oc.id, what); }
