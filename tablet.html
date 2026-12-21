@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rainford High Behaviour – tablet view</title>
+<style>
+  html,body{margin:0;height:100%;background:#2b2f36;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  .bar{position:fixed;top:0;left:0;right:0;height:48px;display:flex;align-items:center;gap:10px;padding:0 16px;color:#dfe3ea;font-size:14px;z-index:2}
+  .bar .grow{flex:1}
+  .bar button,.bar a{font:inherit;color:#fff;background:#454b55;border:1px solid #5d6470;border-radius:8px;padding:6px 12px;cursor:pointer;text-decoration:none}
+  .bar button:hover,.bar a:hover{background:#565d69}
+  .stage{position:absolute;top:48px;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}
+  .device{position:relative;background:#111;border-radius:42px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.55),inset 0 0 0 2px #3a3a3a;transform-origin:center center}
+  .device::before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#2a2a2a;box-shadow:inset 0 0 0 2px #3c3c3c}
+  .device.portrait::before{top:9px;left:50%;margin-left:-4px}
+  .device.landscape::before{left:9px;top:50%;margin-top:-4px}
+  iframe{display:block;border:0;border-radius:14px;background:#fff}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Tablet view</b><span>iPad mini size, as a teacher or Learning Leader would carry it round school</span>
+  <span class="grow"></span>
+  <button id="rot">Turn sideways</button>
+  <a href="index.html">Back to full screen</a>
+</div>
+<div class="stage"><div class="device portrait" id="dev"><iframe id="app" src="index.html" title="Rainford High Behaviour"></iframe></div></div>
+<script>
+// iPad mini screen in CSS pixels: 744 × 1133. The page inside lays itself out for that size; the whole tablet is then scaled to fit the window.
+const W = 744, H = 1133, PAD = 26;
+let portrait = false;   // sideways by default: it reads better on a projector
+try{ portrait = localStorage.getItem('tabletView.landscape') === '0'; }catch(e){}
+const dev = document.getElementById('dev'), app = document.getElementById('app'), rot = document.getElementById('rot');
+function fit(){
+  const w = portrait ? W : H, h = portrait ? H : W;
+  app.style.width = w + 'px'; app.style.height = h + 'px';
+  dev.className = 'device ' + (portrait ? 'portrait' : 'landscape');
+  const availW = window.innerWidth - 40, availH = window.innerHeight - 48 - 30;
+  const s = Math.min(1, availW / (w + PAD*2), availH / (h + PAD*2));
+  dev.style.transform = 'scale(' + s + ')';
+  rot.textContent = portrait ? 'Turn sideways' : 'Turn upright';
+}
+rot.onclick = () => { portrait = !portrait; try{ localStorage.setItem('tabletView.landscape', portrait ? '0' : '1'); }catch(e){} fit(); };
+window.addEventListener('resize', fit);
+fit();
+</script>
+</body>
+</html>

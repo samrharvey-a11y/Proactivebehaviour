@@ -3,12 +3,13 @@
 Clickable UI mock-up of the proactive behaviour tool. Static site for GitHub Pages; it will move to Google Apps Script later.
 **All people and data are invented.**
 
-Open `index.html` (works offline too). Use the dark bar at the top to switch profile (Teacher, Tutor, Learning Leader, Head of Department, SLT), pick a person, and change what "now" is.
+Open `index.html` (works offline too). Use the dark bar at the top to switch profile (Teacher, Tutor, Learning Leader, Head of Department, SLT), pick a person, and change what "now" is. **Tablet view** (link in that bar, or `tablet.html`) shows the app in an iPad mini frame, upright or sideways.
 
 ## Files
 | File | What it is |
 |---|---|
 | `index.html` | The whole app: styles, data layer and views |
+| `tablet.html` | The app inside an iPad mini frame |
 | `data.js` | Dummy data packed for the app (generated) |
 | `tools/build_data.py` | Rebuilds `data.js` from `dummy-data/` (`python3 tools/build_data.py`) |
 | `dummy-data/` | Simulated school data and its generator |
