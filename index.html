@@ -743,7 +743,7 @@ function viewLessons(){
         <button class="btn small" data-act="selall">${n?'Clear selection':'Select all'}</button>
         ${isToday&&[PORDER.indexOf(st.period),PORDER.indexOf(st.period)+1].includes(PORDER.indexOf(L.p))?'<button class="btn small gold" data-act="dropreq">Request a drop-in</button>':''}</div>
       <div class="stu">${tiles}</div>
-      <div class="actbar ${n?'stick':''}">
+      <div class="actbar">
         <div class="row" style="margin-bottom:4px"><b style="font-size:13.5px">${n?`${n} selected:`:'No students selected'}</b>
           <span class="muted" style="font-size:13px">${n?[...st.sel].slice(0,4).map(sname).join(', ')+(n>4?` and ${n-4} more`:''):''}</span></div>
         ${incRow('lesson')}
@@ -791,8 +791,9 @@ function todoPanel(compact){
 }
 function taskCard(d){
   const S=Data.student(d.student_id), C=Data.cls(d.class_id);
-  return `<div class="task ${d.status}"><b>${esc(d.task)}</b>
-    <div class="m">${S?esc(S.first+' '+S.last)+' · ':''}${C?esc(C.code)+' · ':''}from ${esc(tname(d.from_staff_id))} · due ${esc(fmtDate(d.due))}</div>
+  const nameFirst = st.role==='tutor'&&S;
+  return `<div class="task ${d.status}">${nameFirst?`<b>${esc(S.first+' '+S.last)}</b><div style="font-size:13.5px">${esc(d.task)}</div>`:`<b>${esc(d.task)}</b>`}
+    <div class="m">${S&&!nameFirst?esc(S.first+' '+S.last)+' · ':''}${C?esc(C.code)+' · ':''}from ${esc(tname(d.from_staff_id))} · due ${esc(fmtDate(d.due))}</div>
     ${d.ref&&S?(e=>e?`<div class="m" style="color:var(--ink)"><b>About:</b> ${esc(e.title)} · ${esc(e.meta)}</div>`:'')(vaultEntries(S.id).find(e=>e.id===d.ref)):''}
     ${d.note?`<div class="m" style="color:var(--ink)">“${esc(d.note)}”</div>`:''}
     ${d.status==='done'?`<span class="pill ok">✓ Done${d.done&&d.done.outcome?': '+esc(d.done.outcome):''}</span>${d.done&&d.done.note?`<div class="m" style="margin-top:4px">“${esc(d.done.note)}”</div>`:''}`:`<div class="row"><button class="btn small primary" data-act="done" data-id="${d.delegation_id}">Mark done</button>${d.status==='overdue'?'<span class="pill bad">Overdue</span>':''}</div>`}</div>`;
