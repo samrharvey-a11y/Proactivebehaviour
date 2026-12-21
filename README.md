@@ -63,5 +63,6 @@ Apps Script serves the page (`window.PBM_LIVE`), so this mock-up works exactly a
 - **Parent mail merge:** Analytics → Lates and skipped lessons has "Lates this week" and "Skipped this week" downloads (.csv, one row per parent with an email or mobile).
 - **Contacts:** Settings → Contacts imports a student and parent contacts CSV (columns found by name, IDs matched on digits). The mock starts with dummy-data/contacts.csv.
 - **Roles:** Learning Leaders and SLT are set by an admin in Settings → People; staff pick teacher, tutor (forms) and HoD/TLR themselves at first sign-in.
+- **Phone:** under 600px wide the tabs move to a bottom bar, everything is one column, and wide tables scroll sideways. A teacher who selects students gets a "Log for N" button. phone.html shows it in a phone frame.
 - **Design rule (Sam)**: no explanatory text on pages. If a screen needs instructions, the design needs fixing.
 - Attendance and patrol are handled by other teams and are out of scope.
