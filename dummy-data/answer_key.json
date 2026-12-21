@@ -1,0 +1,845 @@
+{
+ "note": "Hidden patterns built into the simulation, so you can check the analytics find them. Not for the UI.",
+ "teachers": {
+  "T007": {
+   "name": "Mr Pilling",
+   "style": "never_changes_codes",
+   "department": "English"
+  },
+  "T013": {
+   "name": "Miss Birch",
+   "style": "struggling",
+   "department": "Maths"
+  },
+  "T016": {
+   "name": "Miss Whittle",
+   "style": "generous_5s",
+   "department": "English"
+  },
+  "T021": {
+   "name": "Mr Lathom",
+   "style": "rarely_changes_codes",
+   "department": "Maths"
+  },
+  "T023": {
+   "name": "Mr Halliwell",
+   "style": "generous_5s",
+   "department": "PE"
+  },
+  "T024": {
+   "name": "Mrs Prescott",
+   "style": "strict",
+   "department": "Humanities"
+  },
+  "T025": {
+   "name": "Mrs Platt",
+   "style": "never_changes_codes",
+   "department": "MFL"
+  },
+  "T044": {
+   "name": "Mrs Walmsley",
+   "style": "strict",
+   "department": "Maths"
+  },
+  "T059": {
+   "name": "Ms Ashworth",
+   "style": "struggling",
+   "department": "Maths"
+  },
+  "T065": {
+   "name": "Mrs Prescott",
+   "style": "generous_5s",
+   "department": "Science"
+  },
+  "T066": {
+   "name": "Mr Chadwick",
+   "style": "rarely_changes_codes",
+   "department": "English"
+  },
+  "T071": {
+   "name": "Ms Silva",
+   "style": "improving_teacher",
+   "department": "Science"
+  }
+ },
+ "classes": {
+  "C0005": {
+   "code": "7X/En5",
+   "trend": "declining"
+  },
+  "C0009": {
+   "code": "7X/Ma4",
+   "trend": "declining"
+  },
+  "C0010": {
+   "code": "7X/Ma5",
+   "trend": "declining"
+  },
+  "C0041": {
+   "code": "7A/Mu",
+   "trend": "improving"
+  },
+  "C0048": {
+   "code": "7I/PE",
+   "trend": "improving"
+  },
+  "C0068": {
+   "code": "7Y/Ma3",
+   "trend": "declining"
+  },
+  "C0070": {
+   "code": "7Y/Ma5",
+   "trend": "improving"
+  },
+  "C0076": {
+   "code": "7D/Hi",
+   "trend": "improving"
+  },
+  "C0087": {
+   "code": "7H/Fr",
+   "trend": "declining"
+  },
+  "C0097": {
+   "code": "7H/Ar",
+   "trend": "declining"
+  },
+  "C0100": {
+   "code": "7S/Ar",
+   "trend": "improving"
+  },
+  "C0111": {
+   "code": "7D/RE",
+   "trend": "declining"
+  },
+  "C0113": {
+   "code": "7O/RE",
+   "trend": "declining"
+  },
+  "C0121": {
+   "code": "8X/En1",
+   "trend": "declining"
+  },
+  "C0131": {
+   "code": "8X/Sc1",
+   "trend": "declining"
+  },
+  "C0137": {
+   "code": "8F/Hi",
+   "trend": "improving"
+  },
+  "C0157": {
+   "code": "8F/Ar",
+   "trend": "declining"
+  },
+  "C0189": {
+   "code": "8Y/Ma4",
+   "trend": "improving"
+  },
+  "C0200": {
+   "code": "8S/Hi",
+   "trend": "improving"
+  },
+  "C0218": {
+   "code": "8O/Ar",
+   "trend": "improving"
+  },
+  "C0229": {
+   "code": "8R/PE",
+   "trend": "improving"
+  },
+  "C0238": {
+   "code": "8O/Dr",
+   "trend": "improving"
+  },
+  "C0261": {
+   "code": "9A/Gg",
+   "trend": "improving"
+  },
+  "C0269": {
+   "code": "9N/Fr",
+   "trend": "improving"
+  },
+  "C0275": {
+   "code": "9R/Cp",
+   "trend": "improving"
+  },
+  "C0286": {
+   "code": "9A/PE",
+   "trend": "declining"
+  },
+  "C0301": {
+   "code": "9Y/En1",
+   "trend": "declining"
+  },
+  "C0303": {
+   "code": "9Y/En3",
+   "trend": "declining"
+  },
+  "C0310": {
+   "code": "9Y/Ma5",
+   "trend": "improving"
+  },
+  "C0334": {
+   "code": "9R/Cp",
+   "trend": "declining"
+  },
+  "C0339": {
+   "code": "9R/Ar",
+   "trend": "declining"
+  },
+  "C0349": {
+   "code": "9R/PE",
+   "trend": "declining"
+  },
+  "C0352": {
+   "code": "9H/RE",
+   "trend": "declining"
+  },
+  "C0371": {
+   "code": "10X/Sc1",
+   "trend": "declining"
+  },
+  "C0379": {
+   "code": "10N/Hi",
+   "trend": "improving"
+  },
+  "C0398": {
+   "code": "10I/Ar",
+   "trend": "declining"
+  },
+  "C0411": {
+   "code": "10A/RE",
+   "trend": "declining"
+  },
+  "C0413": {
+   "code": "10I/RE",
+   "trend": "improving"
+  },
+  "C0419": {
+   "code": "10N/Dr",
+   "trend": "declining"
+  },
+  "C0426": {
+   "code": "10Y/Ma1",
+   "trend": "declining"
+  },
+  "C0427": {
+   "code": "10Y/Ma2",
+   "trend": "improving"
+  },
+  "C0434": {
+   "code": "10Y/Sc4",
+   "trend": "improving"
+  },
+  "C0449": {
+   "code": "10R/Fr",
+   "trend": "improving"
+  },
+  "C0459": {
+   "code": "10R/Ar",
+   "trend": "declining"
+  },
+  "C0467": {
+   "code": "10H/PE",
+   "trend": "improving"
+  },
+  "C0472": {
+   "code": "10H/RE",
+   "trend": "improving"
+  },
+  "C0481": {
+   "code": "11X/En1",
+   "trend": "declining"
+  },
+  "C0492": {
+   "code": "11X/Sc2",
+   "trend": "improving"
+  },
+  "C0503": {
+   "code": "11I/Gg",
+   "trend": "declining"
+  },
+  "C0505": {
+   "code": "11R/Gg",
+   "trend": "improving"
+  },
+  "C0511": {
+   "code": "11A/Cp",
+   "trend": "declining"
+  },
+  "C0521": {
+   "code": "11A/Mu",
+   "trend": "declining"
+  },
+  "C0525": {
+   "code": "11R/Mu",
+   "trend": "declining"
+  },
+  "C0536": {
+   "code": "11A/Dr",
+   "trend": "declining"
+  },
+  "C0537": {
+   "code": "11F/Dr",
+   "trend": "improving"
+  },
+  "C0540": {
+   "code": "11R/Dr",
+   "trend": "declining"
+  },
+  "C0541": {
+   "code": "11Y/En1",
+   "trend": "declining"
+  },
+  "C0561": {
+   "code": "11D/Gg",
+   "trend": "declining"
+  },
+  "C0564": {
+   "code": "11R/Gg",
+   "trend": "declining"
+  },
+  "C0574": {
+   "code": "11R/Cp",
+   "trend": "improving"
+  },
+  "C0583": {
+   "code": "11O/Mu",
+   "trend": "improving"
+  },
+  "C0587": {
+   "code": "11H/PE",
+   "trend": "improving"
+  },
+  "C0589": {
+   "code": "11R/PE",
+   "trend": "improving"
+  },
+  "C0592": {
+   "code": "11H/RE",
+   "trend": "declining"
+  }
+ },
+ "students": {
+  "S1035": {
+   "name": "Lucy Ashworth",
+   "year": 7,
+   "profile": "declining"
+  },
+  "S1054": {
+   "name": "Amelia Shaw",
+   "year": 7,
+   "profile": "improving"
+  },
+  "S1055": {
+   "name": "Ethan Unsworth",
+   "year": 7,
+   "profile": "improving"
+  },
+  "S1063": {
+   "name": "Jacob Clegg",
+   "year": 7,
+   "profile": "improving"
+  },
+  "S1070": {
+   "name": "Rosie Winstanley",
+   "year": 7,
+   "profile": "improving"
+  },
+  "S1097": {
+   "name": "Florence Halliwell",
+   "year": 7,
+   "profile": "declining"
+  },
+  "S1103": {
+   "name": "Harper Platt",
+   "year": 7,
+   "profile": "improving"
+  },
+  "S1125": {
+   "name": "Mia Hulme",
+   "year": 7,
+   "profile": "declining"
+  },
+  "S1126": {
+   "name": "Mia Doyle",
+   "year": 7,
+   "profile": "declining"
+  },
+  "S1144": {
+   "name": "Archie Unsworth",
+   "year": 7,
+   "profile": "improving"
+  },
+  "S1154": {
+   "name": "Max Molyneux",
+   "year": 7,
+   "profile": "improving"
+  },
+  "S1164": {
+   "name": "Erin Jolly",
+   "year": 7,
+   "profile": "declining"
+  },
+  "S1180": {
+   "name": "Dylan Fairclough",
+   "year": 7,
+   "profile": "declining"
+  },
+  "S1189": {
+   "name": "Florence Rothwell",
+   "year": 7,
+   "profile": "improving"
+  },
+  "S1202": {
+   "name": "Mia Whittle",
+   "year": 7,
+   "profile": "improving"
+  },
+  "S1222": {
+   "name": "Esme Ashworth",
+   "year": 7,
+   "profile": "declining"
+  },
+  "S1224": {
+   "name": "Grace Kowalski",
+   "year": 7,
+   "profile": "improving"
+  },
+  "S1238": {
+   "name": "Poppy Platt",
+   "year": 7,
+   "profile": "improving"
+  },
+  "S1241": {
+   "name": "Aisha Pilling",
+   "year": 7,
+   "profile": "declining"
+  },
+  "S1267": {
+   "name": "Finley Kershaw",
+   "year": 7,
+   "profile": "improving"
+  },
+  "S1269": {
+   "name": "Ivy Sutcliffe",
+   "year": 7,
+   "profile": "declining"
+  },
+  "S1309": {
+   "name": "Lucy Sharples",
+   "year": 8,
+   "profile": "improving"
+  },
+  "S1310": {
+   "name": "Charlie Lowe",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1317": {
+   "name": "Tobi Riley",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1357": {
+   "name": "Mateo Kershaw",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1364": {
+   "name": "Ava Byrne",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1369": {
+   "name": "Tobi Leigh",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1387": {
+   "name": "Mason Worsley",
+   "year": 8,
+   "profile": "improving"
+  },
+  "S1413": {
+   "name": "Rosie Clegg",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1438": {
+   "name": "Amelia Unsworth",
+   "year": 8,
+   "profile": "improving"
+  },
+  "S1484": {
+   "name": "Isla Nuttall",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1489": {
+   "name": "Mateo Nuttall",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1490": {
+   "name": "Alfie Molyneux",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1497": {
+   "name": "Toby Pilling",
+   "year": 8,
+   "profile": "improving"
+  },
+  "S1499": {
+   "name": "Ella Okafor",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1501": {
+   "name": "Ibrahim Doyle",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1505": {
+   "name": "Max Okafor",
+   "year": 8,
+   "profile": "improving"
+  },
+  "S1523": {
+   "name": "Jack Sharples",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1546": {
+   "name": "Phoebe Unsworth",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1556": {
+   "name": "Harper Ashworth",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1563": {
+   "name": "Sienna Crompton",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1564": {
+   "name": "Alfie Byrne",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1571": {
+   "name": "Nikola Bradshaw",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1578": {
+   "name": "Henry Worsley",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1584": {
+   "name": "Toby Bradshaw",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1587": {
+   "name": "Mason Bradshaw",
+   "year": 8,
+   "profile": "declining"
+  },
+  "S1648": {
+   "name": "Joshua Crompton",
+   "year": 9,
+   "profile": "declining"
+  },
+  "S1680": {
+   "name": "Ava Walmsley",
+   "year": 9,
+   "profile": "declining"
+  },
+  "S1689": {
+   "name": "Logan Hulme",
+   "year": 9,
+   "profile": "improving"
+  },
+  "S1703": {
+   "name": "Mia Brennan",
+   "year": 9,
+   "profile": "improving"
+  },
+  "S1718": {
+   "name": "Charlie Halliwell",
+   "year": 9,
+   "profile": "improving"
+  },
+  "S1753": {
+   "name": "Isabella Doyle",
+   "year": 9,
+   "profile": "improving"
+  },
+  "S1763": {
+   "name": "Kacper Whittle",
+   "year": 9,
+   "profile": "declining"
+  },
+  "S1768": {
+   "name": "Matilda Ogden",
+   "year": 9,
+   "profile": "declining"
+  },
+  "S1773": {
+   "name": "Lucas Ahmed",
+   "year": 9,
+   "profile": "declining"
+  },
+  "S1795": {
+   "name": "Freddie Topping",
+   "year": 9,
+   "profile": "declining"
+  },
+  "S1801": {
+   "name": "Matilda Booth",
+   "year": 9,
+   "profile": "declining"
+  },
+  "S1807": {
+   "name": "Esme Wilcock",
+   "year": 9,
+   "profile": "declining"
+  },
+  "S1808": {
+   "name": "Kai Hargreaves",
+   "year": 9,
+   "profile": "declining"
+  },
+  "S1832": {
+   "name": "Finley Doyle",
+   "year": 9,
+   "profile": "improving"
+  },
+  "S1844": {
+   "name": "Millie Okafor",
+   "year": 9,
+   "profile": "declining"
+  },
+  "S1852": {
+   "name": "Kai Chadwick",
+   "year": 9,
+   "profile": "declining"
+  },
+  "S1904": {
+   "name": "Sophia Clegg",
+   "year": 10,
+   "profile": "declining"
+  },
+  "S1936": {
+   "name": "Grace Okafor",
+   "year": 10,
+   "profile": "improving"
+  },
+  "S1948": {
+   "name": "Isabella Bradshaw",
+   "year": 10,
+   "profile": "improving"
+  },
+  "S1957": {
+   "name": "Thomas Silva",
+   "year": 10,
+   "profile": "improving"
+  },
+  "S1966": {
+   "name": "George Rothwell",
+   "year": 10,
+   "profile": "declining"
+  },
+  "S1968": {
+   "name": "Mason Khan",
+   "year": 10,
+   "profile": "improving"
+  },
+  "S1973": {
+   "name": "Olivia Greenhalgh",
+   "year": 10,
+   "profile": "improving"
+  },
+  "S1979": {
+   "name": "Ivy Greenhalgh",
+   "year": 10,
+   "profile": "declining"
+  },
+  "S1992": {
+   "name": "Priya Kershaw",
+   "year": 10,
+   "profile": "improving"
+  },
+  "S1994": {
+   "name": "Alice Bradshaw",
+   "year": 10,
+   "profile": "declining"
+  },
+  "S1995": {
+   "name": "Sophia Marsden",
+   "year": 10,
+   "profile": "improving"
+  },
+  "S2000": {
+   "name": "Alice Barker",
+   "year": 10,
+   "profile": "improving"
+  },
+  "S2003": {
+   "name": "Thomas Walmsley",
+   "year": 10,
+   "profile": "declining"
+  },
+  "S2018": {
+   "name": "Millie Okafor",
+   "year": 10,
+   "profile": "improving"
+  },
+  "S2025": {
+   "name": "Priya Patel",
+   "year": 10,
+   "profile": "improving"
+  },
+  "S2050": {
+   "name": "Nikola Ogden",
+   "year": 10,
+   "profile": "declining"
+  },
+  "S2056": {
+   "name": "Jack Winstanley",
+   "year": 10,
+   "profile": "declining"
+  },
+  "S2063": {
+   "name": "Lucas Rothwell",
+   "year": 10,
+   "profile": "improving"
+  },
+  "S2064": {
+   "name": "Lucy Marsden",
+   "year": 10,
+   "profile": "improving"
+  },
+  "S2067": {
+   "name": "Esme Crompton",
+   "year": 10,
+   "profile": "declining"
+  },
+  "S2101": {
+   "name": "Lucas Fairclough",
+   "year": 10,
+   "profile": "improving"
+  },
+  "S2127": {
+   "name": "Joshua Fletcher",
+   "year": 10,
+   "profile": "declining"
+  },
+  "S2150": {
+   "name": "Isabella Topping",
+   "year": 10,
+   "profile": "improving"
+  },
+  "S2206": {
+   "name": "Jack Eccles",
+   "year": 11,
+   "profile": "improving"
+  },
+  "S2218": {
+   "name": "Ava Heaton",
+   "year": 11,
+   "profile": "declining"
+  },
+  "S2237": {
+   "name": "Oliver Kowalski",
+   "year": 11,
+   "profile": "declining"
+  },
+  "S2239": {
+   "name": "Sophia Lathom",
+   "year": 11,
+   "profile": "declining"
+  },
+  "S2261": {
+   "name": "Esme Sutcliffe",
+   "year": 11,
+   "profile": "improving"
+  },
+  "S2266": {
+   "name": "Olivia Gaskell",
+   "year": 11,
+   "profile": "declining"
+  },
+  "S2309": {
+   "name": "Ella Howarth",
+   "year": 11,
+   "profile": "improving"
+  },
+  "S2323": {
+   "name": "Theo Yates",
+   "year": 11,
+   "profile": "declining"
+  },
+  "S2327": {
+   "name": "Phoebe Chadwick",
+   "year": 11,
+   "profile": "declining"
+  },
+  "S2340": {
+   "name": "Yusuf Patel",
+   "year": 11,
+   "profile": "declining"
+  },
+  "S2355": {
+   "name": "Isla Halliwell",
+   "year": 11,
+   "profile": "declining"
+  },
+  "S2366": {
+   "name": "Sophia Birch",
+   "year": 11,
+   "profile": "declining"
+  },
+  "S2381": {
+   "name": "Harper Bradshaw",
+   "year": 11,
+   "profile": "improving"
+  },
+  "S2410": {
+   "name": "Harper Kowalski",
+   "year": 11,
+   "profile": "declining"
+  },
+  "S2413": {
+   "name": "Ellie Okafor",
+   "year": 11,
+   "profile": "improving"
+  },
+  "S2428": {
+   "name": "Oscar Heaton",
+   "year": 11,
+   "profile": "improving"
+  },
+  "S2432": {
+   "name": "Mateo Nuttall",
+   "year": 11,
+   "profile": "improving"
+  },
+  "S2454": {
+   "name": "Jamie Mather",
+   "year": 11,
+   "profile": "declining"
+  },
+  "S2464": {
+   "name": "Reuben Nuttall",
+   "year": 11,
+   "profile": "declining"
+  }
+ }
+}

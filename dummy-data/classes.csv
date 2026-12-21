@@ -1,0 +1,601 @@
+class_id,class_code,subject,department,year,band,set,size,teacher_id,room
+C0001,7X/En1,English,English,7,X,En1,30,T055,E06
+C0002,7X/En2,English,English,7,X,En2,30,T062,E08
+C0003,7X/En3,English,English,7,X,En3,30,T010,E02
+C0004,7X/En4,English,English,7,X,En4,30,T007,E01
+C0005,7X/En5,English,English,7,X,En5,30,T048,E05
+C0006,7X/Ma1,Maths,Maths,7,X,Ma1,30,T044,M06
+C0007,7X/Ma2,Maths,Maths,7,X,Ma2,30,T063,M11
+C0008,7X/Ma3,Maths,Maths,7,X,Ma3,30,T059,M09
+C0009,7X/Ma4,Maths,Maths,7,X,Ma4,30,T074,M12
+C0010,7X/Ma5,Maths,Maths,7,X,Ma5,30,T013,M01
+C0011,7X/Sc1,Science,Science,7,X,Sc1,30,T046,S08
+C0012,7X/Sc2,Science,Science,7,X,Sc2,30,T039,S05
+C0013,7X/Sc3,Science,Science,7,X,Sc3,30,T009,S01
+C0014,7X/Sc4,Science,Science,7,X,Sc4,30,T071,S12
+C0015,7X/Sc5,Science,Science,7,X,Sc5,30,T043,S07
+C0016,7A/Hi,History,Humanities,7,X,Hi,30,T057,H11
+C0017,7F/Hi,History,Humanities,7,X,Hi,30,T006,H02
+C0018,7I/Hi,History,Humanities,7,X,Hi,30,T034,H09
+C0019,7N/Hi,History,Humanities,7,X,Hi,30,T030,H07
+C0020,7R/Hi,History,Humanities,7,X,Hi,30,T012,H03
+C0021,7A/Gg,Geography,Humanities,7,X,Gg,30,T057,H11
+C0022,7F/Gg,Geography,Humanities,7,X,Gg,30,T068,H13
+C0023,7I/Gg,Geography,Humanities,7,X,Gg,30,T034,H09
+C0024,7N/Gg,Geography,Humanities,7,X,Gg,30,T006,H02
+C0025,7R/Gg,Geography,Humanities,7,X,Gg,30,T064,H12
+C0026,7A/Fr,French,MFL,7,X,Fr,30,T042,L04
+C0027,7F/Fr,French,MFL,7,X,Fr,30,T035,L03
+C0028,7I/Fr,French,MFL,7,X,Fr,30,T004,L01
+C0029,7N/Fr,French,MFL,7,X,Fr,30,T025,L02
+C0030,7R/Fr,French,MFL,7,X,Fr,30,T054,L05
+C0031,7A/Cp,Computing,Computing,7,X,Cp,30,T011,C02
+C0032,7F/Cp,Computing,Computing,7,X,Cp,30,T003,C01
+C0033,7I/Cp,Computing,Computing,7,X,Cp,30,T022,C03
+C0034,7N/Cp,Computing,Computing,7,X,Cp,30,T028,C04
+C0035,7R/Cp,Computing,Computing,7,X,Cp,30,T052,C05
+C0036,7A/Ar,Art,Creative Arts,7,X,Ar,30,T001,A01
+C0037,7F/Ar,Art,Creative Arts,7,X,Ar,30,T032,A05
+C0038,7I/Ar,Art,Creative Arts,7,X,Ar,30,T019,A03
+C0039,7N/Ar,Art,Creative Arts,7,X,Ar,30,T026,A04
+C0040,7R/Ar,Art,Creative Arts,7,X,Ar,30,T008,A02
+C0041,7A/Mu,Music,Creative Arts,7,X,Mu,30,T049,A08
+C0042,7F/Mu,Music,Creative Arts,7,X,Mu,30,T008,A02
+C0043,7I/Mu,Music,Creative Arts,7,X,Mu,30,T072,A10
+C0044,7N/Mu,Music,Creative Arts,7,X,Mu,30,T056,A09
+C0045,7R/Mu,Music,Creative Arts,7,X,Mu,30,T001,A01
+C0046,7A/PE,PE,PE,7,X,PE,30,T017,Gym 1
+C0047,7F/PE,PE,PE,7,X,PE,30,T023,Gym 2
+C0048,7I/PE,PE,PE,7,X,PE,30,T005,Sports Hall
+C0049,7N/PE,PE,PE,7,X,PE,30,T053,Gym 4
+C0050,7R/PE,PE,PE,7,X,PE,30,T045,Gym 3
+C0051,7A/RE,RE,Humanities,7,X,RE,30,T018,H04
+C0052,7F/RE,RE,Humanities,7,X,RE,30,T002,H01
+C0053,7I/RE,RE,Humanities,7,X,RE,30,T031,H08
+C0054,7N/RE,RE,Humanities,7,X,RE,30,T030,H07
+C0055,7R/RE,RE,Humanities,7,X,RE,30,T034,H09
+C0056,7A/Dr,Drama,Creative Arts,7,X,Dr,30,T072,A10
+C0057,7F/Dr,Drama,Creative Arts,7,X,Dr,30,T033,A06
+C0058,7I/Dr,Drama,Creative Arts,7,X,Dr,30,T001,A01
+C0059,7N/Dr,Drama,Creative Arts,7,X,Dr,30,T019,A03
+C0060,7R/Dr,Drama,Creative Arts,7,X,Dr,30,T056,A09
+C0061,7Y/En1,English,English,7,Y,En1,30,T060,E07
+C0062,7Y/En2,English,English,7,Y,En2,30,T010,E02
+C0063,7Y/En3,English,English,7,Y,En3,30,T066,E09
+C0064,7Y/En4,English,English,7,Y,En4,30,T036,E04
+C0065,7Y/En5,English,English,7,Y,En5,30,T016,E03
+C0066,7Y/Ma1,Maths,Maths,7,Y,Ma1,30,T063,M11
+C0067,7Y/Ma2,Maths,Maths,7,Y,Ma2,30,T059,M09
+C0068,7Y/Ma3,Maths,Maths,7,Y,Ma3,30,T044,M06
+C0069,7Y/Ma4,Maths,Maths,7,Y,Ma4,30,T021,M04
+C0070,7Y/Ma5,Maths,Maths,7,Y,Ma5,30,T020,M03
+C0071,7Y/Sc1,Science,Science,7,Y,Sc1,30,T046,S08
+C0072,7Y/Sc2,Science,Science,7,Y,Sc2,30,T009,S01
+C0073,7Y/Sc3,Science,Science,7,Y,Sc3,30,T071,S12
+C0074,7Y/Sc4,Science,Science,7,Y,Sc4,30,T039,S05
+C0075,7Y/Sc5,Science,Science,7,Y,Sc5,30,T043,S07
+C0076,7D/Hi,History,Humanities,7,Y,Hi,30,T018,H04
+C0077,7H/Hi,History,Humanities,7,Y,Hi,30,T034,H09
+C0078,7O/Hi,History,Humanities,7,Y,Hi,30,T012,H03
+C0079,7R/Hi,History,Humanities,7,Y,Hi,30,T057,H11
+C0080,7S/Hi,History,Humanities,7,Y,Hi,30,T024,H05
+C0081,7D/Gg,Geography,Humanities,7,Y,Gg,30,T018,H04
+C0082,7H/Gg,Geography,Humanities,7,Y,Gg,30,T006,H02
+C0083,7O/Gg,Geography,Humanities,7,Y,Gg,30,T031,H08
+C0084,7R/Gg,Geography,Humanities,7,Y,Gg,30,T030,H07
+C0085,7S/Gg,Geography,Humanities,7,Y,Gg,30,T057,H11
+C0086,7D/Fr,French,MFL,7,Y,Fr,30,T042,L04
+C0087,7H/Fr,French,MFL,7,Y,Fr,30,T025,L02
+C0088,7O/Fr,French,MFL,7,Y,Fr,30,T054,L05
+C0089,7R/Fr,French,MFL,7,Y,Fr,30,T035,L03
+C0090,7S/Fr,French,MFL,7,Y,Fr,30,T004,L01
+C0091,7D/Cp,Computing,Computing,7,Y,Cp,30,T011,C02
+C0092,7H/Cp,Computing,Computing,7,Y,Cp,30,T003,C01
+C0093,7O/Cp,Computing,Computing,7,Y,Cp,30,T028,C04
+C0094,7R/Cp,Computing,Computing,7,Y,Cp,30,T022,C03
+C0095,7S/Cp,Computing,Computing,7,Y,Cp,30,T052,C05
+C0096,7D/Ar,Art,Creative Arts,7,Y,Ar,30,T019,A03
+C0097,7H/Ar,Art,Creative Arts,7,Y,Ar,30,T008,A02
+C0098,7O/Ar,Art,Creative Arts,7,Y,Ar,30,T026,A04
+C0099,7R/Ar,Art,Creative Arts,7,Y,Ar,30,T032,A05
+C0100,7S/Ar,Art,Creative Arts,7,Y,Ar,30,T001,A01
+C0101,7D/Mu,Music,Creative Arts,7,Y,Mu,30,T032,A05
+C0102,7H/Mu,Music,Creative Arts,7,Y,Mu,30,T008,A02
+C0103,7O/Mu,Music,Creative Arts,7,Y,Mu,30,T026,A04
+C0104,7R/Mu,Music,Creative Arts,7,Y,Mu,30,T001,A01
+C0105,7S/Mu,Music,Creative Arts,7,Y,Mu,30,T019,A03
+C0106,7D/PE,PE,PE,7,Y,PE,30,T005,Sports Hall
+C0107,7H/PE,PE,PE,7,Y,PE,30,T053,Gym 4
+C0108,7O/PE,PE,PE,7,Y,PE,30,T023,Gym 2
+C0109,7R/PE,PE,PE,7,Y,PE,30,T017,Gym 1
+C0110,7S/PE,PE,PE,7,Y,PE,30,T045,Gym 3
+C0111,7D/RE,RE,Humanities,7,Y,RE,30,T068,H13
+C0112,7H/RE,RE,Humanities,7,Y,RE,30,T064,H12
+C0113,7O/RE,RE,Humanities,7,Y,RE,30,T057,H11
+C0114,7R/RE,RE,Humanities,7,Y,RE,30,T078,H15
+C0115,7S/RE,RE,Humanities,7,Y,RE,30,T012,H03
+C0116,7D/Dr,Drama,Creative Arts,7,Y,Dr,30,T019,A03
+C0117,7H/Dr,Drama,Creative Arts,7,Y,Dr,30,T026,A04
+C0118,7O/Dr,Drama,Creative Arts,7,Y,Dr,30,T008,A02
+C0119,7R/Dr,Drama,Creative Arts,7,Y,Dr,30,T032,A05
+C0120,7S/Dr,Drama,Creative Arts,7,Y,Dr,30,T001,A01
+C0121,8X/En1,English,English,8,X,En1,30,T016,E03
+C0122,8X/En2,English,English,8,X,En2,30,T048,E05
+C0123,8X/En3,English,English,8,X,En3,30,T060,E07
+C0124,8X/En4,English,English,8,X,En4,30,T036,E04
+C0125,8X/En5,English,English,8,X,En5,30,T066,E09
+C0126,8X/Ma1,Maths,Maths,8,X,Ma1,30,T021,M04
+C0127,8X/Ma2,Maths,Maths,8,X,Ma2,30,T079,M14
+C0128,8X/Ma3,Maths,Maths,8,X,Ma3,30,T013,M01
+C0129,8X/Ma4,Maths,Maths,8,X,Ma4,30,T040,M05
+C0130,8X/Ma5,Maths,Maths,8,X,Ma5,30,T044,M06
+C0131,8X/Sc1,Science,Science,8,X,Sc1,30,T065,S10
+C0132,8X/Sc2,Science,Science,8,X,Sc2,30,T041,S06
+C0133,8X/Sc3,Science,Science,8,X,Sc3,30,T071,S12
+C0134,8X/Sc4,Science,Science,8,X,Sc4,30,T058,S09
+C0135,8X/Sc5,Science,Science,8,X,Sc5,30,T037,S04
+C0136,8A/Hi,History,Humanities,8,X,Hi,30,T024,H05
+C0137,8F/Hi,History,Humanities,8,X,Hi,30,T057,H11
+C0138,8I/Hi,History,Humanities,8,X,Hi,30,T034,H09
+C0139,8N/Hi,History,Humanities,8,X,Hi,30,T012,H03
+C0140,8R/Hi,History,Humanities,8,X,Hi,30,T018,H04
+C0141,8A/Gg,Geography,Humanities,8,X,Gg,30,T029,H06
+C0142,8F/Gg,Geography,Humanities,8,X,Gg,30,T050,H10
+C0143,8I/Gg,Geography,Humanities,8,X,Gg,30,T034,H09
+C0144,8N/Gg,Geography,Humanities,8,X,Gg,30,T018,H04
+C0145,8R/Gg,Geography,Humanities,8,X,Gg,30,T006,H02
+C0146,8A/Fr,French,MFL,8,X,Fr,30,T054,L05
+C0147,8F/Fr,French,MFL,8,X,Fr,30,T042,L04
+C0148,8I/Fr,French,MFL,8,X,Fr,30,T025,L02
+C0149,8N/Fr,French,MFL,8,X,Fr,30,T004,L01
+C0150,8R/Fr,French,MFL,8,X,Fr,30,T035,L03
+C0151,8A/Cp,Computing,Computing,8,X,Cp,30,T022,C03
+C0152,8F/Cp,Computing,Computing,8,X,Cp,30,T028,C04
+C0153,8I/Cp,Computing,Computing,8,X,Cp,30,T003,C01
+C0154,8N/Cp,Computing,Computing,8,X,Cp,30,T011,C02
+C0155,8R/Cp,Computing,Computing,8,X,Cp,30,T052,C05
+C0156,8A/Ar,Art,Creative Arts,8,X,Ar,30,T008,A02
+C0157,8F/Ar,Art,Creative Arts,8,X,Ar,30,T001,A01
+C0158,8I/Ar,Art,Creative Arts,8,X,Ar,30,T019,A03
+C0159,8N/Ar,Art,Creative Arts,8,X,Ar,30,T032,A05
+C0160,8R/Ar,Art,Creative Arts,8,X,Ar,30,T026,A04
+C0161,8A/Mu,Music,Creative Arts,8,X,Mu,30,T032,A05
+C0162,8F/Mu,Music,Creative Arts,8,X,Mu,30,T038,A07
+C0163,8I/Mu,Music,Creative Arts,8,X,Mu,30,T019,A03
+C0164,8N/Mu,Music,Creative Arts,8,X,Mu,30,T008,A02
+C0165,8R/Mu,Music,Creative Arts,8,X,Mu,30,T001,A01
+C0166,8A/PE,PE,PE,8,X,PE,30,T045,Gym 3
+C0167,8F/PE,PE,PE,8,X,PE,30,T017,Gym 1
+C0168,8I/PE,PE,PE,8,X,PE,30,T023,Gym 2
+C0169,8N/PE,PE,PE,8,X,PE,30,T005,Sports Hall
+C0170,8R/PE,PE,PE,8,X,PE,30,T053,Gym 4
+C0171,8A/RE,RE,Humanities,8,X,RE,30,T030,H07
+C0172,8F/RE,RE,Humanities,8,X,RE,30,T018,H04
+C0173,8I/RE,RE,Humanities,8,X,RE,30,T031,H08
+C0174,8N/RE,RE,Humanities,8,X,RE,30,T002,H01
+C0175,8R/RE,RE,Humanities,8,X,RE,30,T034,H09
+C0176,8A/Dr,Drama,Creative Arts,8,X,Dr,30,T033,A06
+C0177,8F/Dr,Drama,Creative Arts,8,X,Dr,30,T049,A08
+C0178,8I/Dr,Drama,Creative Arts,8,X,Dr,30,T019,A03
+C0179,8N/Dr,Drama,Creative Arts,8,X,Dr,30,T026,A04
+C0180,8R/Dr,Drama,Creative Arts,8,X,Dr,30,T056,A09
+C0181,8Y/En1,English,English,8,Y,En1,30,T060,E07
+C0182,8Y/En2,English,English,8,Y,En2,30,T010,E02
+C0183,8Y/En3,English,English,8,Y,En3,30,T036,E04
+C0184,8Y/En4,English,English,8,Y,En4,30,T067,E10
+C0185,8Y/En5,English,English,8,Y,En5,30,T016,E03
+C0186,8Y/Ma1,Maths,Maths,8,Y,Ma1,30,T021,M04
+C0187,8Y/Ma2,Maths,Maths,8,Y,Ma2,30,T059,M09
+C0188,8Y/Ma3,Maths,Maths,8,Y,Ma3,30,T044,M06
+C0189,8Y/Ma4,Maths,Maths,8,Y,Ma4,30,T040,M05
+C0190,8Y/Ma5,Maths,Maths,8,Y,Ma5,30,T013,M01
+C0191,8Y/Sc1,Science,Science,8,Y,Sc1,30,T009,S01
+C0192,8Y/Sc2,Science,Science,8,Y,Sc2,30,T015,S02
+C0193,8Y/Sc3,Science,Science,8,Y,Sc3,30,T039,S05
+C0194,8Y/Sc4,Science,Science,8,Y,Sc4,30,T071,S12
+C0195,8Y/Sc5,Science,Science,8,Y,Sc5,30,T041,S06
+C0196,8D/Hi,History,Humanities,8,Y,Hi,30,T057,H11
+C0197,8H/Hi,History,Humanities,8,Y,Hi,30,T068,H13
+C0198,8O/Hi,History,Humanities,8,Y,Hi,30,T070,H14
+C0199,8R/Hi,History,Humanities,8,Y,Hi,30,T002,H01
+C0200,8S/Hi,History,Humanities,8,Y,Hi,30,T031,H08
+C0201,8D/Gg,Geography,Humanities,8,Y,Gg,30,T031,H08
+C0202,8H/Gg,Geography,Humanities,8,Y,Gg,30,T050,H10
+C0203,8O/Gg,Geography,Humanities,8,Y,Gg,30,T002,H01
+C0204,8R/Gg,Geography,Humanities,8,Y,Gg,30,T006,H02
+C0205,8S/Gg,Geography,Humanities,8,Y,Gg,30,T034,H09
+C0206,8D/Fr,French,MFL,8,Y,Fr,30,T054,L05
+C0207,8H/Fr,French,MFL,8,Y,Fr,30,T042,L04
+C0208,8O/Fr,French,MFL,8,Y,Fr,30,T025,L02
+C0209,8R/Fr,French,MFL,8,Y,Fr,30,T004,L01
+C0210,8S/Fr,French,MFL,8,Y,Fr,30,T035,L03
+C0211,8D/Cp,Computing,Computing,8,Y,Cp,30,T011,C02
+C0212,8H/Cp,Computing,Computing,8,Y,Cp,30,T003,C01
+C0213,8O/Cp,Computing,Computing,8,Y,Cp,30,T028,C04
+C0214,8R/Cp,Computing,Computing,8,Y,Cp,30,T052,C05
+C0215,8S/Cp,Computing,Computing,8,Y,Cp,30,T022,C03
+C0216,8D/Ar,Art,Creative Arts,8,Y,Ar,30,T026,A04
+C0217,8H/Ar,Art,Creative Arts,8,Y,Ar,30,T019,A03
+C0218,8O/Ar,Art,Creative Arts,8,Y,Ar,30,T032,A05
+C0219,8R/Ar,Art,Creative Arts,8,Y,Ar,30,T008,A02
+C0220,8S/Ar,Art,Creative Arts,8,Y,Ar,30,T001,A01
+C0221,8D/Mu,Music,Creative Arts,8,Y,Mu,30,T001,A01
+C0222,8H/Mu,Music,Creative Arts,8,Y,Mu,30,T008,A02
+C0223,8O/Mu,Music,Creative Arts,8,Y,Mu,30,T026,A04
+C0224,8R/Mu,Music,Creative Arts,8,Y,Mu,30,T032,A05
+C0225,8S/Mu,Music,Creative Arts,8,Y,Mu,30,T019,A03
+C0226,8D/PE,PE,PE,8,Y,PE,30,T045,Gym 3
+C0227,8H/PE,PE,PE,8,Y,PE,30,T005,Sports Hall
+C0228,8O/PE,PE,PE,8,Y,PE,30,T023,Gym 2
+C0229,8R/PE,PE,PE,8,Y,PE,30,T053,Gym 4
+C0230,8S/PE,PE,PE,8,Y,PE,30,T017,Gym 1
+C0231,8D/RE,RE,Humanities,8,Y,RE,30,T029,H06
+C0232,8H/RE,RE,Humanities,8,Y,RE,30,T018,H04
+C0233,8O/RE,RE,Humanities,8,Y,RE,30,T050,H10
+C0234,8R/RE,RE,Humanities,8,Y,RE,30,T002,H01
+C0235,8S/RE,RE,Humanities,8,Y,RE,30,T031,H08
+C0236,8D/Dr,Drama,Creative Arts,8,Y,Dr,30,T049,A08
+C0237,8H/Dr,Drama,Creative Arts,8,Y,Dr,30,T056,A09
+C0238,8O/Dr,Drama,Creative Arts,8,Y,Dr,30,T072,A10
+C0239,8R/Dr,Drama,Creative Arts,8,Y,Dr,30,T033,A06
+C0240,8S/Dr,Drama,Creative Arts,8,Y,Dr,30,T026,A04
+C0241,9X/En1,English,English,9,X,En1,30,T062,E08
+C0242,9X/En2,English,English,9,X,En2,30,T010,E02
+C0243,9X/En3,English,English,9,X,En3,30,T048,E05
+C0244,9X/En4,English,English,9,X,En4,30,T007,E01
+C0245,9X/En5,English,English,9,X,En5,30,T055,E06
+C0246,9X/Ma1,Maths,Maths,9,X,Ma1,30,T021,M04
+C0247,9X/Ma2,Maths,Maths,9,X,Ma2,30,T013,M01
+C0248,9X/Ma3,Maths,Maths,9,X,Ma3,30,T082,M15
+C0249,9X/Ma4,Maths,Maths,9,X,Ma4,30,T040,M05
+C0250,9X/Ma5,Maths,Maths,9,X,Ma5,30,T079,M14
+C0251,9X/Sc1,Science,Science,9,X,Sc1,30,T081,S15
+C0252,9X/Sc2,Science,Science,9,X,Sc2,30,T076,S14
+C0253,9X/Sc3,Science,Science,9,X,Sc3,30,T009,S01
+C0254,9X/Sc4,Science,Science,9,X,Sc4,30,T039,S05
+C0255,9X/Sc5,Science,Science,9,X,Sc5,30,T071,S12
+C0256,9A/Hi,History,Humanities,9,X,Hi,30,T078,H15
+C0257,9F/Hi,History,Humanities,9,X,Hi,30,T030,H07
+C0258,9I/Hi,History,Humanities,9,X,Hi,30,T018,H04
+C0259,9N/Hi,History,Humanities,9,X,Hi,30,T029,H06
+C0260,9R/Hi,History,Humanities,9,X,Hi,30,T050,H10
+C0261,9A/Gg,Geography,Humanities,9,X,Gg,30,T034,H09
+C0262,9F/Gg,Geography,Humanities,9,X,Gg,30,T030,H07
+C0263,9I/Gg,Geography,Humanities,9,X,Gg,30,T029,H06
+C0264,9N/Gg,Geography,Humanities,9,X,Gg,30,T050,H10
+C0265,9R/Gg,Geography,Humanities,9,X,Gg,30,T006,H02
+C0266,9A/Fr,French,MFL,9,X,Fr,30,T035,L03
+C0267,9F/Fr,French,MFL,9,X,Fr,30,T042,L04
+C0268,9I/Fr,French,MFL,9,X,Fr,30,T004,L01
+C0269,9N/Fr,French,MFL,9,X,Fr,30,T054,L05
+C0270,9R/Fr,French,MFL,9,X,Fr,30,T025,L02
+C0271,9A/Cp,Computing,Computing,9,X,Cp,30,T022,C03
+C0272,9F/Cp,Computing,Computing,9,X,Cp,30,T052,C05
+C0273,9I/Cp,Computing,Computing,9,X,Cp,30,T003,C01
+C0274,9N/Cp,Computing,Computing,9,X,Cp,30,T028,C04
+C0275,9R/Cp,Computing,Computing,9,X,Cp,30,T011,C02
+C0276,9A/Ar,Art,Creative Arts,9,X,Ar,30,T026,A04
+C0277,9F/Ar,Art,Creative Arts,9,X,Ar,30,T008,A02
+C0278,9I/Ar,Art,Creative Arts,9,X,Ar,30,T019,A03
+C0279,9N/Ar,Art,Creative Arts,9,X,Ar,30,T032,A05
+C0280,9R/Ar,Art,Creative Arts,9,X,Ar,30,T001,A01
+C0281,9A/Mu,Music,Creative Arts,9,X,Mu,30,T008,A02
+C0282,9F/Mu,Music,Creative Arts,9,X,Mu,30,T033,A06
+C0283,9I/Mu,Music,Creative Arts,9,X,Mu,30,T056,A09
+C0284,9N/Mu,Music,Creative Arts,9,X,Mu,30,T049,A08
+C0285,9R/Mu,Music,Creative Arts,9,X,Mu,30,T072,A10
+C0286,9A/PE,PE,PE,9,X,PE,30,T005,Sports Hall
+C0287,9F/PE,PE,PE,9,X,PE,30,T023,Gym 2
+C0288,9I/PE,PE,PE,9,X,PE,30,T045,Gym 3
+C0289,9N/PE,PE,PE,9,X,PE,30,T053,Gym 4
+C0290,9R/PE,PE,PE,9,X,PE,30,T017,Gym 1
+C0291,9A/RE,RE,Humanities,9,X,RE,30,T057,H11
+C0292,9F/RE,RE,Humanities,9,X,RE,30,T070,H14
+C0293,9I/RE,RE,Humanities,9,X,RE,30,T012,H03
+C0294,9N/RE,RE,Humanities,9,X,RE,30,T002,H01
+C0295,9R/RE,RE,Humanities,9,X,RE,30,T078,H15
+C0296,9A/Dr,Drama,Creative Arts,9,X,Dr,30,T032,A05
+C0297,9F/Dr,Drama,Creative Arts,9,X,Dr,30,T019,A03
+C0298,9I/Dr,Drama,Creative Arts,9,X,Dr,30,T026,A04
+C0299,9N/Dr,Drama,Creative Arts,9,X,Dr,30,T033,A06
+C0300,9R/Dr,Drama,Creative Arts,9,X,Dr,30,T038,A07
+C0301,9Y/En1,English,English,9,Y,En1,30,T016,E03
+C0302,9Y/En2,English,English,9,Y,En2,30,T066,E09
+C0303,9Y/En3,English,English,9,Y,En3,30,T060,E07
+C0304,9Y/En4,English,English,9,Y,En4,30,T036,E04
+C0305,9Y/En5,English,English,9,Y,En5,30,T075,E11
+C0306,9Y/Ma1,Maths,Maths,9,Y,Ma1,30,T020,M03
+C0307,9Y/Ma2,Maths,Maths,9,Y,Ma2,30,T013,M01
+C0308,9Y/Ma3,Maths,Maths,9,Y,Ma3,30,T044,M06
+C0309,9Y/Ma4,Maths,Maths,9,Y,Ma4,30,T059,M09
+C0310,9Y/Ma5,Maths,Maths,9,Y,Ma5,30,T021,M04
+C0311,9Y/Sc1,Science,Science,9,Y,Sc1,30,T046,S08
+C0312,9Y/Sc2,Science,Science,9,Y,Sc2,30,T015,S02
+C0313,9Y/Sc3,Science,Science,9,Y,Sc3,30,T043,S07
+C0314,9Y/Sc4,Science,Science,9,Y,Sc4,30,T039,S05
+C0315,9Y/Sc5,Science,Science,9,Y,Sc5,30,T009,S01
+C0316,9D/Hi,History,Humanities,9,Y,Hi,30,T024,H05
+C0317,9H/Hi,History,Humanities,9,Y,Hi,30,T006,H02
+C0318,9O/Hi,History,Humanities,9,Y,Hi,30,T030,H07
+C0319,9R/Hi,History,Humanities,9,Y,Hi,30,T018,H04
+C0320,9S/Hi,History,Humanities,9,Y,Hi,30,T050,H10
+C0321,9D/Gg,Geography,Humanities,9,Y,Gg,30,T064,H12
+C0322,9H/Gg,Geography,Humanities,9,Y,Gg,30,T006,H02
+C0323,9O/Gg,Geography,Humanities,9,Y,Gg,30,T068,H13
+C0324,9R/Gg,Geography,Humanities,9,Y,Gg,30,T031,H08
+C0325,9S/Gg,Geography,Humanities,9,Y,Gg,30,T050,H10
+C0326,9D/Fr,French,MFL,9,Y,Fr,30,T042,L04
+C0327,9H/Fr,French,MFL,9,Y,Fr,30,T054,L05
+C0328,9O/Fr,French,MFL,9,Y,Fr,30,T004,L01
+C0329,9R/Fr,French,MFL,9,Y,Fr,30,T035,L03
+C0330,9S/Fr,French,MFL,9,Y,Fr,30,T025,L02
+C0331,9D/Cp,Computing,Computing,9,Y,Cp,30,T052,C05
+C0332,9H/Cp,Computing,Computing,9,Y,Cp,30,T011,C02
+C0333,9O/Cp,Computing,Computing,9,Y,Cp,30,T022,C03
+C0334,9R/Cp,Computing,Computing,9,Y,Cp,30,T003,C01
+C0335,9S/Cp,Computing,Computing,9,Y,Cp,30,T028,C04
+C0336,9D/Ar,Art,Creative Arts,9,Y,Ar,30,T001,A01
+C0337,9H/Ar,Art,Creative Arts,9,Y,Ar,30,T032,A05
+C0338,9O/Ar,Art,Creative Arts,9,Y,Ar,30,T026,A04
+C0339,9R/Ar,Art,Creative Arts,9,Y,Ar,30,T019,A03
+C0340,9S/Ar,Art,Creative Arts,9,Y,Ar,30,T008,A02
+C0341,9D/Mu,Music,Creative Arts,9,Y,Mu,30,T026,A04
+C0342,9H/Mu,Music,Creative Arts,9,Y,Mu,30,T032,A05
+C0343,9O/Mu,Music,Creative Arts,9,Y,Mu,30,T019,A03
+C0344,9R/Mu,Music,Creative Arts,9,Y,Mu,30,T008,A02
+C0345,9S/Mu,Music,Creative Arts,9,Y,Mu,30,T001,A01
+C0346,9D/PE,PE,PE,9,Y,PE,30,T005,Sports Hall
+C0347,9H/PE,PE,PE,9,Y,PE,30,T053,Gym 4
+C0348,9O/PE,PE,PE,9,Y,PE,30,T017,Gym 1
+C0349,9R/PE,PE,PE,9,Y,PE,30,T045,Gym 3
+C0350,9S/PE,PE,PE,9,Y,PE,30,T023,Gym 2
+C0351,9D/RE,RE,Humanities,9,Y,RE,30,T012,H03
+C0352,9H/RE,RE,Humanities,9,Y,RE,30,T064,H12
+C0353,9O/RE,RE,Humanities,9,Y,RE,30,T050,H10
+C0354,9R/RE,RE,Humanities,9,Y,RE,30,T006,H02
+C0355,9S/RE,RE,Humanities,9,Y,RE,30,T078,H15
+C0356,9D/Dr,Drama,Creative Arts,9,Y,Dr,30,T008,A02
+C0357,9H/Dr,Drama,Creative Arts,9,Y,Dr,30,T072,A10
+C0358,9O/Dr,Drama,Creative Arts,9,Y,Dr,30,T032,A05
+C0359,9R/Dr,Drama,Creative Arts,9,Y,Dr,30,T038,A07
+C0360,9S/Dr,Drama,Creative Arts,9,Y,Dr,30,T001,A01
+C0361,10X/En1,English,English,10,X,En1,30,T016,E03
+C0362,10X/En2,English,English,10,X,En2,30,T060,E07
+C0363,10X/En3,English,English,10,X,En3,30,T066,E09
+C0364,10X/En4,English,English,10,X,En4,30,T075,E11
+C0365,10X/En5,English,English,10,X,En5,30,T036,E04
+C0366,10X/Ma1,Maths,Maths,10,X,Ma1,30,T077,M13
+C0367,10X/Ma2,Maths,Maths,10,X,Ma2,30,T074,M12
+C0368,10X/Ma3,Maths,Maths,10,X,Ma3,30,T063,M11
+C0369,10X/Ma4,Maths,Maths,10,X,Ma4,30,T059,M09
+C0370,10X/Ma5,Maths,Maths,10,X,Ma5,30,T020,M03
+C0371,10X/Sc1,Science,Science,10,X,Sc1,30,T041,S06
+C0372,10X/Sc2,Science,Science,10,X,Sc2,30,T065,S10
+C0373,10X/Sc3,Science,Science,10,X,Sc3,30,T015,S02
+C0374,10X/Sc4,Science,Science,10,X,Sc4,30,T037,S04
+C0375,10X/Sc5,Science,Science,10,X,Sc5,30,T058,S09
+C0376,10A/Hi,History,Humanities,10,X,Hi,30,T057,H11
+C0377,10F/Hi,History,Humanities,10,X,Hi,30,T018,H04
+C0378,10I/Hi,History,Humanities,10,X,Hi,30,T012,H03
+C0379,10N/Hi,History,Humanities,10,X,Hi,30,T030,H07
+C0380,10R/Hi,History,Humanities,10,X,Hi,30,T029,H06
+C0381,10A/Gg,Geography,Humanities,10,X,Gg,30,T002,H01
+C0382,10F/Gg,Geography,Humanities,10,X,Gg,30,T034,H09
+C0383,10I/Gg,Geography,Humanities,10,X,Gg,30,T012,H03
+C0384,10N/Gg,Geography,Humanities,10,X,Gg,30,T029,H06
+C0385,10R/Gg,Geography,Humanities,10,X,Gg,30,T068,H13
+C0386,10A/Fr,French,MFL,10,X,Fr,30,T035,L03
+C0387,10F/Fr,French,MFL,10,X,Fr,30,T025,L02
+C0388,10I/Fr,French,MFL,10,X,Fr,30,T042,L04
+C0389,10N/Fr,French,MFL,10,X,Fr,30,T054,L05
+C0390,10R/Fr,French,MFL,10,X,Fr,30,T004,L01
+C0391,10A/Cp,Computing,Computing,10,X,Cp,30,T011,C02
+C0392,10F/Cp,Computing,Computing,10,X,Cp,30,T052,C05
+C0393,10I/Cp,Computing,Computing,10,X,Cp,30,T022,C03
+C0394,10N/Cp,Computing,Computing,10,X,Cp,30,T003,C01
+C0395,10R/Cp,Computing,Computing,10,X,Cp,30,T028,C04
+C0396,10A/Ar,Art,Creative Arts,10,X,Ar,30,T038,A07
+C0397,10F/Ar,Art,Creative Arts,10,X,Ar,30,T008,A02
+C0398,10I/Ar,Art,Creative Arts,10,X,Ar,30,T049,A08
+C0399,10N/Ar,Art,Creative Arts,10,X,Ar,30,T056,A09
+C0400,10R/Ar,Art,Creative Arts,10,X,Ar,30,T001,A01
+C0401,10A/Mu,Music,Creative Arts,10,X,Mu,30,T026,A04
+C0402,10F/Mu,Music,Creative Arts,10,X,Mu,30,T008,A02
+C0403,10I/Mu,Music,Creative Arts,10,X,Mu,30,T001,A01
+C0404,10N/Mu,Music,Creative Arts,10,X,Mu,30,T032,A05
+C0405,10R/Mu,Music,Creative Arts,10,X,Mu,30,T019,A03
+C0406,10A/PE,PE,PE,10,X,PE,30,T005,Sports Hall
+C0407,10F/PE,PE,PE,10,X,PE,30,T017,Gym 1
+C0408,10I/PE,PE,PE,10,X,PE,30,T045,Gym 3
+C0409,10N/PE,PE,PE,10,X,PE,30,T053,Gym 4
+C0410,10R/PE,PE,PE,10,X,PE,30,T023,Gym 2
+C0411,10A/RE,RE,Humanities,10,X,RE,30,T006,H02
+C0412,10F/RE,RE,Humanities,10,X,RE,30,T002,H01
+C0413,10I/RE,RE,Humanities,10,X,RE,30,T031,H08
+C0414,10N/RE,RE,Humanities,10,X,RE,30,T029,H06
+C0415,10R/RE,RE,Humanities,10,X,RE,30,T024,H05
+C0416,10A/Dr,Drama,Creative Arts,10,X,Dr,30,T026,A04
+C0417,10F/Dr,Drama,Creative Arts,10,X,Dr,30,T019,A03
+C0418,10I/Dr,Drama,Creative Arts,10,X,Dr,30,T008,A02
+C0419,10N/Dr,Drama,Creative Arts,10,X,Dr,30,T001,A01
+C0420,10R/Dr,Drama,Creative Arts,10,X,Dr,30,T032,A05
+C0421,10Y/En1,English,English,10,Y,En1,30,T062,E08
+C0422,10Y/En2,English,English,10,Y,En2,30,T080,E12
+C0423,10Y/En3,English,English,10,Y,En3,30,T055,E06
+C0424,10Y/En4,English,English,10,Y,En4,30,T007,E01
+C0425,10Y/En5,English,English,10,Y,En5,30,T067,E10
+C0426,10Y/Ma1,Maths,Maths,10,Y,Ma1,30,T040,M05
+C0427,10Y/Ma2,Maths,Maths,10,Y,Ma2,30,T051,M08
+C0428,10Y/Ma3,Maths,Maths,10,Y,Ma3,30,T014,M02
+C0429,10Y/Ma4,Maths,Maths,10,Y,Ma4,30,T047,M07
+C0430,10Y/Ma5,Maths,Maths,10,Y,Ma5,30,T061,M10
+C0431,10Y/Sc1,Science,Science,10,Y,Sc1,30,T043,S07
+C0432,10Y/Sc2,Science,Science,10,Y,Sc2,30,T027,S03
+C0433,10Y/Sc3,Science,Science,10,Y,Sc3,30,T046,S08
+C0434,10Y/Sc4,Science,Science,10,Y,Sc4,30,T069,S11
+C0435,10Y/Sc5,Science,Science,10,Y,Sc5,30,T076,S14
+C0436,10D/Hi,History,Humanities,10,Y,Hi,30,T002,H01
+C0437,10H/Hi,History,Humanities,10,Y,Hi,30,T024,H05
+C0438,10O/Hi,History,Humanities,10,Y,Hi,30,T012,H03
+C0439,10R/Hi,History,Humanities,10,Y,Hi,30,T018,H04
+C0440,10S/Hi,History,Humanities,10,Y,Hi,30,T031,H08
+C0441,10D/Gg,Geography,Humanities,10,Y,Gg,30,T002,H01
+C0442,10H/Gg,Geography,Humanities,10,Y,Gg,30,T031,H08
+C0443,10O/Gg,Geography,Humanities,10,Y,Gg,30,T006,H02
+C0444,10R/Gg,Geography,Humanities,10,Y,Gg,30,T030,H07
+C0445,10S/Gg,Geography,Humanities,10,Y,Gg,30,T029,H06
+C0446,10D/Fr,French,MFL,10,Y,Fr,30,T025,L02
+C0447,10H/Fr,French,MFL,10,Y,Fr,30,T035,L03
+C0448,10O/Fr,French,MFL,10,Y,Fr,30,T042,L04
+C0449,10R/Fr,French,MFL,10,Y,Fr,30,T004,L01
+C0450,10S/Fr,French,MFL,10,Y,Fr,30,T054,L05
+C0451,10D/Cp,Computing,Computing,10,Y,Cp,30,T028,C04
+C0452,10H/Cp,Computing,Computing,10,Y,Cp,30,T052,C05
+C0453,10O/Cp,Computing,Computing,10,Y,Cp,30,T011,C02
+C0454,10R/Cp,Computing,Computing,10,Y,Cp,30,T003,C01
+C0455,10S/Cp,Computing,Computing,10,Y,Cp,30,T022,C03
+C0456,10D/Ar,Art,Creative Arts,10,Y,Ar,30,T008,A02
+C0457,10H/Ar,Art,Creative Arts,10,Y,Ar,30,T019,A03
+C0458,10O/Ar,Art,Creative Arts,10,Y,Ar,30,T032,A05
+C0459,10R/Ar,Art,Creative Arts,10,Y,Ar,30,T001,A01
+C0460,10S/Ar,Art,Creative Arts,10,Y,Ar,30,T026,A04
+C0461,10D/Mu,Music,Creative Arts,10,Y,Mu,30,T056,A09
+C0462,10H/Mu,Music,Creative Arts,10,Y,Mu,30,T008,A02
+C0463,10O/Mu,Music,Creative Arts,10,Y,Mu,30,T033,A06
+C0464,10R/Mu,Music,Creative Arts,10,Y,Mu,30,T032,A05
+C0465,10S/Mu,Music,Creative Arts,10,Y,Mu,30,T019,A03
+C0466,10D/PE,PE,PE,10,Y,PE,30,T005,Sports Hall
+C0467,10H/PE,PE,PE,10,Y,PE,30,T053,Gym 4
+C0468,10O/PE,PE,PE,10,Y,PE,30,T023,Gym 2
+C0469,10R/PE,PE,PE,10,Y,PE,30,T017,Gym 1
+C0470,10S/PE,PE,PE,10,Y,PE,30,T045,Gym 3
+C0471,10D/RE,RE,Humanities,10,Y,RE,30,T064,H12
+C0472,10H/RE,RE,Humanities,10,Y,RE,30,T057,H11
+C0473,10O/RE,RE,Humanities,10,Y,RE,30,T070,H14
+C0474,10R/RE,RE,Humanities,10,Y,RE,30,T024,H05
+C0475,10S/RE,RE,Humanities,10,Y,RE,30,T068,H13
+C0476,10D/Dr,Drama,Creative Arts,10,Y,Dr,30,T026,A04
+C0477,10H/Dr,Drama,Creative Arts,10,Y,Dr,30,T033,A06
+C0478,10O/Dr,Drama,Creative Arts,10,Y,Dr,30,T072,A10
+C0479,10R/Dr,Drama,Creative Arts,10,Y,Dr,30,T032,A05
+C0480,10S/Dr,Drama,Creative Arts,10,Y,Dr,30,T019,A03
+C0481,11X/En1,English,English,11,X,En1,30,T007,E01
+C0482,11X/En2,English,English,11,X,En2,30,T062,E08
+C0483,11X/En3,English,English,11,X,En3,30,T067,E10
+C0484,11X/En4,English,English,11,X,En4,30,T010,E02
+C0485,11X/En5,English,English,11,X,En5,30,T055,E06
+C0486,11X/Ma1,Maths,Maths,11,X,Ma1,30,T047,M07
+C0487,11X/Ma2,Maths,Maths,11,X,Ma2,30,T051,M08
+C0488,11X/Ma3,Maths,Maths,11,X,Ma3,30,T014,M02
+C0489,11X/Ma4,Maths,Maths,11,X,Ma4,30,T020,M03
+C0490,11X/Ma5,Maths,Maths,11,X,Ma5,30,T061,M10
+C0491,11X/Sc1,Science,Science,11,X,Sc1,30,T058,S09
+C0492,11X/Sc2,Science,Science,11,X,Sc2,30,T069,S11
+C0493,11X/Sc3,Science,Science,11,X,Sc3,30,T065,S10
+C0494,11X/Sc4,Science,Science,11,X,Sc4,30,T027,S03
+C0495,11X/Sc5,Science,Science,11,X,Sc5,30,T037,S04
+C0496,11A/Hi,History,Humanities,11,X,Hi,30,T057,H11
+C0497,11F/Hi,History,Humanities,11,X,Hi,30,T031,H08
+C0498,11I/Hi,History,Humanities,11,X,Hi,30,T024,H05
+C0499,11N/Hi,History,Humanities,11,X,Hi,30,T012,H03
+C0500,11R/Hi,History,Humanities,11,X,Hi,30,T002,H01
+C0501,11A/Gg,Geography,Humanities,11,X,Gg,30,T029,H06
+C0502,11F/Gg,Geography,Humanities,11,X,Gg,30,T024,H05
+C0503,11I/Gg,Geography,Humanities,11,X,Gg,30,T034,H09
+C0504,11N/Gg,Geography,Humanities,11,X,Gg,30,T030,H07
+C0505,11R/Gg,Geography,Humanities,11,X,Gg,30,T018,H04
+C0506,11A/Fr,French,MFL,11,X,Fr,30,T035,L03
+C0507,11F/Fr,French,MFL,11,X,Fr,30,T042,L04
+C0508,11I/Fr,French,MFL,11,X,Fr,30,T025,L02
+C0509,11N/Fr,French,MFL,11,X,Fr,30,T004,L01
+C0510,11R/Fr,French,MFL,11,X,Fr,30,T054,L05
+C0511,11A/Cp,Computing,Computing,11,X,Cp,30,T052,C05
+C0512,11F/Cp,Computing,Computing,11,X,Cp,30,T011,C02
+C0513,11I/Cp,Computing,Computing,11,X,Cp,30,T028,C04
+C0514,11N/Cp,Computing,Computing,11,X,Cp,30,T003,C01
+C0515,11R/Cp,Computing,Computing,11,X,Cp,30,T022,C03
+C0516,11A/Ar,Art,Creative Arts,11,X,Ar,30,T019,A03
+C0517,11F/Ar,Art,Creative Arts,11,X,Ar,30,T033,A06
+C0518,11I/Ar,Art,Creative Arts,11,X,Ar,30,T026,A04
+C0519,11N/Ar,Art,Creative Arts,11,X,Ar,30,T049,A08
+C0520,11R/Ar,Art,Creative Arts,11,X,Ar,30,T072,A10
+C0521,11A/Mu,Music,Creative Arts,11,X,Mu,30,T019,A03
+C0522,11F/Mu,Music,Creative Arts,11,X,Mu,30,T008,A02
+C0523,11I/Mu,Music,Creative Arts,11,X,Mu,30,T001,A01
+C0524,11N/Mu,Music,Creative Arts,11,X,Mu,30,T026,A04
+C0525,11R/Mu,Music,Creative Arts,11,X,Mu,30,T032,A05
+C0526,11A/PE,PE,PE,11,X,PE,30,T017,Gym 1
+C0527,11F/PE,PE,PE,11,X,PE,30,T023,Gym 2
+C0528,11I/PE,PE,PE,11,X,PE,30,T005,Sports Hall
+C0529,11N/PE,PE,PE,11,X,PE,30,T053,Gym 4
+C0530,11R/PE,PE,PE,11,X,PE,30,T045,Gym 3
+C0531,11A/RE,RE,Humanities,11,X,RE,30,T083,H16
+C0532,11F/RE,RE,Humanities,11,X,RE,30,T012,H03
+C0533,11I/RE,RE,Humanities,11,X,RE,30,T031,H08
+C0534,11N/RE,RE,Humanities,11,X,RE,30,T002,H01
+C0535,11R/RE,RE,Humanities,11,X,RE,30,T034,H09
+C0536,11A/Dr,Drama,Creative Arts,11,X,Dr,30,T001,A01
+C0537,11F/Dr,Drama,Creative Arts,11,X,Dr,30,T019,A03
+C0538,11I/Dr,Drama,Creative Arts,11,X,Dr,30,T026,A04
+C0539,11N/Dr,Drama,Creative Arts,11,X,Dr,30,T032,A05
+C0540,11R/Dr,Drama,Creative Arts,11,X,Dr,30,T038,A07
+C0541,11Y/En1,English,English,11,Y,En1,30,T080,E12
+C0542,11Y/En2,English,English,11,Y,En2,30,T048,E05
+C0543,11Y/En3,English,English,11,Y,En3,30,T007,E01
+C0544,11Y/En4,English,English,11,Y,En4,30,T062,E08
+C0545,11Y/En5,English,English,11,Y,En5,30,T055,E06
+C0546,11Y/Ma1,Maths,Maths,11,Y,Ma1,30,T061,M10
+C0547,11Y/Ma2,Maths,Maths,11,Y,Ma2,30,T047,M07
+C0548,11Y/Ma3,Maths,Maths,11,Y,Ma3,30,T014,M02
+C0549,11Y/Ma4,Maths,Maths,11,Y,Ma4,30,T077,M13
+C0550,11Y/Ma5,Maths,Maths,11,Y,Ma5,30,T051,M08
+C0551,11Y/Sc1,Science,Science,11,Y,Sc1,30,T043,S07
+C0552,11Y/Sc2,Science,Science,11,Y,Sc2,30,T027,S03
+C0553,11Y/Sc3,Science,Science,11,Y,Sc3,30,T069,S11
+C0554,11Y/Sc4,Science,Science,11,Y,Sc4,30,T073,S13
+C0555,11Y/Sc5,Science,Science,11,Y,Sc5,30,T046,S08
+C0556,11D/Hi,History,Humanities,11,Y,Hi,30,T050,H10
+C0557,11H/Hi,History,Humanities,11,Y,Hi,30,T012,H03
+C0558,11O/Hi,History,Humanities,11,Y,Hi,30,T006,H02
+C0559,11R/Hi,History,Humanities,11,Y,Hi,30,T029,H06
+C0560,11S/Hi,History,Humanities,11,Y,Hi,30,T057,H11
+C0561,11D/Gg,Geography,Humanities,11,Y,Gg,30,T029,H06
+C0562,11H/Gg,Geography,Humanities,11,Y,Gg,30,T030,H07
+C0563,11O/Gg,Geography,Humanities,11,Y,Gg,30,T050,H10
+C0564,11R/Gg,Geography,Humanities,11,Y,Gg,30,T031,H08
+C0565,11S/Gg,Geography,Humanities,11,Y,Gg,30,T002,H01
+C0566,11D/Fr,French,MFL,11,Y,Fr,30,T004,L01
+C0567,11H/Fr,French,MFL,11,Y,Fr,30,T025,L02
+C0568,11O/Fr,French,MFL,11,Y,Fr,30,T035,L03
+C0569,11R/Fr,French,MFL,11,Y,Fr,30,T042,L04
+C0570,11S/Fr,French,MFL,11,Y,Fr,30,T054,L05
+C0571,11D/Cp,Computing,Computing,11,Y,Cp,30,T003,C01
+C0572,11H/Cp,Computing,Computing,11,Y,Cp,30,T022,C03
+C0573,11O/Cp,Computing,Computing,11,Y,Cp,30,T028,C04
+C0574,11R/Cp,Computing,Computing,11,Y,Cp,30,T011,C02
+C0575,11S/Cp,Computing,Computing,11,Y,Cp,30,T052,C05
+C0576,11D/Ar,Art,Creative Arts,11,Y,Ar,30,T038,A07
+C0577,11H/Ar,Art,Creative Arts,11,Y,Ar,30,T072,A10
+C0578,11O/Ar,Art,Creative Arts,11,Y,Ar,30,T026,A04
+C0579,11R/Ar,Art,Creative Arts,11,Y,Ar,30,T049,A08
+C0580,11S/Ar,Art,Creative Arts,11,Y,Ar,30,T001,A01
+C0581,11D/Mu,Music,Creative Arts,11,Y,Mu,30,T038,A07
+C0582,11H/Mu,Music,Creative Arts,11,Y,Mu,30,T008,A02
+C0583,11O/Mu,Music,Creative Arts,11,Y,Mu,30,T001,A01
+C0584,11R/Mu,Music,Creative Arts,11,Y,Mu,30,T032,A05
+C0585,11S/Mu,Music,Creative Arts,11,Y,Mu,30,T056,A09
+C0586,11D/PE,PE,PE,11,Y,PE,30,T045,Gym 3
+C0587,11H/PE,PE,PE,11,Y,PE,30,T053,Gym 4
+C0588,11O/PE,PE,PE,11,Y,PE,30,T005,Sports Hall
+C0589,11R/PE,PE,PE,11,Y,PE,30,T017,Gym 1
+C0590,11S/PE,PE,PE,11,Y,PE,30,T023,Gym 2
+C0591,11D/RE,RE,Humanities,11,Y,RE,30,T070,H14
+C0592,11H/RE,RE,Humanities,11,Y,RE,30,T018,H04
+C0593,11O/RE,RE,Humanities,11,Y,RE,30,T050,H10
+C0594,11R/RE,RE,Humanities,11,Y,RE,30,T034,H09
+C0595,11S/RE,RE,Humanities,11,Y,RE,30,T030,H07
+C0596,11D/Dr,Drama,Creative Arts,11,Y,Dr,30,T026,A04
+C0597,11H/Dr,Drama,Creative Arts,11,Y,Dr,30,T008,A02
+C0598,11O/Dr,Drama,Creative Arts,11,Y,Dr,30,T032,A05
+C0599,11R/Dr,Drama,Creative Arts,11,Y,Dr,30,T038,A07
+C0600,11S/Dr,Drama,Creative Arts,11,Y,Dr,30,T049,A08

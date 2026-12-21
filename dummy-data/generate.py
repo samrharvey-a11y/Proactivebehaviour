@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""Dummy data generator for the Rainford High behaviour tool mock-up.
+
+All names are invented. Deterministic: same SEED -> same data.
+Shapes follow the agreed import plan:
+  * last 3 school weeks: raw lesson codes (non-4 only), one row per student per lesson
+  * lesson_summary: one row per taught lesson, with the count of 4s
+  * older weeks: weekly counts per student/class/code
+Run:  python3 generate.py [output_dir]
+"""
+import csv, json, os, random, sys
+from datetime import date, timedelta, datetime
+
+SEED = 2026
+rng = random.Random(SEED)
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
+os.makedirs(OUT, exist_ok=True)
+
+# ---------------------------------------------------------------- calendar
+WEEKS = 6
+LAST_DAY = date(2026, 12, 18)                     # last school day before "now"
+FIRST_MON = LAST_DAY - timedelta(days=LAST_DAY.weekday()) - timedelta(weeks=WEEKS - 1)
+DAYS = [FIRST_MON + timedelta(weeks=w, days=d) for w in range(WEEKS) for d in range(5)]
+RAW_WEEKS = 3
+RAW_FROM = FIRST_MON + timedelta(weeks=WEEKS - RAW_WEEKS)
+MOCK_NOW = datetime(2026, 12, 18, 11, 45)         # Fri P3, for "current period" views
+PERIODS = [
+    {"period": "Form", "start": "08:50", "end": "09:15", "taught": False},
+    {"period": "P1", "start": "09:15", "end": "10:15", "taught": True},
+    {"period": "Break", "start": "10:15", "end": "10:30", "taught": False},
+    {"period": "P2", "start": "10:30", "end": "11:30", "taught": True},
+    {"period": "P3", "start": "11:30", "end": "12:30", "taught": True},
+    {"period": "Lunch", "start": "12:30", "end": "13:15", "taught": False},
+    {"period": "P4", "start": "13:15", "end": "14:15", "taught": True},
+    {"period": "P5", "start": "14:15", "end": "15:15", "taught": True},
+]
+TAUGHT = [p["period"] for p in PERIODS if p["taught"]]
+DAYNAMES = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+SLOTS = [(d, p) for d in DAYNAMES for p in TAUGHT]  # 25 per week
+
+CODES = [
+    {"code": 6, "label": "Toilet", "kind": "info"},
+    {"code": 5, "label": "Amazing", "kind": "positive"},
+    {"code": 4, "label": "Standard", "kind": "default"},
+    {"code": 3, "label": "One warning", "kind": "negative"},
+    {"code": 2, "label": "Two warnings", "kind": "negative"},
+    {"code": 1, "label": "Three warnings, removed", "kind": "negative"},
+    {"code": 0, "label": "Patrol called", "kind": "negative"},
+]
+ACTION_TYPES = ["Called home", "Seating plan changed", "Detention set", "Restorative conversation",
+                "Praise postcard", "Positive call home", "Moved within room", "Emailed parent",
+                "Referred to Learning Leader", "Put on department report", "Spoke to tutor"]
+
+# ---------------------------------------------------------------- names
+FIRST = ("Olivia Amelia Isla Ava Mia Ivy Lily Isabella Rosie Sophia Grace Freya Willow Evie Ella Poppy "
+         "Charlotte Florence Daisy Sienna Harper Ruby Alice Matilda Phoebe Millie Esme Ellie Erin Lucy "
+         "Noah Oliver George Leo Arthur Oscar Harry Archie Jack Henry Charlie Freddie Theo Alfie Thomas "
+         "Jacob Joshua Lucas William Isaac Max Ethan Mason Finley Reuben Logan Dylan Jamie Kai Toby "
+         "Aisha Zara Hana Priya Amir Yusuf Ibrahim Ravi Mateo Kacper Zofia Nikola Chidi Tobi Ayo").split()
+LAST = ("Ashworth Barker Birch Booth Bradshaw Brennan Cartwright Chadwick Clegg Crompton Dawson "
+        "Eccles Fairclough Fletcher Gaskell Greenhalgh Hadfield Halliwell Hargreaves Heaton Holt "
+        "Howarth Hulme Jolly Kershaw Lathom Leigh Lowe Marsden Mather Molyneux Nuttall Ogden Pilling "
+        "Platt Prescott Rawlinson Riley Rimmer Rothwell Shaw Sharples Sutcliffe Tattersall Topping "
+        "Unsworth Walmsley Whittle Wilcock Winstanley Worsley Yates Okafor Khan Patel Nowak Kowalski "
+        "Ahmed Begum Silva Murphy Doyle Byrne").split()
+def person():
+    return rng.choice(FIRST), rng.choice(LAST)
+
+# ---------------------------------------------------------------- departments / subjects
+# subject: (department, lessons per week, set by ability?)
+SUBJECTS = {
+    "English":   ("English", 4, True),  "Maths": ("Maths", 4, True),
+    "Science":   ("Science", 4, True),  "History": ("Humanities", 2, False),
+    "Geography": ("Humanities", 2, False), "French": ("MFL", 2, False),
+    "Computing": ("Computing", 1, False), "Art": ("Creative Arts", 1, False),
+    "Music":     ("Creative Arts", 1, False), "PE": ("PE", 2, False),
+    "RE":        ("Humanities", 1, False), "Drama": ("Creative Arts", 1, False),
+}
+assert sum(v[1] for v in SUBJECTS.values()) == 25
+DEPTS = sorted({v[0] for v in SUBJECTS.values()})
+SUBJ_CODE = {"English": "En", "Maths": "Ma", "Science": "Sc", "History": "Hi", "Geography": "Gg",
+             "French": "Fr", "Computing": "Cp", "Art": "Ar", "Music": "Mu", "PE": "PE", "RE": "RE", "Drama": "Dr"}
+ROOM_PREFIX = {"English": "E", "Maths": "M", "Science": "S", "Humanities": "H", "MFL": "L",
+               "Computing": "C", "Creative Arts": "A", "PE": "G"}
+
+YEARS = [7, 8, 9, 10, 11]
+FORM_LETTERS = "RAINFORDHS"  # 10 forms per year, e.g. 7R, 7A ...
+STUDENTS_PER_FORM = 30
+
+# ---------------------------------------------------------------- students
+students = []
+sid = 1000
+for y in YEARS:
+    for fi, fl in enumerate(FORM_LETTERS):
+        for _ in range(STUDENTS_PER_FORM):
+            sid += 1
+            f, l = person()
+            # behaviour profile drives the simulation (exported for transparency, not for the UI)
+            r = rng.random()
+            profile = ("settled" if r < 0.70 else "chatty" if r < 0.85 else "concern" if r < 0.93
+                       else "declining" if r < 0.97 else "improving")
+            students.append({
+                "student_id": f"S{sid}", "upn_mock": f"MOCK{sid:06d}", "first_name": f, "last_name": l,
+                "year": y, "form": f"{y}{fl}", "band": "X" if fi < 5 else "Y",
+                "sen": rng.random() < 0.14, "pupil_premium": rng.random() < 0.24,
+                "_profile": profile, "_base": {"settled": 0.06, "chatty": 0.16, "concern": 0.32,
+                                               "declining": 0.10, "improving": 0.30}[profile] * rng.uniform(0.7, 1.3),
+                "_ability": rng.random(),
+            })
+
+# ---------------------------------------------------------------- classes
+# Two bands per year (5 forms each). Each band has its own weekly grid.
+classes, enrol = [], []
+grids = {}  # (year, band) -> {subject: [slots]}
+dept_load = {}  # (dept, slot) -> classes running at once; balanced so staffing stays realistic
+for y in YEARS:
+    for band in "XY":
+        free = SLOTS[:]
+        grid = {}
+        for s, (dept, n, _) in sorted(SUBJECTS.items(), key=lambda kv: -kv[1][1]):
+            chosen = []
+            for _ in range(n):
+                used_days = {d for d, _ in chosen}
+                cand = sorted(free, key=lambda t: (dept_load.get((dept, t), 0), t[0] in used_days, rng.random()))
+                t = cand[0]; chosen.append(t); free.remove(t)
+                dept_load[(dept, t)] = dept_load.get((dept, t), 0) + 5
+            grid[s] = sorted(chosen, key=lambda t: (DAYNAMES.index(t[0]), TAUGHT.index(t[1])))
+        grids[(y, band)] = grid
+        band_students = [s for s in students if s["year"] == y and s["band"] == band]
+        forms = sorted({s["form"] for s in band_students})
+        for subj, (dept, n, setted) in SUBJECTS.items():
+            if setted:
+                ordered = sorted(band_students, key=lambda s: -s["_ability"])
+                groups = [ordered[k * 30:(k + 1) * 30] for k in range(5)]
+                names = [f"{y}{band}/{SUBJ_CODE[subj]}{k + 1}" for k in range(5)]
+            else:
+                groups = [[s for s in band_students if s["form"] == fm] for fm in forms]
+                names = [f"{fm}/{SUBJ_CODE[subj]}" for fm in forms]
+            for nm, g in zip(names, groups):
+                cid = f"C{len(classes) + 1:04d}"
+                classes.append({"class_id": cid, "class_code": nm, "subject": subj, "department": dept,
+                                "year": y, "band": band, "set": nm.split("/")[1], "size": len(g),
+                                "_slots": grid[subj]})
+                for s in g:
+                    enrol.append({"class_id": cid, "student_id": s["student_id"]})
+
+# ---------------------------------------------------------------- staff + teacher assignment
+staff = []
+def new_staff(dept, role="Teacher", subject=None):
+    f, l = person()
+    title = rng.choice(["Mr", "Ms", "Mrs", "Miss", "Dr"])
+    code = (f[0] + l[:2]).upper()
+    while any(s["staff_code"] == code for s in staff):
+        code = (f[0] + l[0] + rng.choice("ABCDEFGHJKLMNPRSTWXYZ")).upper()
+    pre = ROOM_PREFIX.get(dept, "X")
+    room_n = sum(1 for s in staff if s["department"] == dept) + 1
+    st = {"staff_id": f"T{len(staff) + 1:03d}", "staff_code": code, "title": title, "first_name": f,
+          "last_name": l, "display_name": f"{title} {l}", "department": dept, "main_subject": subject,
+          "roles": [role] if role != "Teacher" else ["Teacher"], "year_responsibility": None,
+          "home_room": f"{pre}{room_n:02d}" if dept != "PE" else ("Sports Hall" if room_n == 1 else f"Gym {room_n - 1}"),
+          "_busy": set(), "_load": 0, "_style": "normal"}
+    staff.append(st)
+    return st
+
+MAX_LOAD = 22
+rng.shuffle(classes)  # spread teachers across years
+for c in classes:
+    pool = [t for t in staff if t["department"] == c["department"]
+            and not (t["_busy"] & set(c["_slots"])) and t["_load"] + len(c["_slots"]) <= MAX_LOAD
+            and (t["main_subject"] == c["subject"] or c["department"] in ("Humanities", "Creative Arts"))]
+    t = max(pool, key=lambda t: (t["_load"], rng.random())) if pool else new_staff(c["department"], subject=c["subject"])
+    t["_busy"] |= set(c["_slots"]); t["_load"] += len(c["_slots"])
+    c["teacher_id"] = t["staff_id"]; c["room"] = t["home_room"]
+classes.sort(key=lambda c: c["class_id"])
+
+# roles: one HoD per dept, one Learning Leader per year (taken from teaching staff), SLT (light timetable)
+for d in DEPTS:
+    hod = rng.choice([t for t in staff if t["department"] == d and t["roles"] == ["Teacher"]])
+    hod["roles"] = ["Teacher", "Head of Department"]
+for y in YEARS:
+    ll = rng.choice([t for t in staff if t["roles"] == ["Teacher"] and t["_load"] <= 20])
+    ll["roles"] = ["Teacher", "Learning Leader"]; ll["year_responsibility"] = y
+slt_titles = ["Headteacher", "Vice Principal (Behaviour)", "Assistant Head (Teaching & Learning)", "Assistant Head (KS4)"]
+for i, ttl in enumerate(slt_titles):
+    t = rng.choice([t for t in staff if t["roles"] == ["Teacher"]])
+    t["roles"] = ["Teacher", "SLT"]; t["slt_title"] = ttl
+for t in staff:
+    t.setdefault("slt_title", None)
+
+# teacher styles that the analytics should surface
+teachers_by_load = [t for t in staff if t["roles"] == ["Teacher"] and t["_load"] >= 12]
+rng.shuffle(teachers_by_load)
+style_plan = [("struggling", 2), ("never_changes_codes", 2), ("rarely_changes_codes", 2),
+              ("generous_5s", 3), ("strict", 2), ("improving_teacher", 1)]
+for style, n in style_plan:
+    for _ in range(n):
+        teachers_by_load.pop()["_style"] = style
+
+# class trends (a few classes declining or improving regardless of teacher)
+for c in classes:
+    r = rng.random()
+    c["_trend"] = "declining" if r < 0.06 else "improving" if r < 0.11 else "flat"
+    c["_base"] = rng.uniform(0.8, 1.25)
+
+# ---------------------------------------------------------------- lesson code simulation
+stu = {s["student_id"]: s for s in students}
+tch = {t["staff_id"]: t for t in staff}
+class_students = {}
+for e in enrol:
+    class_students.setdefault(e["class_id"], []).append(e["student_id"])
+
+def neg_code(severity):
+    r = rng.random() * severity
+    return 3 if r < 0.62 else 2 if r < 0.88 else 1 if r < 0.985 else 0
+
+raw_codes, lesson_summary, weekly = [], [], {}
+lesson_seq = 0
+for di, day in enumerate(DAYS):
+    dname = DAYNAMES[day.weekday()]
+    week_idx = di // 5
+    progress = week_idx / (WEEKS - 1)          # 0 -> 1 across the six weeks
+    for c in classes:
+        for (sd, sp) in c["_slots"]:
+            if sd != dname:
+                continue
+            lesson_seq += 1
+            lesson_id = f"L{lesson_seq:06d}"
+            t = tch[c["teacher_id"]]
+            style = t["_style"]
+            mult = c["_base"]
+            if c["_trend"] == "declining": mult *= 0.7 + 1.1 * progress
+            if c["_trend"] == "improving": mult *= 1.5 - 0.9 * progress
+            if style == "struggling": mult *= 2.2
+            if style == "strict": mult *= 1.4
+            if style == "improving_teacher": mult *= 2.0 - 1.3 * progress
+            if sp == "P5": mult *= 1.25
+            if dname == "Fri": mult *= 1.1
+            if c["year"] in (8, 9): mult *= 1.15
+            # teachers who don't change codes: leave everyone on 4
+            skip = style == "never_changes_codes" or (style == "rarely_changes_codes" and rng.random() < 0.8) \
+                   or rng.random() < 0.04  # everyone forgets sometimes
+            counts = {k: 0 for k in range(7)}
+            changed_late = rng.random() < 0.12
+            for sid_ in class_students[c["class_id"]]:
+                s = stu[sid_]
+                p = s["_base"]
+                if s["_profile"] == "declining": p *= 0.6 + 2.2 * progress
+                if s["_profile"] == "improving": p *= 1.4 - 1.1 * progress
+                p_neg = min(0.85, p * mult)
+                p_pos = (0.22 if style == "generous_5s" else 0.07) * (1.3 - min(p, 0.6))
+                r = rng.random()
+                if skip:
+                    code = 4
+                elif r < 0.015:
+                    code = 6
+                elif r < 0.015 + p_neg:
+                    code = neg_code(1.0 + (0.3 if style == "struggling" else 0) + (0.3 if s["_profile"] == "concern" else 0))
+                elif r < 0.015 + p_neg + p_pos:
+                    code = 5
+                else:
+                    code = 4
+                counts[code] += 1
+                if code == 4:
+                    continue
+                if day >= RAW_FROM:
+                    hh, mm = next(p_["end"] for p_ in PERIODS if p_["period"] == sp).split(":")
+                    entered = datetime(day.year, day.month, day.day, int(hh), int(mm)) + timedelta(minutes=rng.randint(-20, 90))
+                    if changed_late:
+                        entered = entered + timedelta(days=1 if dname != "Fri" else 3, hours=rng.randint(-3, 2))
+                    raw_codes.append({"date": day.isoformat(), "day": dname, "period": sp, "lesson_id": lesson_id,
+                                      "class_id": c["class_id"], "student_id": sid_, "staff_id": t["staff_id"],
+                                      "code": code, "last_modified": entered.isoformat(timespec="minutes")})
+                else:
+                    wk = (day - timedelta(days=day.weekday())).isoformat()
+                    key = (wk, sid_, c["class_id"], code)
+                    weekly[key] = weekly.get(key, 0) + 1
+            lesson_summary.append({"lesson_id": lesson_id, "date": day.isoformat(), "day": dname, "period": sp,
+                                   "class_id": c["class_id"], "staff_id": t["staff_id"], "room": c["room"],
+                                   "students": len(class_students[c["class_id"]]),
+                                   **{f"n{k}": counts[k] for k in (6, 5, 4, 3, 2, 1, 0)},
+                                   "all_fours": counts[4] == len(class_students[c["class_id"]]),
+                                   "raw_window": day >= RAW_FROM})
+
+# ---------------------------------------------------------------- actions, delegations, drop-ins
+def staff_name(tid): return tch[tid]["display_name"]
+NOTES = {
+    "Called home": ["Spoke to mum, supportive.", "Left voicemail, will try again.", "Dad will speak to them tonight.", ""],
+    "Seating plan changed": ["Moved to front by window.", "Separated from friendship group.", ""],
+    "Detention set": ["30 min Thursday.", "Lunchtime, refused work.", ""],
+    "Restorative conversation": ["Agreed targets for next lesson.", "Apologised, good conversation."],
+    "Praise postcard": ["Brilliant effort all week.", ""], "Positive call home": ["Huge turnaround this half term.", ""],
+}
+actions = []
+recent_negs = [r for r in raw_codes if r["code"] in (0, 1, 2)]
+rng.shuffle(recent_negs)
+for r in recent_negs[:900]:
+    if tch[r["staff_id"]]["_style"] == "struggling" and rng.random() < 0.7:
+        continue  # struggling teachers follow up less
+    a = rng.choice(["Called home", "Seating plan changed", "Detention set", "Restorative conversation",
+                    "Emailed parent", "Moved within room", "Referred to Learning Leader", "Spoke to tutor"])
+    actions.append({"action_id": f"A{len(actions) + 1:05d}", "date": r["date"], "period": r["period"],
+                    "student_id": r["student_id"], "class_id": r["class_id"], "staff_id": r["staff_id"],
+                    "action": a, "note": rng.choice(NOTES.get(a, [""])), "source": "teacher"})
+for r in [r for r in raw_codes if r["code"] == 5][:350]:
+    a = rng.choice(["Praise postcard", "Positive call home"])
+    actions.append({"action_id": f"A{len(actions) + 1:05d}", "date": r["date"], "period": r["period"],
+                    "student_id": r["student_id"], "class_id": r["class_id"], "staff_id": r["staff_id"],
+                    "action": a, "note": rng.choice(NOTES[a]), "source": "teacher"})
+
+leaders = [t for t in staff if len(t["roles"]) > 1]
+delegations = []
+DELEG = [("Call home about recent warnings", "Called home"), ("Update seating plan", "Seating plan changed"),
+         ("Restorative conversation before next lesson", "Restorative conversation"),
+         ("Positive call home to recognise improvement", "Positive call home"),
+         ("Check in at start of next lesson", None), ("Set department detention", "Detention set")]
+for i in range(60):
+    frm = rng.choice(leaders)
+    r = rng.choice(raw_codes)
+    task, act = rng.choice(DELEG)
+    d0 = date.fromisoformat(r["date"])
+    status = rng.choices(["open", "done", "overdue"], [0.45, 0.4, 0.15])[0]
+    delegations.append({"delegation_id": f"D{i + 1:04d}", "created": d0.isoformat(), "from_staff_id": frm["staff_id"],
+                        "to_staff_id": r["staff_id"], "student_id": r["student_id"], "class_id": r["class_id"],
+                        "task": task, "linked_action": act or "", "due": (d0 + timedelta(days=3)).isoformat(),
+                        "status": status, "note": ""})
+dropins = []
+REASONS = ["Low-level disruption across the room", "Student refusing to follow instructions",
+           "Support with new seating plan", "Group not settling after lunch", "Want a second pair of eyes on a student"]
+for i in range(30):
+    t = rng.choice([t for t in staff if t["_style"] in ("struggling", "strict", "normal")])
+    my = [c for c in classes if c["teacher_id"] == t["staff_id"]]
+    if not my: continue
+    c = rng.choice(my); sd, sp = rng.choice(c["_slots"])
+    target = next((l for l in staff if l["year_responsibility"] == c["year"]), None)
+    if rng.random() < 0.4:
+        target = next(l for l in staff if "Head of Department" in l["roles"] and l["department"] == c["department"])
+    dropins.append({"request_id": f"R{i + 1:04d}", "requested": rng.choice(DAYS[-10:]).isoformat(),
+                    "from_staff_id": t["staff_id"], "to_staff_id": target["staff_id"], "class_id": c["class_id"],
+                    "day": sd, "period": sp, "room": c["room"], "reason": rng.choice(REASONS),
+                    "status": rng.choices(["pending", "accepted", "completed", "declined"], [0.35, 0.25, 0.3, 0.1])[0]})
+
+# ---------------------------------------------------------------- write
+def write_csv(name, rows, fields=None):
+    fields = fields or [k for k in rows[0] if not k.startswith("_")]
+    with open(os.path.join(OUT, name), "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: (";".join(v) if isinstance(v, list) else v) for k, v in r.items() if k in fields})
+
+timetable = [{"class_id": c["class_id"], "day": d, "period": p, "staff_id": c["teacher_id"], "room": c["room"]}
+             for c in classes for (d, p) in c["_slots"]]
+write_csv("students.csv", students)
+write_csv("staff.csv", staff, ["staff_id", "staff_code", "title", "first_name", "last_name", "display_name",
+                               "department", "main_subject", "roles", "year_responsibility", "slt_title", "home_room"])
+write_csv("classes.csv", classes, ["class_id", "class_code", "subject", "department", "year", "band", "set",
+                                   "size", "teacher_id", "room"])
+write_csv("class_students.csv", enrol)
+write_csv("timetable.csv", timetable)
+write_csv("periods.csv", PERIODS)
+write_csv("lesson_codes_raw.csv", raw_codes)
+write_csv("lesson_summary.csv", lesson_summary)
+write_csv("weekly_code_counts.csv", [{"week_start": k[0], "student_id": k[1], "class_id": k[2], "code": k[3], "count": v}
+                                     for k, v in sorted(weekly.items())])
+write_csv("actions.csv", actions)
+write_csv("delegations.csv", delegations)
+write_csv("dropin_requests.csv", dropins)
+
+answer_key = {
+    "note": "Hidden patterns built into the simulation, so you can check the analytics find them. Not for the UI.",
+    "teachers": {t["staff_id"]: {"name": t["display_name"], "style": t["_style"], "department": t["department"]}
+                 for t in staff if t["_style"] != "normal"},
+    "classes": {c["class_id"]: {"code": c["class_code"], "trend": c["_trend"]} for c in classes if c["_trend"] != "flat"},
+    "students": {s["student_id"]: {"name": f'{s["first_name"]} {s["last_name"]}', "year": s["year"], "profile": s["_profile"]}
+                 for s in students if s["_profile"] in ("declining", "improving")},
+}
+json.dump(answer_key, open(os.path.join(OUT, "answer_key.json"), "w"), indent=1)
+meta = {"generated_by": "generate.py", "seed": SEED, "mock_now": MOCK_NOW.isoformat(timespec="minutes"),
+        "school_days": [d.isoformat() for d in DAYS], "raw_window_from": RAW_FROM.isoformat(),
+        "raw_window_to": LAST_DAY.isoformat(), "codes": CODES, "action_types": ACTION_TYPES,
+        "periods": PERIODS, "departments": DEPTS, "years": YEARS}
+json.dump(meta, open(os.path.join(OUT, "meta.json"), "w"), indent=1)
+print({"students": len(students), "staff": len(staff), "classes": len(classes), "enrolments": len(enrol),
+       "timetable": len(timetable), "raw_codes": len(raw_codes), "lessons": len(lesson_summary),
+       "weekly_rows": len(weekly), "actions": len(actions), "delegations": len(delegations), "dropins": len(dropins)})

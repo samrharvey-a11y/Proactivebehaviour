@@ -1,0 +1,33 @@
+# Dummy data for the behaviour tool mock-up
+
+All people are invented. Regenerate any time with `python3 generate.py` (fixed seed, so same output).
+Mock "now" is **Fri 18 Dec 2026, 11:45 (P3)**, so the class view has a current period to show.
+Six school weeks: 9 Nov to 18 Dec 2026.
+
+## Shape (matches the agreed import plan)
+| File | Rows | What it is |
+|---|---|---|
+| `students.csv` | 1,500 | Y7 to Y11, 10 forms of 30 per year, band X/Y, SEN and PP flags |
+| `staff.csv` | 83 | Department, roles (Teacher, Learning Leader + year, Head of Department, SLT + title), home room |
+| `classes.csv` | 600 | Subject, year, set, teacher, room. English/Maths/Science set by ability, other subjects taught in forms |
+| `class_students.csv` | 18,000 | Which students are in which class |
+| `timetable.csv` | 1,250 | One-week timetable: class, day, period, teacher, room. No teacher or room clashes |
+| `periods.csv` | 8 | Form 08:50, P1 09:15, P2 10:30, P3 11:30, P4 13:15, P5 14:15 to 15:15 |
+| `lesson_codes_raw.csv` | ~25k | **Last 3 weeks only, non-4 codes only.** One row per student per lesson, with `last_modified` (about 12% entered a day late) |
+| `lesson_summary.csv` | 7,500 | One row per taught lesson, all 6 weeks: count of each code including 4s, `all_fours` flag |
+| `weekly_code_counts.csv` | ~23k | Weeks 1 to 3 rolled up: week, student, class, code, count |
+| `actions.csv` | ~1,200 | Logged actions (called home, seating plan changed, detention...) with optional note |
+| `delegations.csv` | 60 | Actions delegated by LL/HoD/SLT to teachers, with due date and status |
+| `dropin_requests.csv` | 30 | Teacher requests for a drop-in, to their LL or HoD, with status |
+| `meta.json` | | Code labels, action types, periods, school days, raw window dates |
+| `answer_key.json` | | Hidden patterns, for checking the analytics. Not for the UI |
+
+**Student location** = timetable + class_students: at any day/period you get class, teacher and room for every student.
+
+## Patterns built in (see answer_key.json)
+- 2 struggling teachers (about double the negatives, and they follow up less)
+- 2 teachers who never change codes (100% all-4 registers) and 2 who rarely do (about 84%)
+- 3 teachers generous with 5s, 2 strict ones, 1 teacher improving over the 6 weeks
+- About 6% of classes declining week on week, 5% improving
+- Students: 70% settled, 15% chatty, 8% concern, 4% declining, 3% improving
+- P5, Fridays and Years 8 and 9 slightly worse

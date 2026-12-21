@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rainford High · Behaviour</title>
+<style>
+:root{
+  --bg:#f6f4f1; --panel:#ffffff; --ink:#1f1a1c; --muted:#6b6266; --line:#e7e1dc; --line2:#d6cec8;
+  --red:#9e1b22; --red-deep:#6f1016; --red-soft:#f8eaea; --gold:#c49a2c; --gold-ink:#8a6a12; --gold-soft:#faf3e1;
+  --ok:#1d7a46; --ok-soft:#e3f4ea; --warn:#a35b00; --warn-soft:#fdf1df; --bad:#b3261e; --bad-soft:#fbe7e6;
+  --c6:#8d95a5; --c5:#1d7a46; --c3:#d4a21c; --c2:#d9731f; --c1:#c0392b; --c0:#6f1016;
+  --r:10px; --shadow:0 1px 2px rgba(31,26,28,.05),0 4px 14px rgba(31,26,28,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;color:inherit}
+
+/* mock-up profile bar */
+#mock{background:#1f1a1c;color:#e9e3dd;font-size:13px;padding:7px 24px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#mock .lab{color:var(--gold);font-weight:700;letter-spacing:.08em;font-size:11px;text-transform:uppercase}
+#mock .grp{display:flex;gap:4px;align-items:center}
+#mock button.r{background:none;border:1px solid #4a4245;color:#e9e3dd;border-radius:999px;padding:3px 11px;cursor:pointer}
+#mock button.r.on{background:var(--gold);border-color:var(--gold);color:#1f1a1c;font-weight:600}
+#mock select{background:#2c2528;color:#e9e3dd;border:1px solid #4a4245;border-radius:6px;padding:3px 6px;font:inherit}
+#mock .sp{flex:1}
+#mock a{color:#bdb3ac;cursor:pointer;text-decoration:underline}
+
+/* app header */
+header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header .in{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:22px;height:62px}
+.brand{display:flex;align-items:center;gap:10px}
+.crest{width:34px;height:38px;background:var(--red);color:var(--gold);display:grid;place-items:center;font:700 19px Georgia,serif;border-radius:4px 4px 16px 16px;box-shadow:inset 0 0 0 2px var(--gold)}
+.brand b{display:block;font:600 16px Georgia,serif;letter-spacing:.01em}
+.brand small{display:block;color:var(--muted);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+header nav{display:flex;gap:2px;height:100%}
+header nav button{background:none;border:0;border-bottom:3px solid transparent;padding:0 14px;cursor:pointer;color:var(--muted);font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}
+header nav button:hover{color:var(--ink)}
+header nav button.on{color:var(--red);border-bottom-color:var(--red)}
+.count{background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;line-height:17px;min-width:17px;text-align:center}
+.count.gold{background:var(--gold);color:#1f1a1c}
+.sp{flex:1}
+.mode{display:flex;background:#f1ece8;border-radius:999px;padding:3px}
+.mode button{border:0;background:none;padding:5px 13px;border-radius:999px;cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}
+.mode button.on{background:#fff;color:var(--red);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.me{display:flex;align-items:center;gap:9px;font-size:13px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--gold-soft);color:var(--gold-ink);display:grid;place-items:center;font-weight:700;font-size:12.5px;border:1px solid #ecdcb0}
+.me .who b{display:block;font-size:13.5px}
+.me .who span{color:var(--muted);font-size:12px}
+
+main{max-width:1440px;margin:0 auto;padding:22px 24px 80px}
+.pagehead{display:flex;align-items:flex-end;gap:16px;margin:0 0 18px;flex-wrap:wrap}
+.pagehead h1{font:600 25px Georgia,serif;margin:0}
+.pagehead p{margin:3px 0 0;color:var(--muted);font-size:14px}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink)}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.panel>h2,.ph h2{font-size:15.5px;margin:0}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:13.5px;margin:2px 0 12px}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid3{display:grid;grid-template-columns:260px 1fr 330px;gap:18px;align-items:start}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:1150px){.grid3{grid-template-columns:240px 1fr}.grid3>.side{grid-column:1/-1}}
+@media (max-width:900px){.grid3,.grid2{grid-template-columns:1fr}}
+
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:13.5px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:#b9aea7}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-deep)}
+.btn.gold{background:var(--gold-soft);border-color:#ead9a6;color:var(--gold-ink)}
+.btn.small{padding:4px 9px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:none;color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--muted);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--red-soft);color:var(--red);font-weight:600}
+input[type=text],input[type=date],select,textarea{font:inherit;font-size:13.5px;padding:6px 9px;border:1px solid var(--line2);border-radius:7px;background:#fff;color:var(--ink)}
+textarea{width:100%;resize:vertical;min-height:58px}
+
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.grey{background:#efebe8;color:var(--muted)}
+.pill.gold{background:var(--gold-soft);color:var(--gold-ink)} .pill.red{background:var(--red-soft);color:var(--red)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:0 5px;border-radius:4px;letter-spacing:.02em;line-height:16px}
+.tag.sen{background:#e8eefb;color:#2950a8}.tag.pp{background:var(--gold-soft);color:var(--gold-ink)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow)}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font:600 26px Georgia,serif;margin-top:2px}
+.stat .d{font-size:12px;margin-top:1px}
+.up{color:var(--bad)} .down{color:var(--ok)}
+
+/* code legend + bars */
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cbars{display:flex;gap:7px;align-items:flex-end;height:74px;padding-top:14px}
+.cbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.cbar i{display:block;width:100%;max-width:26px;border-radius:4px 4px 1px 1px;min-height:2px}
+.cbar em{font-style:normal;font-size:11px;font-weight:600;color:var(--ink);margin-bottom:2px;font-variant-numeric:tabular-nums}
+.cbar span{font-size:10.5px;color:var(--muted);margin-top:3px;border-top:1px solid var(--line);width:100%;text-align:center;padding-top:2px}
+
+/* class cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 15px 12px;box-shadow:var(--shadow);cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s;position:relative}
+.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(31,26,28,.06),0 10px 24px rgba(31,26,28,.08);border-color:var(--line2)}
+.card.flag{border-top:3px solid var(--bad)}
+.card.good{border-top:3px solid var(--ok)}
+.card .t{display:flex;align-items:flex-start;gap:8px}
+.card h3{margin:0;font:600 18px Georgia,serif}
+.card .sub{font-size:12.5px;color:var(--muted)}
+.card .foot{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:12px}
+.card .req{position:absolute;top:-9px;right:12px}
+
+/* student cards */
+.scard{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;box-shadow:var(--shadow);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.scard:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(31,26,28,.08)}
+.scard .t{display:flex;gap:10px;align-items:center}
+.scard .nm{font-weight:650;font-size:15px}
+.scard .big{margin-left:auto;text-align:right}
+.scard .big b{font:600 24px Georgia,serif;display:block;line-height:1}
+.scard .big small{font-size:11.5px;color:var(--muted)}
+.where{display:flex;gap:6px;align-items:center;font-size:12.5px;background:#f8f5f2;border-radius:7px;padding:5px 8px;margin-top:9px}
+.where .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.spark{display:flex;gap:3px;align-items:flex-end;height:34px}
+.spark i{flex:1;background:#e6dfda;border-radius:2px 2px 0 0;min-height:2px}
+.spark i.w{background:var(--red)}
+
+/* tables */
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:#f7f3f0;font-weight:600;font-size:12px;color:var(--muted);position:sticky;top:0;z-index:1;white-space:nowrap}
+tbody tr:hover td{background:#fcfaf8}
+tr.click{cursor:pointer}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.meter{height:7px;background:#efe9e5;border-radius:4px;overflow:hidden;min-width:70px}
+.meter i{display:block;height:100%;background:var(--red);border-radius:4px}
+.meter.gold i{background:var(--gold)}
+
+/* teacher view */
+.tl{display:flex;flex-direction:column;gap:8px}
+.slot{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 12px;cursor:pointer;display:flex;gap:11px;align-items:center;transition:border-color .1s}
+.slot:hover{border-color:var(--line2)}
+.slot .p{font:600 13px Georgia,serif;width:28px;color:var(--muted)}
+.slot b{display:block;font-size:14px}
+.slot small{color:var(--muted);font-size:12px}
+.slot.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red-soft)}
+.slot.free{cursor:default;background:#faf8f6;color:var(--muted)}
+.slot .now{margin-left:auto}
+.stu{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px}
+.st{border:1px solid var(--line);border-radius:8px;padding:7px 9px;cursor:pointer;background:#fff;user-select:none;position:relative;min-height:50px}
+.st:hover{border-color:var(--line2)}
+.st b{display:block;font-size:13px;font-weight:600}
+.st small{color:var(--muted);font-size:11.5px}
+.st .neg{position:absolute;top:6px;right:7px;font-size:11px;font-weight:700;color:var(--bad)}
+.st.sel{border-color:var(--red);background:var(--red-soft)}
+.st.sel b{color:var(--red-deep)}
+.actbar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);margin:14px -20px -18px;padding:12px 20px 14px;border-radius:0 0 var(--r) var(--r)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.act{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.act:hover:not(:disabled){border-color:var(--red);color:var(--red)}
+.act.pos{border-color:#bfe0cb;color:var(--ok)}
+.act.pos:hover:not(:disabled){background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.act:disabled{opacity:.4;cursor:not-allowed}
+.task{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.task.overdue{border-left-color:var(--bad)}
+.task.done{opacity:.6;border-left-color:var(--ok)}
+.task b{font-size:13.5px}
+.task .m{font-size:12px;color:var(--muted);margin:2px 0 7px}
+.chipsel{display:flex;flex-wrap:wrap;gap:6px}
+.chipsel button{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer}
+.chipsel button.on{background:var(--red);border-color:var(--red);color:#fff}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.banner{display:flex;gap:12px;align-items:center;background:var(--gold-soft);border:1px solid #ecdcb0;border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:13.5px}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:14px}
+
+/* drawer */
+#scrim{position:fixed;inset:0;background:rgba(31,26,28,.28);opacity:0;pointer-events:none;transition:opacity .15s;z-index:40}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100vw);background:var(--bg);z-index:41;transform:translateX(102%);transition:transform .2s ease;overflow:auto;box-shadow:-10px 0 30px rgba(0,0,0,.12)}
+#drawer.on{transform:none}
+#drawer .dh{background:#fff;border-bottom:1px solid var(--line);padding:18px 22px;position:sticky;top:0;z-index:2}
+#drawer .dh h2{font:600 22px Georgia,serif;margin:2px 0}
+#drawer .db{padding:18px 22px}
+#drawer .x{position:fixed;right:16px;top:14px;z-index:5;border:0;background:none;font-size:22px;cursor:pointer;color:var(--muted)}
+.wk{display:flex;gap:8px;align-items:flex-end;height:110px;margin:6px 0 2px}
+.wk>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;text-align:center}
+.wk>div i{display:block}
+.wk>div span{font-size:11px;color:var(--muted);margin-top:4px}
+.wk>div.win span{color:var(--ink);font-weight:600}
+.lstrip{display:flex;gap:3px;align-items:flex-end;height:60px}
+.lstrip>div{flex:1;display:flex;flex-direction:column-reverse;height:100%}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#1f1a1c;color:#fff;padding:10px 16px;border-radius:9px;font-size:13.5px;opacity:0;transition:all .18s;z-index:60;display:flex;gap:14px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast button{background:none;border:0;color:var(--gold);font-weight:600;cursor:pointer;padding:0}
+</style>
+</head>
+<body>
+<div id="mock"></div>
+<header><div class="in" id="hdr"></div></header>
+<main id="view"></main>
+<div id="scrim" data-act="close"></div>
+<aside id="drawer"></aside>
+<div id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   DATA LAYER. Every view reads through Data.*; nothing else touches
+   PBM_DATA. In Apps Script this becomes google.script.run calls that
+   return the same shapes, and the "local" store becomes the Sheet.
+   ===================================================================== */
+const Data = (() => {
+  const D = window.PBM_DATA;
+  const CODES = [6,5,3,2,1,0];           // 4 is the default and never shown
+  const NEG = [3,2,1,0];
+  const DAYS = ['Mon','Tue','Wed','Thu','Fri'];
+  const PERIODS = ['P1','P2','P3','P4','P5'];
+  const pad = (n,l=4)=>String(n).padStart(l,'0');
+  const cid = n=>'C'+pad(n), sid = n=>'S'+n;
+  const WEEKS = 6, WIN = [3,4,5], PREV = [0,1,2];
+  const wk = d=>Math.floor(d/5);
+  const dates = D.meta.days;
+
+  const staff = {}; D.staff.forEach(r=>staff[r[0]]={id:r[0],name:r[1],first:r[2],last:r[3],dept:r[4],subject:r[5],
+    roles:r[6].split(';'),year:r[7]?+r[7]:null,slt:r[8],room:r[9]});
+  const students = {}; D.students.forEach(r=>students[sid(r[0])]={id:sid(r[0]),first:r[1],last:r[2],year:r[3],form:r[4],sen:!!r[5],pp:!!r[6]});
+  const classes = {}; D.classes.forEach(r=>classes[cid(r[0])]={id:cid(r[0]),code:r[1],subject:r[2],dept:r[3],year:r[4],teacher:r[5],room:r[6]});
+  const members = {}, stuClasses = {};
+  Object.entries(D.members).forEach(([c,list])=>{ const k=cid(+c); members[k]=list.map(sid); members[k].forEach(s=>(stuClasses[s]=stuClasses[s]||[]).push(k)); });
+  const slot = {}, bySlot = {}, byStaffSlot = {};
+  D.timetable.forEach(([c,day,p,t,room])=>{ const k=cid(c), o={cls:k,day,period:p,staff:t,room};
+    slot[k+'|'+day+'|'+p]=o; (bySlot[day+'|'+p]=bySlot[day+'|'+p]||[]).push(o); byStaffSlot[t+'|'+day+'|'+p]=o; });
+
+  // per class: weeks x [n6,n5,n4,n3,n2,n1,n0], lessons per week
+  const zeros = n=>Array(n).fill(0);
+  const cls = {}, tch = {}, lessonsByClass = {};
+  D.lessons.forEach(L=>{
+    const [d,p,c,t] = L, k=cid(c), w=wk(d), n=L.slice(4,11), all4=L[11];
+    const o = cls[k] = cls[k] || {w:Array.from({length:WEEKS},()=>zeros(7)), l:zeros(WEEKS), all4:zeros(WEEKS)};
+    n.forEach((v,i)=>o.w[w][i]+=v); o.l[w]++; o.all4[w]+=all4;
+    const s = tch[t] = tch[t] || {w:Array.from({length:WEEKS},()=>zeros(7)), l:zeros(WEEKS), all4:zeros(WEEKS)};
+    n.forEach((v,i)=>s.w[w][i]+=v); s.l[w]++; s.all4[w]+=all4;
+    (lessonsByClass[k]=lessonsByClass[k]||[]).push({d,p:PERIODS[p],staff:t,n,all4});
+  });
+  // per student: weeks x CODES (no 4s); and per student per class over the window
+  const stu = {}, stuCls = {}, rawByStu = {};
+  const S = s=>stu[s]=stu[s]||Array.from({length:WEEKS},()=>zeros(6));
+  D.weekly.forEach(([w,s,c,code,n])=>{ S(sid(s))[w][CODES.indexOf(code)]+=n; });
+  D.raw.forEach(([d,p,c,s,code])=>{ const k=sid(s), ck=cid(c);
+    S(k)[wk(d)][CODES.indexOf(code)]++;
+    const m = stuCls[k]=stuCls[k]||{}; (m[ck]=m[ck]||zeros(6))[CODES.indexOf(code)]++;
+    (rawByStu[k]=rawByStu[k]||[]).push({d,p:PERIODS[p],cls:ck,code}); });
+
+  const slope = v=>{ const n=v.length, mx=(n-1)/2, my=v.reduce((a,b)=>a+b,0)/n; let a=0,b=0; v.forEach((y,i)=>{a+=(i-mx)*(y-my); b+=(i-mx)**2;}); return a/b; };
+  const sumW = (arr,weeks,idx)=>weeks.reduce((a,w)=>a+idx.reduce((b,i)=>b+arr[w][i],0),0);
+  const NEGI6 = [2,3,4,5];               // indexes of negatives in CODES order
+  const NEGI7 = [3,4,5,6];               // ... in n6..n0 order
+
+  // local (mock) store: what users add on top of the import
+  const KEY='pbm.mock.v1';
+  let local; try{ local = JSON.parse(localStorage.getItem(KEY)) || null; }catch(e){ local=null; }
+  if(!local) local = {actions:[], delegations:[], dropins:[], status:{}};
+  const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(local)); }catch(e){} };
+
+  const baseActions = D.actions.map(a=>({id:a[0],d:a[1],period:a[2],student:a[3]?sid(a[3]):null,cls:a[4]?cid(a[4]):null,staff:a[5],action:a[6],note:a[7]}));
+  const dayOf = iso=>dates.indexOf(iso);
+
+  const api = {
+    CODES, NEG, DAYS, PERIODS, dates, WIN, PREV,
+    meta: D.meta,
+    codeLabel: c=>(D.meta.codes.find(x=>x.code===c)||{}).label,
+    staff: id=>staff[id], allStaff: ()=>Object.values(staff),
+    student: id=>students[id], allStudents: ()=>Object.values(students),
+    cls: id=>classes[id], allClasses: ()=>Object.values(classes),
+    members: c=>members[c]||[], classesOf: s=>stuClasses[s]||[],
+    slotAt: (day,p)=>bySlot[day+'|'+p]||[],
+    staffSlot: (t,day,p)=>byStaffSlot[t+'|'+day+'|'+p]||null,
+    location(s, day, p){ for(const c of api.classesOf(s)){ const o=slot[c+'|'+day+'|'+p]; if(o) return o; } return null; },
+    dayIndex: day=>25+DAYS.indexOf(day),               // the mock week is 14 to 18 Dec
+    dateLabel(d){ const x=new Date(dates[d]+'T12:00'); return x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); },
+    weekLabel(w){ const x=new Date(dates[w*5]+'T12:00'); return x.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); },
+
+    /* class: 3-week counts per code (no 4s), negative rate now vs before, weekly rate */
+    classStats(c){
+      const o = cls[c]; if(!o) return null;
+      const win = CODES.map(code=>WIN.reduce((a,w)=>a+o.w[w][[6,5,4,3,2,1,0].indexOf(code)],0));
+      const lw = WIN.reduce((a,w)=>a+o.l[w],0), lp = PREV.reduce((a,w)=>a+o.l[w],0);
+      const negW = sumW(o.w,WIN,NEGI7), negP = sumW(o.w,PREV,NEGI7);
+      const rate = lw?negW/lw:0, prate = lp?negP/lp:0;
+      const weekly = o.w.map((n,w)=>o.l[w]?NEGI7.reduce((a,i)=>a+n[i],0)/o.l[w]:0);
+      const all4 = lw?WIN.reduce((a,w)=>a+o.all4[w],0)/lw:0;
+      return {win, lessons:lw, neg:negW, rate, prate, change:rate-prate, weekly, serious:win[4]+win[5], fives:win[1], all4, slope:slope(weekly)};
+    },
+    classLessons: c=>(lessonsByClass[c]||[]).slice().sort((a,b)=>a.d-b.d||a.p.localeCompare(b.p)),
+    studentStats(s){
+      const w = stu[s] || Array.from({length:WEEKS},()=>zeros(6));
+      const neg = sumW(w,WIN,NEGI6), prev = sumW(w,PREV,NEGI6);
+      return {weeks:w, neg, prev, change:neg-prev, fives:sumW(w,WIN,[1]), serious:sumW(w,WIN,[4,5]),
+              weeklyNeg:w.map(x=>NEGI6.reduce((a,i)=>a+x[i],0))};
+    },
+    studentInClass: (s,c)=>((stuCls[s]||{})[c])||zeros(6),
+    studentRaw: s=>(rawByStu[s]||[]).slice().sort((a,b)=>b.d-a.d||b.p.localeCompare(a.p)),
+    teacherStats(t){
+      const o = tch[t]; if(!o) return null;
+      const lw = WIN.reduce((a,w)=>a+o.l[w],0), lp = PREV.reduce((a,w)=>a+o.l[w],0);
+      const negW = sumW(o.w,WIN,NEGI7), negP = sumW(o.w,PREV,NEGI7);
+      const all4 = WIN.reduce((a,w)=>a+o.all4[w],0);
+      const acts = api.actions().filter(a=>a.staff===t && a.d>=15).length;
+      return {lessons:lw, rate:lw?negW/lw:0, prate:lp?negP/lp:0, neg:negW, serious:lw?sumW(o.w,WIN,[5,6])/lw:0,
+              fives:lw?sumW(o.w,WIN,[1])/lw:0, all4:lw?all4/lw:0, actions:acts, follow:negW?acts/negW:0,
+              weekly:o.w.map((n,w)=>o.l[w]?NEGI7.reduce((a,i)=>a+n[i],0)/o.l[w]:0)};
+    },
+
+    /* actions, delegations, drop-ins: import + local additions */
+    actions: ()=>baseActions.concat(local.actions),
+    addAction(a){ const rec={id:'LA'+Date.now()+Math.random().toString(36).slice(2,5), ...a}; local.actions.push(rec); save(); return rec; },
+    removeAction(id){ local.actions=local.actions.filter(a=>a.id!==id); save(); },
+    delegations: ()=>D.delegations.map(x=>({...x, status:local.status[x.delegation_id]||x.status})).concat(local.delegations.map(x=>({...x,status:local.status[x.delegation_id]||x.status}))),
+    addDelegation(x){ const rec={delegation_id:'LD'+Date.now(), status:'open', ...x}; local.delegations.push(rec); save(); return rec; },
+    dropins: ()=>D.dropins.map(x=>({...x, status:local.status[x.request_id]||x.status})).concat(local.dropins.map(x=>({...x,status:local.status[x.request_id]||x.status}))),
+    addDropin(x){ const rec={request_id:'LR'+Date.now(), status:'requested', ...x}; local.dropins.push(rec); save(); return rec; },
+    setStatus(id,st){ local.status[id]=st; save(); },
+    resetLocal(){ local={actions:[],delegations:[],dropins:[],status:{}}; save(); },
+    todayISO: day=>dates[25+DAYS.indexOf(day)], dayOf
+  };
+  return api;
+})();
+
+/* =====================================================================
+   APP STATE
+   ===================================================================== */
+const ROLES = {
+  teacher:{label:'Teacher', pick:s=>!s.roles.includes('SLT')&&!s.roles.includes('Learning Leader')&&!s.roles.includes('Head of Department'), def:'T013'},
+  ll:{label:'Learning Leader', pick:s=>s.roles.includes('Learning Leader'), def:'T069', mode:'Learning Leader'},
+  hod:{label:'Head of Department', pick:s=>s.roles.includes('Head of Department'), def:'T047', mode:'Head of Department'},
+  slt:{label:'SLT', pick:s=>s.roles.includes('SLT'), def:'T054', mode:'SLT'}
+};
+let st = {role:'teacher', who:'T013', lead:true, tab:null, day:'Fri', period:'P3',
+          sel:new Set(), lesson:null, sort:'rise', yr:'all', dept:'all', q:'', filt:'all', anaT:'decl', anaS:'decl', note:''};
+try{ Object.assign(st, JSON.parse(localStorage.getItem('pbm.ui.v1'))||{}); st.sel=new Set(); }catch(e){}
+const persist=()=>{ try{ const {sel,...rest}=st; localStorage.setItem('pbm.ui.v1',JSON.stringify(rest)); }catch(e){} };
+
+const me = ()=>Data.staff(st.who);
+const leaderMode = ()=>st.role!=='teacher' && st.lead;
+const scopeLabel = ()=>st.role==='ll'?`Year ${me().year}`:st.role==='hod'?me().dept:'Whole school';
+function inScopeClass(c){
+  const C=Data.cls(c); if(!C) return false;
+  if(st.role==='ll') return C.year===me().year;
+  if(st.role==='hod') return C.dept===me().dept && (st.yr==='all'||C.year==+st.yr);
+  if(st.role==='slt') return st.yr==='all'||C.year==+st.yr;
+  return C.teacher===st.who;
+}
+function inScopeStudent(s){
+  const S=Data.student(s);
+  if(st.role==='ll') return S.year===me().year;
+  if(st.role==='slt') return st.yr==='all'||S.year==+st.yr;
+  return true;
+}
+const tabsFor = ()=> !leaderMode()
+  ? [['lessons','My lessons'],['todo','To do'],['log','My log']]
+  : st.role==='hod' ? [['now','Classes now'],['ana','Analytics'],['inbox','Requests']]
+  : [['now','Classes now'],['students','Students'],['ana','Analytics'],['inbox','Requests']];
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials = s=>(s.first[0]+s.last[0]).toUpperCase();
+const sname = s=>{const S=Data.student(s); return S?S.first+' '+S.last:s;};
+const tname = t=>(Data.staff(t)||{}).name||t;
+const fmt1 = v=>v.toFixed(1);
+const cvar = c=>`var(--c${c})`;
+const CODE_SHORT = {6:'Toilet',5:'Amazing',3:'1 warning',2:'2 warnings',1:'Removed',0:'Patrol'};
+const periodTime = p=>(Data.meta.periods.find(x=>x.period===p)||{}).start;
+const tags = S=>(S.sen?'<span class="tag sen">SEN</span> ':'')+(S.pp?'<span class="tag pp">PP</span>':'');
+/* trend = slope of warnings per lesson across the 6 weeks, so one bad week doesn't flag a class */
+const relSlope = s=>s.slope/Math.max(1,(s.prate+s.rate)/2);
+const isDeclining = s=>s.slope>0.5 && relSlope(s)>0.1;
+const isImproving = s=>s.slope<-0.5 && relSlope(s)<-0.1;
+function trendPill(s){
+  if(s.all4>=0.6) return `<span class="pill warn" title="Most lessons have every student on 4">Codes not entered</span>`;
+  if(isDeclining(s)) return `<span class="pill bad">▲ Declining</span>`;
+  if(isImproving(s)) return `<span class="pill ok">▼ Improving</span>`;
+  return `<span class="pill grey">Steady</span>`;
+}
+function codeBars(win, max){
+  return `<div class="cbars">${Data.CODES.map((c,i)=>`<div class="cbar" title="${Data.codeLabel(c)}: ${win[i]}">
+    <em>${win[i]}</em><i style="height:${Math.max(2,Math.round(win[i]/max*48))}px;background:${cvar(c)}"></i><span>${c===6?'T':c}</span></div>`).join('')}</div>`;
+}
+const legend = ()=>`<div class="legend">${Data.CODES.map(c=>`<span><i style="background:${cvar(c)}"></i>${c===6?'T':c} ${CODE_SHORT[c]}</span>`).join('')}<span class="muted">4s hidden (default)</span></div>`;
+function spark(vals, hi=[3,4,5]){
+  const m=Math.max(1,...vals); return `<div class="spark">${vals.map((v,i)=>`<i class="${hi.includes(i)?'w':''}" style="height:${Math.max(2,v/m*34)}px" title="w/c ${Data.weekLabel(i)}: ${typeof v==='number'&&v%1?fmt1(v):v}"></i>`).join('')}</div>`;
+}
+function lineSpark(vals,w=90,h=26,col='var(--red)'){
+  const m=Math.max(0.5,...vals), pts=vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-2-v/m*(h-4)).toFixed(1)}`).join(' ');
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+let toastT;
+function toast(msg, undo){
+  const t=$('#toast'); t.innerHTML=esc(msg)+(undo?' <button data-act="undo">Undo</button>':''); t.classList.add('on');
+  toast.undo=undo; clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),4200);
+}
+const nowLabel = ()=>`${st.day} ${Data.dateLabel(Data.dayIndex(st.day)).split(' ').slice(1).join(' ')}, ${st.period} (${periodTime(st.period)})`;
+
+/* =====================================================================
+   MOCK BAR + HEADER
+   ===================================================================== */
+function renderMock(){
+  const people = Data.allStaff().filter(ROLES[st.role].pick).sort((a,b)=>a.last.localeCompare(b.last));
+  const desc = s=>s.roles.includes('Learning Leader')?`LL Year ${s.year}`:s.roles.includes('Head of Department')?`HoD ${s.dept}`:s.slt?s.slt:s.dept;
+  $('#mock').innerHTML = `<span class="lab">Mock-up</span>
+    <div class="grp">View as ${Object.entries(ROLES).map(([k,r])=>`<button class="r ${st.role===k?'on':''}" data-act="role" data-v="${k}">${r.label}</button>`).join('')}</div>
+    <select data-ch="who">${people.map(s=>`<option value="${s.id}" ${s.id===st.who?'selected':''}>${esc(s.name)} · ${esc(desc(s))}</option>`).join('')}</select>
+    <span class="sp"></span>
+    <div class="grp">Now is
+      <select data-ch="day">${Data.DAYS.map(d=>`<option ${d===st.day?'selected':''}>${d}</option>`).join('')}</select>
+      <select data-ch="period">${Data.PERIODS.map(p=>`<option ${p===st.period?'selected':''}>${p}</option>`).join('')}</select></div>
+    <a data-act="reset">Reset demo data</a>`;
+}
+function renderHeader(){
+  const m=me(), tabs=tabsFor();
+  if(!tabs.find(t=>t[0]===st.tab)) st.tab=tabs[0][0];
+  const badge = k=>{
+    if(k==='todo'){ const n=Data.delegations().filter(d=>d.to_staff_id===st.who&&d.status!=='done').length; return n?`<span class="count">${n}</span>`:''; }
+    if(k==='inbox'){ const n=Data.dropins().filter(d=>d.to_staff_id===st.who&&d.status==='requested').length; return n?`<span class="count gold">${n}</span>`:''; }
+    return '';
+  };
+  const roleLine = st.role==='teacher'?`${m.subject} teacher`:st.role==='ll'?`Learning Leader, Year ${m.year}`:st.role==='hod'?`Head of ${m.dept}`:m.slt;
+  $('#hdr').innerHTML = `<div class="brand"><div class="crest">R</div><div><b>Rainford High</b><small>Behaviour</small></div></div>
+    <nav>${tabs.map(([k,l])=>`<button class="${st.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}${badge(k)}</button>`).join('')}</nav>
+    <span class="sp"></span>
+    ${st.role!=='teacher'?`<div class="mode"><button class="${!st.lead?'on':''}" data-act="lead" data-v="0">Teacher</button><button class="${st.lead?'on':''}" data-act="lead" data-v="1">${ROLES[st.role].mode}</button></div>`:''}
+    <div class="me"><div class="av">${initials(m)}</div><div class="who"><b>${esc(m.name)}</b><span>${esc(roleLine)}</span></div></div>`;
+}
+
+/* =====================================================================
+   TEACHER VIEWS
+   ===================================================================== */
+function myDay(){ return Data.PERIODS.map(p=>({p, s:Data.staffSlot(st.who, st.day, p)})); }
+function viewLessons(){
+  const day = myDay();
+  if(!st.lesson || !day.find(x=>x.s&&x.s.cls===st.lesson.cls&&x.p===st.lesson.p)){
+    const cur = day.find(x=>x.p===st.period&&x.s) || day.find(x=>x.s&&x.p>=st.period) || day.find(x=>x.s);
+    st.lesson = cur?{cls:cur.s.cls,p:cur.p}:null;
+  }
+  const L = st.lesson, C = L&&Data.cls(L.cls);
+  const timeline = day.map(({p,s})=>{
+    if(!s) return `<div class="slot free"><span class="p">${p}</span><div><b style="font-weight:500">Free</b><small>${periodTime(p)}</small></div></div>`;
+    const c=Data.cls(s.cls), on=L&&L.cls===s.cls&&L.p===p;
+    return `<div class="slot ${on?'on':''}" data-act="lesson" data-c="${s.cls}" data-p="${p}"><span class="p">${p}</span>
+      <div><b>${esc(c.code)}</b><small>${periodTime(p)} · ${esc(s.room)}</small></div>${p===st.period?'<span class="pill red now">Now</span>':''}</div>`;
+  }).join('');
+
+  let mid = `<div class="panel"><div class="empty">No lessons today.</div></div>`;
+  if(C){
+    const studs = Data.members(C.id).slice().sort((a,b)=>Data.student(a).last.localeCompare(Data.student(b).last));
+    const today = Data.dayIndex(st.day);
+    const loggedToday = Data.actions().filter(a=>a.cls===C.id&&a.d===today&&a.period===L.p);
+    const tiles = studs.map(s=>{ const S=Data.student(s), n=Data.studentInClass(s,C.id), neg=n[2]+n[3]+n[4]+n[5];
+      const got = loggedToday.filter(a=>a.student===s).length;
+      return `<div class="st ${st.sel.has(s)?'sel':''}" data-act="pick" data-s="${s}"><b>${esc(S.first)} ${esc(S.last)}</b>
+        <small>${tags(S)||'&nbsp;'}${got?` <span class="pill ok" style="padding:0 6px;font-size:10.5px">✓ ${got}</span>`:''}</small>
+        ${neg?`<span class="neg" title="Warnings in this class, last 3 weeks">${neg}</span>`:''}</div>`; }).join('');
+    const n = st.sel.size;
+    const pos = ['Praise postcard','Positive call home'];
+    mid = `<div class="panel">
+      <div class="ph"><div><div class="eyebrow">${L.p} · ${periodTime(L.p)} · Room ${esc(Data.staffSlot(st.who,st.day,L.p).room)}</div>
+        <h2 style="font:600 22px Georgia,serif">${esc(C.code)} <span class="muted" style="font:400 14px system-ui">${esc(C.subject)}, ${C.size||Data.members(C.id).length} students</span></h2></div>
+        <span class="sp"></span>
+        <button class="btn small" data-act="selall">${n?'Clear selection':'Select all'}</button>
+        <button class="btn small gold" data-act="dropreq">Request a drop-in</button></div>
+      <p class="hint">Tap one or more students, then tap what you did. Red numbers are warnings (codes 3 to 0) in this class over the last 3 weeks.</p>
+      <div class="stu">${tiles}</div>
+      <div class="actbar">
+        <div class="row" style="margin-bottom:8px"><b style="font-size:13.5px">${n?`${n} selected:`:'Select students to log an action'}</b>
+          <span class="muted" style="font-size:13px">${n?[...st.sel].slice(0,4).map(sname).join(', ')+(n>4?` and ${n-4} more`:''):''}</span></div>
+        <div class="acts">${Data.meta.actionTypes.map(a=>`<button class="act ${pos.includes(a)?'pos':''}" data-act="log" data-v="${esc(a)}" ${n?'':'disabled'}>${esc(a)}</button>`).join('')}</div>
+        <details style="margin-top:8px" ${st.note?'open':''}><summary class="muted" style="cursor:pointer;font-size:13px">Add a note (optional)</summary>
+          <textarea data-ch="note" placeholder="What happened, in a sentence or two">${esc(st.note)}</textarea></details>
+      </div></div>`;
+  }
+  return `<div class="pagehead"><div><div class="eyebrow">${esc(nowLabel())}</div><h1>Good ${st.period<'P4'?'morning':'afternoon'}, ${esc(me().name)}</h1>
+    <p>Log what you did in a couple of taps. Anything you log is visible to your Learning Leaders and Head of Department.</p></div></div>
+    <div class="grid3"><div><div class="tl">${timeline}</div></div>${mid}<div class="side">${todoPanel(true)}${myRecentPanel()}</div></div>`;
+}
+function todoPanel(compact){
+  const list = Data.delegations().filter(d=>d.to_staff_id===st.who).sort((a,b)=>(a.status==='done')-(b.status==='done')||a.due.localeCompare(b.due));
+  const open = list.filter(d=>d.status!=='done');
+  const show = compact?open.slice(0,4):list;
+  return `<div class="panel"><div class="ph"><h2>Asked of you</h2>${open.length?`<span class="count">${open.length}</span>`:''}</div>
+    ${show.length?show.map(taskCard).join(''):'<div class="empty" style="padding:12px">Nothing waiting. Senior staff can ask you to follow up a student and it will appear here.</div>'}
+    ${compact&&open.length>4?`<button class="btn ghost small" data-act="tab" data-v="todo">See all ${open.length}</button>`:''}</div>`;
+}
+function taskCard(d){
+  const S=Data.student(d.student_id), C=Data.cls(d.class_id);
+  return `<div class="task ${d.status}"><b>${esc(d.task)}</b>
+    <div class="m">${S?esc(S.first+' '+S.last)+' · ':''}${C?esc(C.code)+' · ':''}from ${esc(tname(d.from_staff_id))} · due ${esc(fmtDate(d.due))}</div>
+    ${d.note?`<div class="m" style="color:var(--ink)">“${esc(d.note)}”</div>`:''}
+    ${d.status==='done'?'<span class="pill ok">✓ Done</span>':`<div class="row"><button class="btn small primary" data-act="done" data-id="${d.delegation_id}">Mark done</button>${d.status==='overdue'?'<span class="pill bad">Overdue</span>':''}</div>`}</div>`;
+}
+const fmtDate = iso=>iso?new Date(iso+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'';
+function myRecentPanel(){
+  const mine = Data.actions().filter(a=>a.staff===st.who).sort((a,b)=>b.d-a.d||String(b.id).localeCompare(String(a.id))).slice(0,6);
+  return `<div class="panel"><div class="ph"><h2>Recently logged</h2></div>${mine.length?mine.map(a=>`<div style="font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)">
+    <b>${esc(a.action)}</b> · ${esc(a.student?sname(a.student):'')}<div class="muted" style="font-size:12px">${esc(Data.dateLabel(a.d))} ${esc(a.period||'')}${a.cls?' · '+esc(Data.cls(a.cls).code):''}${a.note?' · “'+esc(a.note)+'”':''}</div></div>`).join(''):'<div class="empty" style="padding:12px">Nothing logged yet.</div>'}</div>`;
+}
+function viewTodo(){
+  const mine = Data.dropins().filter(r=>r.from_staff_id===st.who);
+  return `<div class="pagehead"><div><h1>To do</h1><p>Follow-ups senior staff have asked you to do, and drop-ins you've asked for.</p></div></div>
+  <div class="grid2">${todoPanel(false)}<div class="panel"><div class="ph"><h2>Your drop-in requests</h2></div>
+  ${mine.length?`<div class="scroll"><table><thead><tr><th>Class</th><th>When</th><th>Asked</th><th>Reason</th><th>Status</th></tr></thead><tbody>
+  ${mine.map(r=>`<tr><td>${esc((Data.cls(r.class_id)||{}).code)}</td><td>${esc(r.day)} ${esc(r.period)}</td><td>${esc(tname(r.to_staff_id))}</td><td>${esc(r.reason)}</td><td>${statusPill(r.status)}</td></tr>`).join('')}</tbody></table></div>`
+  :'<div class="empty">No requests yet. Use “Request a drop-in” on any lesson.</div>'}</div></div>`;
+}
+const statusPill = s=>`<span class="pill ${({requested:'gold',accepted:'ok',completed:'grey',declined:'bad',done:'ok',open:'gold',overdue:'bad'})[s]||'grey'}">${esc(s[0].toUpperCase()+s.slice(1))}</span>`;
+function viewLog(){
+  const mine = Data.actions().filter(a=>a.staff===st.who).sort((a,b)=>b.d-a.d);
+  const counts = {}; mine.forEach(a=>counts[a.action]=(counts[a.action]||0)+1);
+  return `<div class="pagehead"><div><h1>My log</h1><p>Everything you have logged this half term (${mine.length} actions).</p></div></div>
+  <div class="stats">${Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`<div class="stat"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`).join('')}</div>
+  <div class="panel"><div class="scroll" style="max-height:60vh"><table><thead><tr><th>Date</th><th>Period</th><th>Student</th><th>Class</th><th>Action</th><th>Note</th></tr></thead><tbody>
+  ${mine.map(a=>`<tr><td>${esc(Data.dateLabel(a.d))}</td><td>${esc(a.period)}</td><td>${esc(a.student?sname(a.student):'')}</td><td>${esc(a.cls?Data.cls(a.cls).code:'')}</td><td>${esc(a.action)}</td><td class="muted">${esc(a.note)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nothing logged yet.</td></tr>'}</tbody></table></div></div>`;
+}
+
+/* =====================================================================
+   LEADER VIEWS
+   ===================================================================== */
+function scopeFilters(){
+  let h='';
+  if(st.role==='slt'||st.role==='hod') h+=`<div class="seg">${['all',7,8,9,10,11].map(y=>`<button class="${String(st.yr)===String(y)?'on':''}" data-act="yr" data-v="${y}">${y==='all'?'All years':'Y'+y}</button>`).join('')}</div>`;
+  return h;
+}
+function viewNow(){
+  const list = Data.slotAt(st.day, st.period).filter(o=>inScopeClass(o.cls))
+    .map(o=>({o, C:Data.cls(o.cls), s:Data.classStats(o.cls)})).filter(x=>x.s);
+  const requests = Data.dropins().filter(r=>r.to_staff_id===st.who && r.status!=='completed' && r.status!=='declined' && r.day===st.day && r.period===st.period);
+  const reqCls = new Set(requests.map(r=>r.class_id));
+  // order: requested drop-ins, then declining, then by negative rate
+  list.sort((a,b)=>reqCls.has(b.o.cls)-reqCls.has(a.o.cls) || isDeclining(b.s)-isDeclining(a.s) || b.s.rate-a.s.rate);
+  const max = Math.max(4,...list.flatMap(x=>x.s.win));
+  const watch = c=>Data.members(c).filter(s=>{const x=Data.studentStats(s); return x.change>=8&&x.neg>=12;}).length;
+  const cards = list.map(({o,C,s})=>{
+    const w=watch(C.id), dec=isDeclining(s), imp=isImproving(s);
+    return `<div class="card ${dec?'flag':imp?'good':''}" data-act="openclass" data-c="${C.id}">
+      ${reqCls.has(C.id)?'<span class="req pill gold">Drop-in requested</span>':''}
+      <div class="t"><div><h3>${esc(C.code)}</h3><div class="sub">${esc(C.subject)} · ${esc(tname(o.staff))} · ${esc(o.room)}</div></div>
+      <span class="sp"></span>${lineSpark(s.weekly,64,24,dec?'var(--bad)':imp?'var(--ok)':'var(--muted)')}</div>
+      ${codeBars(s.win,max)}
+      <div class="foot">${trendPill(s)}<span class="muted">${fmt1(s.rate)} warnings a lesson</span>
+        ${w?`<span class="sp"></span><span class="pill red" title="Students whose warnings have risen sharply">${w} to watch</span>`:''}</div></div>`;
+  }).join('');
+  return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())} · ${esc(nowLabel())}</div><h1>Classes happening now</h1>
+    <p>Each card shows the last 3 weeks of lesson codes for that class (4s left out). Red-topped cards are getting worse.</p></div>
+    <span class="sp"></span><div class="row">${scopeFilters()}<div class="seg">${Data.PERIODS.map(p=>`<button class="${st.period===p?'on':''}" data-act="period" data-v="${p}">${p}</button>`).join('')}</div></div></div>
+    ${requests.length?`<div class="banner"><b>${requests.length} drop-in ${requests.length>1?'requests':'request'} for this period</b>
+      <span>${requests.map(r=>`${esc(tname(r.from_staff_id))}, ${esc(Data.cls(r.class_id).code)} in ${esc(r.room)}: “${esc(r.reason)}”`).join(' · ')}</span></div>`:''}
+    <div class="row" style="margin-bottom:12px">${legend()}<span class="sp"></span><span class="muted" style="font-size:13px">${list.length} classes</span></div>
+    ${list.length?`<div class="cards">${cards}</div>`:'<div class="panel empty">No classes in your area are being taught this period.</div>'}`;
+}
+
+function viewStudents(){
+  let rows = Data.allStudents().filter(S=>inScopeStudent(S.id)).map(S=>({S, x:Data.studentStats(S.id)}));
+  if(st.q){ const q=st.q.toLowerCase(); rows=rows.filter(r=>(r.S.first+' '+r.S.last+' '+r.S.form).toLowerCase().includes(q)); }
+  if(st.filt==='sen') rows=rows.filter(r=>r.S.sen); if(st.filt==='pp') rows=rows.filter(r=>r.S.pp);
+  const sorters = {rise:(a,b)=>b.x.change-a.x.change||b.x.neg-a.x.neg, most:(a,b)=>b.x.neg-a.x.neg||b.x.change-a.x.change, fall:(a,b)=>a.x.change-b.x.change||b.x.prev-a.x.prev};
+  rows.sort(sorters[st.sort]);
+  const total = rows.length; rows = rows.slice(0,60);
+  const forms = [...new Set(Data.allStudents().filter(S=>inScopeStudent(S.id)).map(S=>S.form))].sort();
+  const cards = rows.map(({S,x})=>{
+    const loc = Data.location(S.id, st.day, st.period), C=loc&&Data.cls(loc.cls);
+    const last = Data.actions().filter(a=>a.student===S.id).sort((a,b)=>b.d-a.d)[0];
+    const ch = x.change;
+    return `<div class="scard" data-act="openstu" data-s="${S.id}">
+      <div class="t"><div class="av">${initials(S)}</div><div><div class="nm">${esc(S.first)} ${esc(S.last)}</div>
+        <div class="muted" style="font-size:12.5px">${esc(S.form)} ${tags(S)}</div></div>
+        <div class="big"><b class="${ch>0?'up':ch<0?'down':''}">${ch>0?'+':''}${ch}</b><small>${x.neg} warnings, 3 wks</small></div></div>
+      <div class="row" style="margin-top:9px;gap:12px;align-items:flex-end"><div style="flex:1">${spark(x.weeklyNeg)}</div>
+        <div style="font-size:11.5px;color:var(--muted);text-align:right">${x.serious?`<b style="color:var(--bad)">${x.serious}</b> removed/patrol<br>`:''}${x.fives} fives</div></div>
+      <div class="where"><span class="dot"></span>${C?`<b>Now:</b> ${esc(C.code)} · ${esc(tname(loc.staff))} · ${esc(loc.room)}`:'Not in a lesson now'}</div>
+      ${last?`<div class="muted" style="font-size:12px;margin-top:6px">Last action: ${esc(last.action)}, ${esc(Data.dateLabel(last.d))}</div>`:'<div style="font-size:12px;margin-top:6px;color:var(--warn)">No actions logged yet</div>'}
+    </div>`; }).join('');
+  return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())}</div><h1>Students</h1>
+    <p>The big number is the change in warnings (codes 3 to 0): last 3 weeks against the 3 weeks before. Bars show each week, the last 3 in red.</p></div></div>
+    <div class="filters"><div class="seg"><button class="${st.sort==='rise'?'on':''}" data-act="sort" data-v="rise">Biggest rise</button>
+      <button class="${st.sort==='most'?'on':''}" data-act="sort" data-v="most">Most warnings</button><button class="${st.sort==='fall'?'on':''}" data-act="sort" data-v="fall">Most improved</button></div>
+      ${st.role==='slt'?scopeFilters():''}
+      <div class="seg"><button class="${st.filt==='all'?'on':''}" data-act="filt" data-v="all">Everyone</button><button class="${st.filt==='sen'?'on':''}" data-act="filt" data-v="sen">SEN</button><button class="${st.filt==='pp'?'on':''}" data-act="filt" data-v="pp">Pupil premium</button></div>
+      <input type="text" data-ch="q" placeholder="Search name or form (${forms.slice(0,3).join(', ')}…)" value="${esc(st.q)}" style="min-width:260px">
+      <span class="sp"></span><span class="muted" style="font-size:13px">Showing ${Math.min(60,total)} of ${total}</span></div>
+    <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${cards||'<div class="empty">No students match.</div>'}</div>`;
+}
+
+function viewAna(){
+  const classes = Data.allClasses().filter(C=>inScopeClass(C.id)).map(C=>({C,s:Data.classStats(C.id)})).filter(x=>x.s&&x.s.lessons);
+  // teachers who teach the classes in scope
+  const tset = new Set(classes.map(x=>x.C.teacher));
+  const school = Data.allStaff().map(t=>Data.teacherStats(t.id)).filter(Boolean);
+  const avg = school.reduce((a,t)=>a+t.rate,0)/school.length, avgSer = school.reduce((a,t)=>a+t.serious,0)/school.length;
+  const teachers = [...tset].map(t=>({T:Data.staff(t), s:Data.teacherStats(t)})).filter(x=>x.s&&x.s.lessons);
+  const studs = st.role==='hod' ? [] : Data.allStudents().filter(S=>inScopeStudent(S.id)).map(S=>({S,x:Data.studentStats(S.id)}));
+  const totals = (()=>{ let nw=0,np=0,lw=0,lp=0,ser=0,f5=0; classes.forEach(({s})=>{nw+=s.neg; lw+=s.lessons; np+=s.prate*s.lessons; ser+=s.serious; f5+=s.fives;}); return {nw,np:Math.round(np),ser,f5}; })();
+  const dec = classes.filter(x=>isDeclining(x.s)).length, imp = classes.filter(x=>isImproving(x.s)).length;
+  const actsWin = Data.actions().filter(a=>a.d>=15 && (st.role==='hod'?Data.staff(a.staff)&&Data.staff(a.staff).dept===me().dept : !a.student || inScopeStudent(a.student))).length;
+  const ch = totals.nw-totals.np;
+
+  const clsRows = classes.filter(x=>x.s.all4<0.6).sort((a,b)=>st.anaT==='decl'?b.s.slope-a.s.slope:a.s.slope-b.s.slope).slice(0,12);
+  const struggling = teachers.map(x=>({...x, flag:x.s.rate>avg*1.5||x.s.serious>avgSer*1.8})).sort((a,b)=>b.s.rate/avg-a.s.rate/avg).slice(0,10);
+  const flat = teachers.slice().sort((a,b)=>b.s.all4-a.s.all4).slice(0,10);
+  const stuRows = studs.slice().sort((a,b)=>st.anaS==='decl'?b.x.change-a.x.change:a.x.change-b.x.change).slice(0,12);
+
+  const cRow = ({C,s})=>`<tr class="click" data-act="openclass" data-c="${C.id}"><td><b>${esc(C.code)}</b><div class="muted" style="font-size:11.5px">${esc(C.subject)}</div></td><td>${esc(tname(C.teacher))}</td>
+    <td class="n">${fmt1(s.prate)}</td><td class="n">${fmt1(s.rate)}</td><td class="n"><b class="${s.change>0?'up':'down'}">${s.change>0?'+':''}${fmt1(s.change)}</b></td><td>${lineSpark(s.weekly,80,22,s.change>0?'var(--bad)':'var(--ok)')}</td></tr>`;
+  return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())} · last 3 weeks (30 Nov to 18 Dec) against the 3 before</div><h1>Analytics</h1>
+    <p>Where things are getting better or worse, who might need support, and whose registers aren't being changed.</p></div><span class="sp"></span>${st.role!=='ll'?scopeFilters():''}</div>
+  <div class="stats">
+    <div class="stat"><div class="k">Warnings (codes 3 to 0)</div><div class="v">${totals.nw.toLocaleString()}</div><div class="d ${ch>0?'up':'down'}">${ch>0?'▲ +':'▼ '}${ch.toLocaleString()} on previous 3 weeks</div></div>
+    <div class="stat"><div class="k">Removals and patrol calls</div><div class="v">${totals.ser}</div><div class="d muted">codes 1 and 0</div></div>
+    <div class="stat"><div class="k">5s awarded</div><div class="v">${totals.f5.toLocaleString()}</div><div class="d muted">amazing</div></div>
+    <div class="stat"><div class="k">Classes declining</div><div class="v" style="color:var(--bad)">${dec}</div><div class="d muted">of ${classes.length}; ${imp} improving</div></div>
+    <div class="stat"><div class="k">Actions logged</div><div class="v">${actsWin}</div><div class="d muted">by staff, last 3 weeks</div></div>
+  </div>
+  <div class="grid2">
+   <div class="panel"><div class="ph"><h2>Classes</h2><span class="sp"></span><div class="seg"><button class="${st.anaT==='decl'?'on':''}" data-act="anaT" data-v="decl">Declining</button><button class="${st.anaT==='imp'?'on':''}" data-act="anaT" data-v="imp">Improving</button></div></div>
+    <p class="hint">Sorted by the 6-week trend in warnings per lesson. Click a class to see its students.</p>
+    <div class="scroll"><table><thead><tr><th>Class</th><th>Teacher</th><th class="n">Before</th><th class="n">Now</th><th class="n">Change</th><th>6 weeks</th></tr></thead><tbody>${clsRows.map(cRow).join('')}</tbody></table></div></div>
+
+   <div class="panel"><div class="ph"><h2>Teachers who may need support</h2></div>
+    <p class="hint">Warnings per lesson against the school average (${fmt1(avg)}), removals and patrol calls, and how often they follow up with a logged action.</p>
+    <div class="scroll"><table><thead><tr><th>Teacher</th><th>Warnings a lesson</th><th class="n" title="Codes 1 and 0 per 10 lessons">Removed or patrol<br><span style="font-weight:400">per 10 lessons</span></th><th class="n">Follow-up</th><th></th></tr></thead><tbody>
+    ${struggling.map(({T,s,flag})=>`<tr class="click" data-act="openteacher" data-t="${T.id}"><td><b>${esc(T.name)}</b><div class="muted" style="font-size:11.5px">${esc(T.dept)}</div></td>
+      <td><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="meter" style="flex:1"><i style="width:${Math.min(100,s.rate/(avg*2.5)*100)}%"></i></div><span class="n" style="width:30px">${fmt1(s.rate)}</span></div></td>
+      <td class="n">${fmt1(s.serious*10)}</td><td class="n">${Math.round(s.follow*100)}%</td><td>${flag?'<span class="pill bad">Check in</span>':''}</td></tr>`).join('')}</tbody></table></div></div>
+
+   <div class="panel"><div class="ph"><h2>Registers not being changed</h2></div>
+    <p class="hint">Share of lessons where every student was left on the default 4. High numbers usually mean codes aren't being entered, not perfect behaviour.</p>
+    <div class="scroll"><table><thead><tr><th>Teacher</th><th>Lessons all 4s</th><th class="n">Lessons</th><th></th></tr></thead><tbody>
+    ${flat.map(({T,s})=>`<tr class="click" data-act="openteacher" data-t="${T.id}"><td><b>${esc(T.name)}</b><div class="muted" style="font-size:11.5px">${esc(T.dept)}</div></td>
+      <td><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="meter gold" style="flex:1"><i style="width:${s.all4*100}%"></i></div><span class="n" style="width:38px">${Math.round(s.all4*100)}%</span></div></td>
+      <td class="n">${s.lessons}</td><td>${s.all4>=0.6?'<span class="pill warn">Remind</span>':''}</td></tr>`).join('')}</tbody></table></div></div>
+
+   ${st.role==='hod'?`<div class="panel"><div class="ph"><h2>How the department is trending</h2></div><p class="hint">Warnings per lesson each week across ${esc(me().dept)}.</p>${deptTrend(classes)}</div>`:
+   `<div class="panel"><div class="ph"><h2>Students</h2><span class="sp"></span><div class="seg"><button class="${st.anaS==='decl'?'on':''}" data-act="anaS" data-v="decl">Declining</button><button class="${st.anaS==='imp'?'on':''}" data-act="anaS" data-v="imp">Improving</button></div></div>
+    <p class="hint">Change in warnings, last 3 weeks against the 3 before.</p>
+    <div class="scroll"><table><thead><tr><th>Student</th><th>Form</th><th class="n">Before</th><th class="n">Now</th><th class="n">Change</th><th>6 weeks</th></tr></thead><tbody>
+    ${stuRows.map(({S,x})=>`<tr class="click" data-act="openstu" data-s="${S.id}"><td><b>${esc(S.first)} ${esc(S.last)}</b> ${tags(S)}</td><td>${esc(S.form)}</td><td class="n">${x.prev}</td><td class="n">${x.neg}</td>
+      <td class="n"><b class="${x.change>0?'up':'down'}">${x.change>0?'+':''}${x.change}</b></td><td>${lineSpark(x.weeklyNeg,80,22,x.change>0?'var(--bad)':'var(--ok)')}</td></tr>`).join('')}</tbody></table></div></div>`}
+  </div>`;
+}
+function deptTrend(classes){
+  const v=[0,1,2,3,4,5].map(w=>{ let n=0,l=0; classes.forEach(({s})=>{n+=s.weekly[w]; l++;}); return l?n/l:0; });
+  const m=Math.max(...v);
+  return `<div class="wk" style="height:150px">${v.map((x,i)=>`<div class="${i>2?'win':''}"><em style="font-size:11px;font-style:normal">${fmt1(x)}</em><i style="height:${x/m*110}px;background:${i>2?'var(--red)':'#e2d9d3'};border-radius:4px 4px 0 0"></i><span>w/c ${Data.weekLabel(i)}</span></div>`).join('')}</div>`;
+}
+
+function viewInbox(){
+  const reqs = Data.dropins().filter(r=>r.to_staff_id===st.who).sort((a,b)=>b.requested.localeCompare(a.requested));
+  const sent = Data.delegations().filter(d=>d.from_staff_id===st.who).sort((a,b)=>b.created.localeCompare(a.created));
+  const refs = st.role==='ll'?Data.actions().filter(a=>a.action==='Referred to Learning Leader'&&a.student&&Data.student(a.student).year===me().year).sort((a,b)=>b.d-a.d).slice(0,15):[];
+  return `<div class="pagehead"><div><h1>Requests</h1><p>Drop-ins teachers have asked you for, and follow-ups you've asked others to do.</p></div></div>
+  <div class="grid2"><div>
+  <div class="panel"><div class="ph"><h2>Drop-in requests to you</h2></div>
+   ${reqs.length?reqs.map(r=>{const C=Data.cls(r.class_id); return `<div class="task ${r.status==='completed'?'done':''}" style="border-left-color:${r.status==='requested'?'var(--gold)':r.status==='accepted'?'var(--ok)':'var(--line2)'}">
+    <div class="row"><b>${esc(C?C.code:'')} · ${esc(r.day)} ${esc(r.period)} · ${esc(r.room)}</b><span class="sp"></span>${statusPill(r.status)}</div>
+    <div class="m">${esc(tname(r.from_staff_id))} asked on ${esc(fmtDate(r.requested))}: “${esc(r.reason)}”</div>
+    <div class="row">${r.status==='requested'?`<button class="btn small primary" data-act="dstat" data-id="${r.request_id}" data-v="accepted">Accept</button><button class="btn small" data-act="dstat" data-id="${r.request_id}" data-v="declined">Can't make it</button>`:''}
+    ${r.status==='accepted'?`<button class="btn small primary" data-act="dstat" data-id="${r.request_id}" data-v="completed">Mark visited</button>`:''}
+    ${C?`<button class="btn small ghost" data-act="openclass" data-c="${C.id}">Open class</button>`:''}</div></div>`;}).join(''):'<div class="empty">No drop-in requests.</div>'}</div>
+  ${refs.length?`<div class="panel"><div class="ph"><h2>Referred to you</h2><span class="count">${refs.length}</span></div>
+   ${refs.map(a=>`<div class="task" style="cursor:pointer" data-act="openstu" data-s="${a.student}"><b>${esc(sname(a.student))}</b><div class="m" style="margin-bottom:0">${esc(tname(a.staff))} · ${esc(a.cls?Data.cls(a.cls).code:'')} · ${esc(Data.dateLabel(a.d))}${a.note?' · “'+esc(a.note)+'”':''}</div></div>`).join('')}</div>`:''}
+  </div>
+  <div class="panel"><div class="ph"><h2>Follow-ups you've asked for</h2></div>
+   ${sent.length?`<div class="scroll"><table><thead><tr><th>Student</th><th>Asked</th><th>Task</th><th>Due</th><th>Status</th></tr></thead><tbody>
+   ${sent.map(d=>`<tr><td>${esc(sname(d.student_id))}</td><td>${esc(tname(d.to_staff_id))}</td><td>${esc(d.task)}</td><td>${esc(fmtDate(d.due))}</td><td>${statusPill(d.status)}</td></tr>`).join('')}</tbody></table></div>`
+   :'<div class="empty">You haven\'t asked anyone to follow anything up yet. Open a student or class and choose “Ask someone to follow up”.</div>'}</div></div>`;
+}
+
+/* =====================================================================
+   DRAWERS
+   ===================================================================== */
+function openDrawer(html){ $('#drawer').innerHTML='<button class="x" data-act="close">×</button>'+html; $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').scrollTop=0; }
+function closeDrawer(){ $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
+
+function drawerClass(c){
+  const C=Data.cls(c), s=Data.classStats(c), lessons=Data.classLessons(c).filter(l=>l.d>=15);
+  const studs = Data.members(c).map(x=>({S:Data.student(x), n:Data.studentInClass(x,c), t:Data.studentStats(x)}))
+    .map(r=>({...r, neg:r.n[2]+r.n[3]+r.n[4]+r.n[5]})).sort((a,b)=>b.neg-a.neg||b.n[4]+b.n[5]-a.n[4]-a.n[5]);
+  const lm = Math.max(1,...lessons.map(l=>l.n[3]+l.n[4]+l.n[5]+l.n[6]+l.n[1]));
+  openDrawer(`<div class="dh"><div class="eyebrow">${esc(C.subject)} · Year ${C.year}</div><h2>${esc(C.code)}</h2>
+    <div class="muted" style="font-size:13px">${esc(tname(C.teacher))} · Room ${esc(C.room)} · ${Data.members(c).length} students</div>
+    <div class="row" style="margin-top:10px">${trendPill(s)}<span class="muted" style="font-size:13px">${fmt1(s.prate)} → ${fmt1(s.rate)} warnings a lesson</span><span class="sp"></span>
+    <button class="btn small gold" data-act="visit" data-c="${c}">Log a drop-in visit</button></div></div>
+    <div class="db">
+    <div class="panel"><div class="ph"><h2>Last 3 weeks</h2><span class="sp"></span>${legend()}</div>${codeBars(s.win,Math.max(4,...s.win))}</div>
+    <div class="panel"><div class="ph"><h2>Lesson by lesson</h2></div><p class="hint">Each bar is one lesson's non-4 codes. Empty bars are all-4 registers.</p>
+     <div class="lstrip">${lessons.map(l=>`<div title="${esc(Data.dateLabel(l.d))} ${l.p}${l.all4?' (all 4s)':''}">${[[1,5],[0,6],[3,3],[4,2],[5,1],[6,0]].map(([i,code])=>l.n[i]?`<i style="height:${l.n[i]/lm*56}px;background:${cvar(code)};display:block"></i>`:'').join('')}</div>`).join('')}</div></div>
+    <div class="panel"><div class="ph"><h2>Students in this class</h2></div>
+     <div class="scroll"><table><thead><tr><th>Student</th>${Data.CODES.map(x=>`<th class="n" style="color:${cvar(x)}">${x===6?'T':x}</th>`).join('')}<th class="n">Trend</th><th></th></tr></thead><tbody>
+     ${studs.map(({S,n,t})=>`<tr><td class="click" data-act="openstu" data-s="${S.id}" style="cursor:pointer"><b>${esc(S.first)} ${esc(S.last)}</b> ${tags(S)}</td>${n.map(v=>`<td class="n ${v?'':'muted'}">${v||'·'}</td>`).join('')}
+       <td class="n ${t.change>0?'up':t.change<0?'down':''}">${t.change>0?'+':''}${t.change}</td><td><button class="btn small" data-act="delegate" data-s="${S.id}" data-c="${c}">Follow up</button></td></tr>`).join('')}</tbody></table></div></div></div>`);
+}
+
+function drawerStudent(s){
+  const S=Data.student(s), x=Data.studentStats(s), loc=Data.location(s,st.day,st.period);
+  const byCls = Data.classesOf(s).map(c=>({C:Data.cls(c), n:Data.studentInClass(s,c)})).map(r=>({...r,neg:r.n[2]+r.n[3]+r.n[4]+r.n[5]})).sort((a,b)=>b.neg-a.neg);
+  const acts = Data.actions().filter(a=>a.student===s).sort((a,b)=>b.d-a.d);
+  const raw = Data.studentRaw(s).filter(r=>r.code<=3).slice(0,12);
+  const wm = Math.max(1,...x.weeks.map(w=>w.reduce((a,b)=>a+b,0)));
+  const day = Data.PERIODS.map(p=>({p,l:Data.location(s,st.day,p)}));
+  openDrawer(`<div class="dh"><div class="eyebrow">Year ${S.year} · ${esc(S.form)}</div><h2>${esc(S.first)} ${esc(S.last)} <span style="font-size:13px">${tags(S)}</span></h2>
+    <div class="where" style="margin-top:6px"><span class="dot"></span>${loc?`<b>Now (${st.period}):</b> ${esc(Data.cls(loc.cls).code)} with ${esc(tname(loc.staff))} in ${esc(loc.room)}`:'Not in a lesson now'}</div>
+    <div class="row" style="margin-top:10px"><button class="btn small primary" data-act="delegate" data-s="${s}">Ask someone to follow up</button><button class="btn small" data-act="quicklog" data-s="${s}">Log an action</button></div></div>
+    <div class="db">
+    <div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><div class="k">Warnings, 3 weeks</div><div class="v">${x.neg}</div><div class="d ${x.change>0?'up':'down'}">${x.change>0?'+':''}${x.change} on before</div></div>
+      <div class="stat"><div class="k">Removed / patrol</div><div class="v" style="color:${x.serious?'var(--bad)':''}">${x.serious}</div></div><div class="stat"><div class="k">5s</div><div class="v" style="color:var(--ok)">${x.fives}</div></div></div>
+    <div class="panel"><div class="ph"><h2>Week by week</h2><span class="sp"></span>${legend()}</div>
+     <div class="wk">${x.weeks.map((w,i)=>`<div class="${i>2?'win':''}">${[5,4,3,2,0,1].map(j=>w[j]?`<i style="height:${w[j]/wm*90}px;background:${cvar(Data.CODES[j])}"></i>`:'').join('')}<span>${Data.weekLabel(i)}</span></div>`).join('')}</div></div>
+    <div class="panel"><div class="ph"><h2>Today, ${esc(st.day)}</h2></div><div class="row" style="gap:6px">${day.map(({p,l})=>`<div style="flex:1;min-width:90px;border:1px solid ${p===st.period?'var(--red)':'var(--line)'};border-radius:8px;padding:6px 8px;font-size:12px"><b>${p}</b><br>${l?esc(Data.cls(l.cls).code)+'<br><span class="muted">'+esc(l.room)+'</span>':'<span class="muted">Free</span>'}</div>`).join('')}</div></div>
+    <div class="panel"><div class="ph"><h2>By class, last 3 weeks</h2></div><div class="scroll"><table><thead><tr><th>Class</th><th>Teacher</th>${Data.CODES.map(c=>`<th class="n" style="color:${cvar(c)}">${c===6?'T':c}</th>`).join('')}</tr></thead><tbody>
+     ${byCls.map(({C,n})=>`<tr><td><b>${esc(C.code)}</b></td><td>${esc(tname(C.teacher))}</td>${n.map(v=>`<td class="n ${v?'':'muted'}">${v||'·'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+    <div class="grid2"><div class="panel"><div class="ph"><h2>Recent warnings</h2></div>${raw.map(r=>`<div style="font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--line);display:flex;gap:8px"><span class="pill" style="background:${cvar(r.code)};color:#fff;min-width:24px;justify-content:center">${r.code}</span><span>${esc(Data.dateLabel(r.d))} ${r.p} · ${esc(Data.cls(r.cls).code)}</span></div>`).join('')||'<div class="empty">None.</div>'}</div>
+    <div class="panel"><div class="ph"><h2>Actions logged</h2></div>${acts.slice(0,10).map(a=>`<div style="font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--line)"><b>${esc(a.action)}</b><div class="muted">${esc(tname(a.staff))} · ${esc(Data.dateLabel(a.d))}${a.note?' · “'+esc(a.note)+'”':''}</div></div>`).join('')||'<div class="empty" style="color:var(--warn)">No one has logged an action yet.</div>'}</div></div>
+    </div>`);
+}
+
+function drawerTeacher(t){
+  const T=Data.staff(t), s=Data.teacherStats(t);
+  const cl = Data.allClasses().filter(C=>C.teacher===t).map(C=>({C,s:Data.classStats(C.id)})).sort((a,b)=>b.s.rate-a.s.rate);
+  openDrawer(`<div class="dh"><div class="eyebrow">${esc(T.dept)} · ${esc(T.subject)}</div><h2>${esc(T.name)}</h2>
+    <div class="row" style="margin-top:10px"><button class="btn small primary" data-act="msgteacher" data-t="${t}">Offer support</button><button class="btn small" data-act="remind" data-t="${t}">Send a register reminder</button></div></div>
+    <div class="db"><div class="stats" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat"><div class="k">Warnings a lesson</div><div class="v">${fmt1(s.rate)}</div><div class="d ${s.rate>s.prate?'up':'down'}">was ${fmt1(s.prate)}</div></div>
+      <div class="stat"><div class="k">5s a lesson</div><div class="v">${fmt1(s.fives)}</div></div>
+      <div class="stat"><div class="k">All-4 registers</div><div class="v">${Math.round(s.all4*100)}%</div></div>
+      <div class="stat"><div class="k">Actions logged</div><div class="v">${s.actions}</div></div></div>
+    <div class="panel"><div class="ph"><h2>Their classes</h2></div><div class="scroll"><table><thead><tr><th>Class</th><th class="n">Before</th><th class="n">Now</th><th>Trend</th></tr></thead><tbody>
+    ${cl.map(({C,s})=>`<tr class="click" data-act="openclass" data-c="${C.id}"><td><b>${esc(C.code)}</b></td><td class="n">${fmt1(s.prate)}</td><td class="n">${fmt1(s.rate)}</td><td>${trendPill(s)}</td></tr>`).join('')}</tbody></table></div></div></div>`);
+}
+
+const TASKS = ['Call home about recent warnings','Restorative conversation before next lesson','Check in at start of next lesson','Positive call home to recognise improvement','Set department detention','Change seating plan'];
+let dlg = {};
+function drawerDelegate(s, c){
+  const S=Data.student(s);
+  const teachers = [...new Set(Data.classesOf(s).filter(k=>st.role!=='hod'||Data.cls(k).dept===me().dept).map(k=>Data.cls(k).teacher))];
+  const worst = Data.classesOf(s).map(k=>({k,n:Data.studentInClass(s,k)})).sort((a,b)=>(b.n[2]+b.n[3]+b.n[4]+b.n[5])-(a.n[2]+a.n[3]+a.n[4]+a.n[5]))[0];
+  const defT = c?Data.cls(c).teacher:(worst?Data.cls(worst.k).teacher:teachers[0]);
+  const due = new Date(Data.todayISO(st.day)+'T12:00'); due.setDate(due.getDate()+3);
+  dlg = {s, c:c||(worst&&worst.k)||'', to:defT, task:TASKS[0], due:due.toISOString().slice(0,10)};
+  const render=()=>openDrawer(`<div class="dh"><div class="eyebrow">Ask someone to follow up</div><h2>${esc(S.first)} ${esc(S.last)}</h2><div class="muted" style="font-size:13px">${esc(S.form)}</div></div>
+   <div class="db"><div class="panel">
+    <h2 style="font-size:14px;margin-bottom:8px">Who</h2><div class="chipsel">${teachers.map(t=>{const cls=Data.classesOf(s).find(k=>Data.cls(k).teacher===t); return `<button class="${dlg.to===t?'on':''}" data-act="dlg" data-k="to" data-v="${t}">${esc(tname(t))} <span style="opacity:.7">${esc(Data.cls(cls).subject)}</span></button>`;}).join('')}</div>
+    <h2 style="font-size:14px;margin:16px 0 8px">What</h2><div class="chipsel">${TASKS.map(t=>`<button class="${dlg.task===t?'on':''}" data-act="dlg" data-k="task" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <h2 style="font-size:14px;margin:16px 0 8px">By</h2><input type="date" data-ch="dlgdue" value="${dlg.due}">
+    <h2 style="font-size:14px;margin:16px 0 8px">Note <span class="muted" style="font-weight:400">(optional)</span></h2><textarea data-ch="dlgnote" placeholder="Anything they should know">${esc(dlg.note||'')}</textarea>
+    <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" data-act="openstu" data-s="${s}">Back</button><button class="btn primary" data-act="senddlg">Send to ${esc(tname(dlg.to))}</button></div>
+   </div></div>`);
+  drawerDelegate.render = render; render();
+}
+function drawerQuickLog(s){
+  const S=Data.student(s);
+  openDrawer(`<div class="dh"><div class="eyebrow">Log an action</div><h2>${esc(S.first)} ${esc(S.last)}</h2></div><div class="db"><div class="panel">
+   <p class="hint">Tap what you did. It's logged straight away.</p><div class="acts">${Data.meta.actionTypes.map(a=>`<button class="act" data-act="logone" data-s="${s}" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+   <textarea data-ch="note" style="margin-top:12px" placeholder="Note (optional)">${esc(st.note)}</textarea></div></div>`);
+}
+const REASONS = ['Group not settling','Specific student','Support with seating plan','Second pair of eyes','Other'];
+let dreq={};
+function drawerDropReq(){
+  const L=st.lesson, C=Data.cls(L.cls), sl=Data.staffSlot(st.who,st.day,L.p);
+  const ll = Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===C.year);
+  const hod = Data.allStaff().find(t=>t.roles.includes('Head of Department')&&t.dept===C.dept);
+  const opts = [ll,hod].filter(Boolean).filter(t=>t.id!==st.who);
+  dreq = {to:(opts[0]||{}).id, reason:REASONS[0], c:C.id, p:L.p, room:sl.room, opts};
+  const render=()=>openDrawer(`<div class="dh"><div class="eyebrow">Request a drop-in</div><h2>${esc(C.code)} · ${esc(st.day)} ${L.p}</h2><div class="muted" style="font-size:13px">Room ${esc(sl.room)}</div></div>
+   <div class="db"><div class="panel">
+   <h2 style="font-size:14px;margin-bottom:8px">Ask</h2><div class="chipsel">${dreq.opts.map(t=>`<button class="${dreq.to===t.id?'on':''}" data-act="dreq" data-k="to" data-v="${t.id}">${esc(t.name)} <span style="opacity:.7">${t.roles.includes('Learning Leader')?'LL Year '+t.year:'Head of '+esc(t.dept)}</span></button>`).join('')}</div>
+   <h2 style="font-size:14px;margin:16px 0 8px">Why</h2><div class="chipsel">${REASONS.map(r=>`<button class="${dreq.reason===r?'on':''}" data-act="dreq" data-k="reason" data-v="${r}">${r}</button>`).join('')}</div>
+   <textarea data-ch="dreqnote" style="margin-top:12px" placeholder="Anything else (optional)">${esc(dreq.note||'')}</textarea>
+   <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn primary" data-act="senddreq" ${dreq.to?'':'disabled'}>Send request</button></div></div></div>`);
+  drawerDropReq.render=render; render();
+}
+
+/* =====================================================================
+   RENDER + EVENTS
+   ===================================================================== */
+function render(){
+  renderMock(); renderHeader();
+  const v = {lessons:viewLessons, todo:viewTodo, log:viewLog, now:viewNow, students:viewStudents, ana:viewAna, inbox:viewInbox}[st.tab];
+  $('#view').innerHTML = v(); persist();
+}
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-act]'); if(!el) return;
+  const a=el.dataset.act, v=el.dataset.v;
+  switch(a){
+    case 'role': st.role=v; st.who=ROLES[v].def; st.lead=true; st.tab=null; st.yr='all'; st.lesson=null; st.sel.clear(); closeDrawer(); break;
+    case 'reset': if(!confirm('Clear everything you have logged, sent or changed in this demo?')) return; Data.resetLocal(); toast('Demo data reset'); break;
+    case 'tab': st.tab=v; window.scrollTo(0,0); break;
+    case 'lead': st.lead=v==='1'; st.tab=null; break;
+    case 'period': st.period=v; break;
+    case 'yr': st.yr=v; break;
+    case 'sort': st.sort=v; break;
+    case 'filt': st.filt=v; break;
+    case 'anaT': st.anaT=v; break;
+    case 'anaS': st.anaS=v; break;
+    case 'lesson': st.lesson={cls:el.dataset.c,p:el.dataset.p}; st.sel.clear(); break;
+    case 'pick': { const s=el.dataset.s; st.sel.has(s)?st.sel.delete(s):st.sel.add(s); break; }
+    case 'selall': if(st.sel.size) st.sel.clear(); else Data.members(st.lesson.cls).forEach(s=>st.sel.add(s)); break;
+    case 'log': {
+      const recs=[...st.sel].map(s=>Data.addAction({d:Data.dayIndex(st.day),period:st.lesson.p,student:s,cls:st.lesson.cls,staff:st.who,action:v,note:st.note}));
+      const n=recs.length; st.sel.clear(); st.note='';
+      toast(`${v} logged for ${n===1?sname(recs[0].student):n+' students'}`, ()=>recs.forEach(r=>Data.removeAction(r.id))); break; }
+    case 'logone': { const r=Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:el.dataset.s,cls:null,staff:st.who,action:v,note:st.note}); st.note='';
+      toast(`${v} logged for ${sname(el.dataset.s)}`,()=>Data.removeAction(r.id)); drawerStudent(el.dataset.s); break; }
+    case 'undo': if(toast.undo){ toast.undo(); toast.undo=null; $('#toast').classList.remove('on'); } break;
+    case 'done': { const d=Data.delegations().find(x=>x.delegation_id===el.dataset.id); Data.setStatus(d.delegation_id,'done');
+      Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:d.student_id,cls:d.class_id,staff:st.who,action:d.linked_action||d.task,note:'Delegated by '+tname(d.from_staff_id)});
+      toast(`Done. ${tname(d.from_staff_id)} can see it's been followed up.`); break; }
+    case 'dropreq': drawerDropReq(); return;
+    case 'dreq': dreq[el.dataset.k]=v; drawerDropReq.render(); return;
+    case 'senddreq': Data.addDropin({requested:Data.todayISO(st.day),from_staff_id:st.who,to_staff_id:dreq.to,class_id:dreq.c,day:st.day,period:dreq.p,room:dreq.room,reason:dreq.reason+(dreq.note?': '+dreq.note:'')});
+      closeDrawer(); toast(`Drop-in requested from ${tname(dreq.to)}`); break;
+    case 'dstat': Data.setStatus(el.dataset.id, v); toast(v==='accepted'?'Accepted. The teacher can see you are coming.':v==='completed'?'Visit recorded':'Request declined'); break;
+    case 'openclass': drawerClass(el.dataset.c); return;
+    case 'openstu': drawerStudent(el.dataset.s); return;
+    case 'openteacher': drawerTeacher(el.dataset.t); return;
+    case 'delegate': drawerDelegate(el.dataset.s, el.dataset.c); return;
+    case 'quicklog': drawerQuickLog(el.dataset.s); return;
+    case 'dlg': dlg[el.dataset.k]=v; drawerDelegate.render(); return;
+    case 'senddlg': Data.addDelegation({created:Data.todayISO(st.day),from_staff_id:st.who,to_staff_id:dlg.to,student_id:dlg.s,class_id:dlg.c,task:dlg.task,linked_action:'',due:dlg.due,note:dlg.note||''});
+      closeDrawer(); toast(`Sent to ${tname(dlg.to)}. It's on their To do list.`); break;
+    case 'visit': Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:null,cls:el.dataset.c,staff:st.who,action:'Drop-in visit',note:''}); toast(`Drop-in visit to ${Data.cls(el.dataset.c).code} logged`); return;
+    case 'msgteacher': toast(`In the real tool this opens an email to ${tname(el.dataset.t)}`); return;
+    case 'remind': toast(`Reminder to update registers sent to ${tname(el.dataset.t)}`); return;
+    case 'close': closeDrawer(); return;
+    default: return;
+  }
+  render();
+});
+document.addEventListener('change', e=>{
+  const k=e.target.dataset.ch; if(!k) return;
+  if(k==='who'){ st.who=e.target.value; st.lesson=null; st.sel.clear(); }
+  else if(k==='day'){ st.day=e.target.value; st.lesson=null; }
+  else if(k==='period'){ st.period=e.target.value; st.lesson=null; }
+  else if(k==='dlgdue'){ dlg.due=e.target.value; return; }
+  else return;
+  render();
+});
+document.addEventListener('input', e=>{
+  const k=e.target.dataset.ch;
+  if(k==='note') st.note=e.target.value;
+  else if(k==='dlgnote') dlg.note=e.target.value;
+  else if(k==='dreqnote') dreq.note=e.target.value;
+  else if(k==='q'){ st.q=e.target.value; clearTimeout(window._qt); window._qt=setTimeout(()=>{ const pos=e.target.selectionStart; render(); const i=$('[data-ch=q]'); if(i){ i.focus(); i.setSelectionRange(pos,pos);} },180); }
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDrawer(); });
+render();
+</script>
+</body>
+</html>

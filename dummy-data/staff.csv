@@ -1,0 +1,84 @@
+staff_id,staff_code,title,first_name,last_name,display_name,department,main_subject,roles,year_responsibility,slt_title,home_room
+T001,SUN,Mr,Sienna,Unsworth,Mr Unsworth,Creative Arts,Drama,Teacher,,,A01
+T002,ARI,Mrs,Ayo,Rimmer,Mrs Rimmer,Humanities,History,Teacher,,,H01
+T003,APR,Ms,Ava,Prescott,Ms Prescott,Computing,Computing,Teacher;Head of Department,,,C01
+T004,JBR,Ms,Jacob,Brennan,Ms Brennan,MFL,French,Teacher,,,L01
+T005,LDO,Ms,Lily,Doyle,Ms Doyle,PE,PE,Teacher,,,Sports Hall
+T006,ABO,Dr,Amelia,Booth,Dr Booth,Humanities,RE,Teacher,,,H02
+T007,EPI,Mr,Erin,Pilling,Mr Pilling,English,English,Teacher,,,E01
+T008,DLA,Ms,Dylan,Lathom,Ms Lathom,Creative Arts,Music,Teacher,,,A02
+T009,HHO,Mr,Hana,Holt,Mr Holt,Science,Science,Teacher,,,S01
+T010,AFA,Mr,Alice,Fairclough,Mr Fairclough,English,English,Teacher,,,E02
+T011,ADO,Dr,Amir,Doyle,Dr Doyle,Computing,Computing,Teacher,,,C02
+T012,SKO,Ms,Sophia,Kowalski,Ms Kowalski,Humanities,History,Teacher,,,H03
+T013,FBI,Miss,Freddie,Birch,Miss Birch,Maths,Maths,Teacher,,,M01
+T014,APP,Mrs,Amir,Prescott,Mrs Prescott,Maths,Maths,Teacher;Learning Leader,10,,M02
+T015,RPL,Dr,Ruby,Platt,Dr Platt,Science,Science,Teacher;SLT,,Headteacher,S02
+T016,JWH,Miss,Jacob,Whittle,Miss Whittle,English,English,Teacher,,,E03
+T017,FCL,Ms,Freddie,Clegg,Ms Clegg,PE,PE,Teacher;Head of Department,,,Gym 1
+T018,FHO,Ms,Freddie,Holt,Ms Holt,Humanities,Geography,Teacher,,,H04
+T019,MLO,Ms,Max,Lowe,Ms Lowe,Creative Arts,Drama,Teacher;Head of Department,,,A03
+T020,LBR,Ms,Leo,Brennan,Ms Brennan,Maths,Maths,Teacher,,,M03
+T021,ELA,Mr,Ella,Lathom,Mr Lathom,Maths,Maths,Teacher,,,M04
+T022,LMO,Dr,Lucas,Molyneux,Dr Molyneux,Computing,Computing,Teacher,,,C03
+T023,RHA,Mr,Ravi,Halliwell,Mr Halliwell,PE,PE,Teacher,,,Gym 2
+T024,LPR,Mrs,Lucy,Prescott,Mrs Prescott,Humanities,Geography,Teacher,,,H05
+T025,EPL,Mrs,Ellie,Platt,Mrs Platt,MFL,French,Teacher,,,L02
+T026,RRA,Miss,Ravi,Rawlinson,Miss Rawlinson,Creative Arts,Art,Teacher,,,A04
+T027,ZHO,Dr,Zara,Holt,Dr Holt,Science,Science,Teacher,,,S03
+T028,MBY,Miss,Mateo,Byrne,Miss Byrne,Computing,Computing,Teacher;SLT,,Assistant Head (Teaching & Learning),C04
+T029,HMA,Dr,Hana,Marsden,Dr Marsden,Humanities,Geography,Teacher,,,H06
+T030,CPL,Dr,Charlotte,Platt,Dr Platt,Humanities,Geography,Teacher,,,H07
+T031,HHY,Ms,Harper,Holt,Ms Holt,Humanities,History,Teacher,,,H08
+T032,KTA,Mr,Kacper,Tattersall,Mr Tattersall,Creative Arts,Music,Teacher,,,A05
+T033,ISH,Mrs,Ibrahim,Shaw,Mrs Shaw,Creative Arts,Art,Teacher,,,A06
+T034,CSH,Dr,Chidi,Sharples,Dr Sharples,Humanities,Geography,Teacher;Head of Department,,,H09
+T035,CPY,Dr,Charlie,Platt,Dr Platt,MFL,French,Teacher,,,L03
+T036,ARE,Ms,Alice,Rimmer,Ms Rimmer,English,English,Teacher,,,E04
+T037,MBR,Mr,Mia,Brennan,Mr Brennan,Science,Science,Teacher,,,S04
+T038,NYA,Mr,Noah,Yates,Mr Yates,Creative Arts,Drama,Teacher,,,A07
+T039,APL,Miss,Amir,Platt,Miss Platt,Science,Science,Teacher;Learning Leader,7,,S05
+T040,YCL,Mrs,Yusuf,Clegg,Mrs Clegg,Maths,Maths,Teacher;Learning Leader,11,,M05
+T041,DBR,Mrs,Dylan,Brennan,Mrs Brennan,Science,Science,Teacher;Head of Department,,,S06
+T042,ZPL,Dr,Zofia,Platt,Dr Platt,MFL,French,Teacher;Head of Department,,,L04
+T043,ONU,Miss,Olivia,Nuttall,Miss Nuttall,Science,Science,Teacher,,,S07
+T044,AWA,Mrs,Archie,Walmsley,Mrs Walmsley,Maths,Maths,Teacher,,,M06
+T045,ELT,Dr,Evie,Lathom,Dr Lathom,PE,PE,Teacher,,,Gym 3
+T046,EWI,Mr,Evie,Wilcock,Mr Wilcock,Science,Science,Teacher,,,S08
+T047,IWI,Ms,Ivy,Winstanley,Ms Winstanley,Maths,Maths,Teacher;Head of Department,,,M07
+T048,IDO,Dr,Isaac,Doyle,Dr Doyle,English,English,Teacher,,,E05
+T049,LJO,Miss,Logan,Jolly,Miss Jolly,Creative Arts,Music,Teacher,,,A08
+T050,EPW,Miss,Ellie,Pilling,Miss Pilling,Humanities,RE,Teacher,,,H10
+T051,ABY,Miss,Arthur,Byrne,Miss Byrne,Maths,Maths,Teacher;SLT,,Assistant Head (KS4),M08
+T052,AMO,Dr,Amelia,Molyneux,Dr Molyneux,Computing,Computing,Teacher,,,C05
+T053,TDA,Dr,Thomas,Dawson,Dr Dawson,PE,PE,Teacher,,,Gym 4
+T054,CYA,Mr,Charlie,Yates,Mr Yates,MFL,French,Teacher;SLT,,Vice Principal (Behaviour),L05
+T055,SYA,Ms,Sophia,Yates,Ms Yates,English,English,Teacher,,,E06
+T056,AKH,Ms,Ava,Khan,Ms Khan,Creative Arts,Art,Teacher,,,A09
+T057,FCR,Dr,Freya,Crompton,Dr Crompton,Humanities,History,Teacher,,,H11
+T058,ILA,Miss,Ibrahim,Lathom,Miss Lathom,Science,Science,Teacher,,,S09
+T059,GAS,Ms,George,Ashworth,Ms Ashworth,Maths,Maths,Teacher,,,M09
+T060,HJO,Ms,Hana,Jolly,Ms Jolly,English,English,Teacher,,,E07
+T061,TBI,Mr,Thomas,Birch,Mr Birch,Maths,Maths,Teacher,,,M10
+T062,HTO,Mr,Henry,Topping,Mr Topping,English,English,Teacher,,,E08
+T063,EYA,Mrs,Ella,Yates,Mrs Yates,Maths,Maths,Teacher,,,M11
+T064,RGA,Miss,Reuben,Gaskell,Miss Gaskell,Humanities,RE,Teacher,,,H12
+T065,TPR,Mrs,Thomas,Prescott,Mrs Prescott,Science,Science,Teacher,,,S10
+T066,TCH,Mr,Theo,Chadwick,Mr Chadwick,English,English,Teacher,,,E09
+T067,HEC,Dr,Hana,Eccles,Dr Eccles,English,English,Teacher,,,E10
+T068,PBI,Ms,Priya,Birch,Ms Birch,Humanities,RE,Teacher,,,H13
+T069,RKH,Dr,Ruby,Khan,Dr Khan,Science,Science,Teacher;Learning Leader,9,,S11
+T070,KTZ,Miss,Kai,Tattersall,Miss Tattersall,Humanities,RE,Teacher,,,H14
+T071,NSI,Ms,Nikola,Silva,Ms Silva,Science,Science,Teacher,,,S12
+T072,CFL,Mrs,Chidi,Fletcher,Mrs Fletcher,Creative Arts,Drama,Teacher,,,A10
+T073,RHP,Miss,Ravi,Hadfield,Miss Hadfield,Science,Science,Teacher,,,S13
+T074,LHA,Dr,Lucas,Hadfield,Dr Hadfield,Maths,Maths,Teacher,,,M12
+T075,YCR,Mrs,Yusuf,Crompton,Mrs Crompton,English,English,Teacher;Head of Department,,,E11
+T076,LHE,Mrs,Lucas,Heaton,Mrs Heaton,Science,Science,Teacher,,,S14
+T077,LWH,Ms,Logan,Whittle,Ms Whittle,Maths,Maths,Teacher,,,M13
+T078,AMA,Ms,Archie,Marsden,Ms Marsden,Humanities,RE,Teacher,,,H15
+T079,CEC,Dr,Charlie,Eccles,Dr Eccles,Maths,Maths,Teacher,,,M14
+T080,DCA,Ms,Dylan,Cartwright,Ms Cartwright,English,English,Teacher,,,E12
+T081,ZDO,Mrs,Zofia,Doyle,Mrs Doyle,Science,Science,Teacher;Learning Leader,8,,S15
+T082,TOG,Mr,Tobi,Ogden,Mr Ogden,Maths,Maths,Teacher,,,M15
+T083,AMU,Mr,Alice,Murphy,Mr Murphy,Humanities,RE,Teacher,,,H16

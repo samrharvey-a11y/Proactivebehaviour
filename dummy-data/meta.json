@@ -1,0 +1,156 @@
+{
+ "generated_by": "generate.py",
+ "seed": 2026,
+ "mock_now": "2026-12-18T11:45",
+ "school_days": [
+  "2026-11-09",
+  "2026-11-10",
+  "2026-11-11",
+  "2026-11-12",
+  "2026-11-13",
+  "2026-11-16",
+  "2026-11-17",
+  "2026-11-18",
+  "2026-11-19",
+  "2026-11-20",
+  "2026-11-23",
+  "2026-11-24",
+  "2026-11-25",
+  "2026-11-26",
+  "2026-11-27",
+  "2026-11-30",
+  "2026-12-01",
+  "2026-12-02",
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-07",
+  "2026-12-08",
+  "2026-12-09",
+  "2026-12-10",
+  "2026-12-11",
+  "2026-12-14",
+  "2026-12-15",
+  "2026-12-16",
+  "2026-12-17",
+  "2026-12-18"
+ ],
+ "raw_window_from": "2026-11-30",
+ "raw_window_to": "2026-12-18",
+ "codes": [
+  {
+   "code": 6,
+   "label": "Toilet",
+   "kind": "info"
+  },
+  {
+   "code": 5,
+   "label": "Amazing",
+   "kind": "positive"
+  },
+  {
+   "code": 4,
+   "label": "Standard",
+   "kind": "default"
+  },
+  {
+   "code": 3,
+   "label": "One warning",
+   "kind": "negative"
+  },
+  {
+   "code": 2,
+   "label": "Two warnings",
+   "kind": "negative"
+  },
+  {
+   "code": 1,
+   "label": "Three warnings, removed",
+   "kind": "negative"
+  },
+  {
+   "code": 0,
+   "label": "Patrol called",
+   "kind": "negative"
+  }
+ ],
+ "action_types": [
+  "Called home",
+  "Seating plan changed",
+  "Detention set",
+  "Restorative conversation",
+  "Praise postcard",
+  "Positive call home",
+  "Moved within room",
+  "Emailed parent",
+  "Referred to Learning Leader",
+  "Put on department report",
+  "Spoke to tutor"
+ ],
+ "periods": [
+  {
+   "period": "Form",
+   "start": "08:50",
+   "end": "09:15",
+   "taught": false
+  },
+  {
+   "period": "P1",
+   "start": "09:15",
+   "end": "10:15",
+   "taught": true
+  },
+  {
+   "period": "Break",
+   "start": "10:15",
+   "end": "10:30",
+   "taught": false
+  },
+  {
+   "period": "P2",
+   "start": "10:30",
+   "end": "11:30",
+   "taught": true
+  },
+  {
+   "period": "P3",
+   "start": "11:30",
+   "end": "12:30",
+   "taught": true
+  },
+  {
+   "period": "Lunch",
+   "start": "12:30",
+   "end": "13:15",
+   "taught": false
+  },
+  {
+   "period": "P4",
+   "start": "13:15",
+   "end": "14:15",
+   "taught": true
+  },
+  {
+   "period": "P5",
+   "start": "14:15",
+   "end": "15:15",
+   "taught": true
+  }
+ ],
+ "departments": [
+  "Computing",
+  "Creative Arts",
+  "English",
+  "Humanities",
+  "MFL",
+  "Maths",
+  "PE",
+  "Science"
+ ],
+ "years": [
+  7,
+  8,
+  9,
+  10,
+  11
+ ]
+}
