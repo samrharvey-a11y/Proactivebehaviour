@@ -735,7 +735,10 @@ const Data = (() => {
     applyDepts(){ const S=api.settings(), m=S.subjectDept||{}, n=S.subjectNames||{};
       Object.values(classes).forEach(C=>{ C.subject=n[C.importSubject]||C.importSubject; C.dept=m[C.importSubject]||(C.importDept===C.importSubject?C.subject:C.importDept); });
       Object.values(staff).forEach(t=>{ const b=staffBase[t.id]; if(!b) return; if(n[b.subject]) t.subject=n[b.subject];
-        if(n[b.dept]&&(t.dept===b.dept||t.dept===n[b.dept])){ t.dept=n[b.dept]; if(t.orig&&t.orig.dept===b.dept) t.orig.dept=n[b.dept]; } }); },
+        if(n[b.dept]&&(t.dept===b.dept||t.dept===n[b.dept])){ t.dept=n[b.dept]; if(t.orig&&t.orig.dept===b.dept) t.orig.dept=n[b.dept]; }
+        /* no department on the staff list or in Settings → Staff: use the department of the subject they teach most */
+        if(!b.dept&&!((local.staffEdit||{})[t.id]||{}).department){ const C=Object.values(classes).find(x=>x.importSubject===b.subject), dd=C?C.dept:'';
+          if(!t.orig){ t.dept=dd; return; } if(t.dept===t.orig.dept) t.dept=dd; t.orig.dept=dd; } }); },
     refresh(){ applyStaffEdits(); applyProfiles(); api.applyDepts(); },
     /* concerns a tutor passes to the Learning Leader */
     concerns(){ local.concerns=local.concerns||[];
