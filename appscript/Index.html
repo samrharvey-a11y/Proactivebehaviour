@@ -2064,7 +2064,10 @@ function viewWelcome(){
   const m=me(); if(!wp) wp=JSON.parse(JSON.stringify(Data.profile(st.who)));
   const tog=(k,label)=>`<button class="wrole ${wp[k]?'on':''}" data-act="wtog" data-v="${k}"><span class="wtick">${wp[k]?'✓':''}</span>${label}</button>`;
   const years=[7,8,9,10,11], forms=Data.allForms().slice().sort((a,b)=>a.year-b.year||a.form.localeCompare(b.form));
-  const depts=allDepts();
+  const depts=allDepts(), cnt={}; Data.allClasses().filter(C=>C.teacher===st.who).forEach(C=>cnt[C.dept]=(cnt[C.dept]||0)+1);
+  const mine=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]); if(wp.dept&&!mine.includes(wp.dept)) mine.push(wp.dept);
+  const shown=(wDeptAll||!mine.length)?depts:mine;
+  if(wp.hod&&!wp.dept&&mine.length) wp.dept=mine[0];
   const ok = wp.teacher||wp.tutor&&wp.forms.length||wp.hod||m.roles.includes('Learning Leader')||m.roles.includes('SLT');
   return `<div class="welcome"><div class="panel">
     <div class="row" style="gap:12px;margin-bottom:18px"><div><div class="eyebrow">Signed in as ${esc(m.first||'')} ${esc(m.last||m.name)}</div><h1 style="margin:2px 0 0">Welcome, ${esc(m.name)}</h1></div></div>
@@ -2075,17 +2078,18 @@ function viewWelcome(){
       ${wp.tutor?`<div class="wsub">${years.map(y=>`<div class="row" style="gap:6px;margin:4px 0"><span class="wy">Y${y}</span><div class="chipsel">${forms.filter(f=>f.year===y).map(f=>`<button class="${wp.forms.includes(f.form)?'on':''}" data-act="wform" data-v="${f.form}">${esc(f.form)}</button>`).join('')}</div></div>`).join('')}</div>`:''}
       ${m.roles.includes('Learning Leader')?`<div class="wrole locked"><span class="wtick">🔒</span>Learning Leader, Year ${m.year}</div>`:''}
       ${tog('hod','Head of department or TLR holder')}
-      ${wp.hod?`<div class="wsub"><div class="chipsel">${depts.map(d=>`<button class="${wp.dept===d?'on':''}" data-act="wdept" data-v="${esc(d)}">${esc(d)}</button>`).join('')}</div></div>`:''}
+      ${wp.hod?`<div class="wsub"><div class="chipsel">${shown.map(d=>`<button class="${wp.dept===d?'on':''}" data-act="wdept" data-v="${esc(d)}">${esc(d)}</button>`).join('')}${shown.length<depts.length?`<button data-act="wdeptall">Other…</button>`:''}</div></div>`:''}
       ${m.roles.includes('SLT')?`<div class="wrole locked"><span class="wtick">🔒</span>${esc(m.slt||'Senior leadership')}</div>`:''}
     </div>
     <div class="row" style="margin-top:20px"><span class="sp"></span>${Data.hasProfile(st.who)&&!st.firstRun?'<button class="btn" data-act="wcancel">Cancel</button>':''}<button class="btn primary" data-act="wsave" ${ok?'':'disabled'}>${st.firstRun?'Start':'Save'}</button></div>
   </div></div>`;
 }
+let wDeptAll=false;
 const allDepts = ()=>[...new Set(Data.allClasses().map(C=>C.dept).concat(Data.settings().extraDepts||[]))].sort();
 function welcomeSave(){
   const p={...wp, forms:wp.tutor?wp.forms:[]}; Data.saveProfile(st.who,p);
   const r=me().roles; st.role = r.includes('SLT')?'slt':r.includes('Learning Leader')?'ll':p.hod?'hod':p.tutor&&p.forms.length?'tutor':'teacher';
-  st.lead=true; st.tab=null; st.welcome=false; st.firstRun=false; wp=null; st.formSel=null;
+  st.lead=true; st.tab=null; st.welcome=false; st.firstRun=false; wp=null; wDeptAll=false; st.formSel=null;
   if(st.role==='tutor') st.period='Form';
 }
 
@@ -2356,8 +2360,9 @@ document.addEventListener('click', e=>{
     case 'wform': wp.forms=wp.forms.includes(v)?wp.forms.filter(f=>f!==v):wp.forms.concat(v); break;
     case 'wyear': wp.year=+v; break;
     case 'wdept': wp.dept=v; break;
+    case 'wdeptall': wDeptAll=true; break;
     case 'wsave': welcomeSave(); toast('Saved'); break;
-    case 'wcancel': st.welcome=false; wp=null; break;
+    case 'wcancel': st.welcome=false; wp=null; wDeptAll=false; break;
     case 'formsel': st.formSel=v; break;
     case 'mockmin': st.mockMin=v==='1'; break;
     case 'vexport': { const sid=st.vs, S=Data.student(sid), E=vaultEntries(sid), cms=Data.comments().filter(c=>c.student===sid&&c.ref);
