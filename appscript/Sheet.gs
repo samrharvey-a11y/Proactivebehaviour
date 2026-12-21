@@ -103,4 +103,4 @@ function normDay_(v) {
 }
 function normCode_(v) { const t = String(v == null ? '' : v).trim().toUpperCase(); return /^\d+(\.0+)?$/.test(t) ? String(Number(t)) : t; }
 /** SEN / PP flags: "Y", "Yes", "True", "1", "K - SEN Support", "E", "EHCP" are yes; blank, "N", "No", "False", "0", "None" are no. */
-function yes_(v) { const t = String(v == null ? '' : v).trim(); return !!t && !/^(n|no|false|0|none|not\b|-)/i.test(t); }
+function yes_(v) { const t = String(v == null ? '' : v).replace(/[()\[\]]/g, '').trim(); return !!t && !/^(n|no|false|0|none|not\b|-)/i.test(t); }
