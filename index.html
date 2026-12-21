@@ -192,6 +192,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .act.pos{border-color:#bfe0cb;color:var(--ok)}
 .act.pos:hover:not(:disabled){background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
 .act:disabled{opacity:.4;cursor:not-allowed}
+.cdiv{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+.todaystrip{display:grid;grid-template-columns:repeat(5,1fr) auto;gap:8px;margin-bottom:16px}
+.ts{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:1px;min-height:62px}
+.ts small{font-size:11.5px;color:var(--muted)} .ts b{font-size:14.5px}
+.ts.on{border-color:var(--red);background:var(--red-soft);box-shadow:0 0 0 1px var(--red)} .ts.free{background:#f3f4f6;color:var(--muted);cursor:default}
+.ts .nowp{position:absolute;top:6px;right:6px} .ts.wkbtn{justify-content:center;align-items:center;font-weight:600;color:var(--red)}
 .incsep{width:1px;background:var(--line);margin:2px 4px}
 .act.on,.act.on:hover:not(:disabled){background:var(--red);border-color:var(--red);color:#fff}
 .act.pos.on,.act.pos.on:hover:not(:disabled){background:var(--ok);border-color:var(--ok);color:#fff}
@@ -317,6 +323,8 @@ details.rl .body div{padding:2px 0}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#1d2330;color:#fff;padding:10px 16px;border-radius:9px;font-size:13.5px;opacity:0;transition:all .18s;z-index:60;display:flex;gap:14px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast button{background:none;border:0;color:var(--gold);font-weight:600;cursor:pointer;padding:0}
+.optin{flex:1;font:inherit;font-size:14px;padding:5px 8px;border:1px solid transparent;border-radius:6px;background:transparent;min-width:0}
+.optin:hover{border-color:var(--line)}.optin:focus{border-color:var(--line2);background:#fff;outline:none}
 </style>
 </head>
 <body>
@@ -448,7 +456,8 @@ const Data = (() => {
     actions: ()=>baseActions.concat(local.actions),
     addAction(a){ const rec={id:'LA'+Date.now()+Math.random().toString(36).slice(2,5), at:api.todayISO(st.day)+'T'+new Date().toTimeString().slice(0,5), ...a}; local.actions.push(rec); save(); return rec; },
     removeAction(id){ local.actions=local.actions.filter(a=>a.id!==id); save(); },
-    delegations: ()=>D.delegations.concat(local.delegations).map(x=>({...x, status:local.status[x.delegation_id]||x.status, done:(local.done||{})[x.delegation_id]||null})),
+    delegations(){ const today=api.todayISO(st.day); return D.delegations.concat(local.delegations).map(x=>{ let due=x.due; const w=new Date(due+'T12:00').getDay(); if(w===6||w===0){ const d=new Date(due+'T12:00'); d.setDate(d.getDate()+(w===6?2:1)); due=d.toISOString().slice(0,10); }
+      let status=local.status[x.delegation_id]||x.status; if(status!=='done') status = due<today?'overdue':'open'; return {...x, due, status, done:(local.done||{})[x.delegation_id]||null}; }); },
     completeDelegation(id, info){ local.done=local.done||{}; local.done[id]=info; local.status[id]='done'; save(); },
     addDelegation(x){ const rec={delegation_id:'LD'+Date.now(), status:'open', ...x}; local.delegations.push(rec); save(); return rec; },
     dropins: ()=>D.dropins.concat(local.dropins).map(x=>({...x, status:local.status[x.request_id]||(x.status==='pending'?'requested':x.status), to_staff_id:(local.assign||{})[x.request_id]||x.to_staff_id, outcome:(local.outcome||{})[x.request_id]||''})),
@@ -487,7 +496,7 @@ const Data = (() => {
         praise:['Praise postcard','Positive call home'],
         sanctions:['Called home','Seating plan changed','Detention set','Restorative conversation','Moved within room','Emailed parent','Referred to Learning Leader','Put on department report','Spoke to tutor'],
         followups:['Supportive','Left message','No answer','Agreed next steps','Parent not happy','Will try again'],
-        incidentsPos:['Great work','Helping others','Excellent effort','Great answer'], incidentsNeg:['Low-level disruption','Off task','Talking over others','Defiance','Rudeness','Phone out','Unkind to peers','Refusal to work'], teacherTasks:TASKS_DEF.slice(), hodTasks:HOD_TASKS_DEF.slice(), followDays:4, leaderActions:['Spoke to the class','Spoke to students individually','Removed a student','Changed seating','Supported the teacher','Called home','Detention set','Restorative conversation','Put on report','No action needed']}, local.settings||{}, {rule:Object.assign({high:6, risingBy:3, risingRatio:2, improving:true, improvingBy:3, codes:[3,2,1,0]}, (local.settings||{}).rule||{})}); },
+        holidays:[{from:'2026-10-26',to:'2026-10-30',label:'October half term'},{from:'2026-12-19',to:'2027-01-03',label:'Christmas holiday'},{from:'2027-01-04',to:'2027-01-04',label:'INSET day'},{from:'2027-02-15',to:'2027-02-19',label:'February half term'}], dropReasons:['Group not settling','Specific student','Support with seating plan','Second pair of eyes','Other'], llYear:{}, hodDept:{}, taskOutcomes:['Asked to call home'], incidentsPos:['Great work','Helping others','Excellent effort','Great answer'], incidentsNeg:['Low-level disruption','Off task','Talking over others','Defiance','Rudeness','Phone out','Unkind to peers','Refusal to work'], teacherTasks:TASKS_DEF.slice(), hodTasks:HOD_TASKS_DEF.slice(), followDays:4, leaderActions:['Spoke to the class','Spoke to students individually','Removed a student','Changed seating','Supported the teacher','Called home','Detention set','Restorative conversation','Put on report','No action needed']}, local.settings||{}, {th:Object.assign({}, TH_DEF, (local.settings||{}).th||{})}, {rule:Object.assign({high:6, risingBy:3, risingRatio:2, improving:true, improvingBy:3, codes:[3,2,1,0]}, (local.settings||{}).rule||{})}); },
     saveSettings(x){ local.settings=Object.assign(api.settings(), x); save(); },
     /* concerns a tutor passes to the Learning Leader */
     concerns(){ local.concerns=local.concerns||[];
@@ -577,17 +586,24 @@ const periodTimeX = p=>p==='Form'?'08:50':periodTime(p);
 const tags = S=>(S.sen?'<span class="tag sen">SEN</span> ':'')+(S.pp?'<span class="tag pp">PP</span>':'');
 /* trend = slope of warnings per lesson across the 6 weeks, so one bad week doesn't flag a class */
 const relSlope = s=>s.slope/Math.max(1,(s.prate+s.rate)/2);
-const isDeclining = s=>s.slope>0.5 && relSlope(s)>0.1;
-const isImproving = s=>s.slope<-0.5 && relSlope(s)<-0.1;
+const TH = k=>{ if(k==='followDays') return Data.settings().followDays||4; const v=Data.settings().th[k]; return v==null?TH_DEF[k]:v; };
+const llOf = y=>{ const o=Data.settings().llYear[y]; return (o&&Data.staff(o))||Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===+y); };
+const hodOf = d=>{ const o=Data.settings().hodDept[d]; return (o&&Data.staff(o))||Data.allStaff().find(t=>t.roles.includes('Head of Department')&&t.dept==d); };
+const allLLs = ()=>[7,8,9,10,11].map(llOf).filter(Boolean);
+const allHoDs = ()=>[...new Set(Data.allClasses().map(C=>C.dept))].sort().map(hodOf).filter(Boolean).filter((t,i,a)=>a.indexOf(t)===i);
+const flat4 = s=>s.all4>=TH('notEntered')/100;
+const isDeclining = s=>s.slope>TH('declSlope') && relSlope(s)>TH('declRel')/100;
+const isSerious = s=>s.lessons>0 && s.serious/s.lessons>=TH('seriousPer');
+const isImproving = s=>s.slope<-TH('declSlope') && relSlope(s)<-TH('declRel')/100;
 function trendPill(s){
-  if(s.all4>=0.6) return `<span class="pill warn" title="Most lessons have every student on 4">Codes not entered</span>`;
+  if(flat4(s)) return `<span class="pill warn" title="Most lessons have every student on 4">Codes not entered</span>`;
   if(isDeclining(s)) return `<span class="pill bad">▲ Declining</span>`;
   if(isImproving(s)) return `<span class="pill ok">▼ Improving</span>`;
   return `<span class="pill grey">Steady</span>`;
 }
-function codeBars(win, max){
-  return `<div class="cbars">${Data.CODES.map((c,i)=>`<div class="cbar" title="${Data.codeLabel(c)}: ${win[i]}">
-    <em>${win[i]}</em><i style="height:${Math.max(2,Math.round(win[i]/max*48))}px;background:${cvar(c)}"></i><span>${c===6?'T':c}</span></div>`).join('')}</div>`;
+function codeBars(win, max, smax){ // codes 1 and 0 get their own scale so a few removals still show
+  return `<div class="cbars">${Data.CODES.map((c,i)=>{ const m=i>=4&&smax?smax:max; return `${i===4&&smax?'<div class="cdiv"></div>':''}<div class="cbar" title="${Data.codeLabel(c)}: ${win[i]}">
+    <em>${win[i]}</em><i style="height:${Math.max(2,Math.round(win[i]/m*48))}px;background:${cvar(c)}"></i><span>${c===6?'T':c}</span></div>`; }).join('')}</div>`;
 }
 const legend = ()=>`<div class="legend">${Data.CODES.map(c=>`<span><i style="background:${cvar(c)}"></i>${c===6?'T':c} ${CODE_SHORT[c]}</span>`).join('')}<span class="muted">4s hidden (default)</span></div>`;
 function spark(vals, hi=[3,4,5]){
@@ -653,8 +669,8 @@ const actRow = (label,cls,list,pos,ctx,extra='')=>`<div class="actrow"><span cla
 const incRow = (ctx,extra='')=>{ const set=Data.settings(), b=(a,pos)=>`<button class="act ${pos?'pos':''} ${st.inc===a?'on':''}" data-act="incpick" data-ctx="${ctx}" ${extra} data-v="${esc(a)}">${st.inc===a?'✓ ':''}${esc(a)}</button>`;
   return `<div class="actrow"><span class="lab">What happened</span><div class="acts">${set.incidentsPos.map(a=>b(a,true)).join('')}<span class="incsep"></span>${set.incidentsNeg.map(a=>b(a,false)).join('')}</div></div>`; };
 const raiseTo = studs=>{ const S=studs.map(Data.student).filter(Boolean); if(!S.length) return {ll:[],hod:null};
-  const ll=[...new Set(S.map(x=>x.year))].map(y=>Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===y)).filter(Boolean);
-  const C=st.lesson&&Data.cls(st.lesson.cls), dept=(C&&C.dept)||me().dept, hod=Data.allStaff().find(t=>t.roles.includes('Head of Department')&&t.dept===dept);
+  const ll=[...new Set(S.map(x=>x.year))].map(y=>llOf(y)).filter(Boolean);
+  const C=st.lesson&&Data.cls(st.lesson.cls), dept=(C&&C.dept)||me().dept, hod=hodOf(dept);
   return {ll:ll.filter(t=>t.id!==st.who), hod:hod&&hod.id!==st.who?hod:null}; };
 const raiseRow = (studs,ctx,extra='')=>{ const r=raiseTo(studs), R=st.raise||[]; if(!r.ll.length&&!r.hod) return '';
   const b=(k,label,sub)=>`<button class="act ${R.includes(k)?'on':''}" data-act="raisepick" data-ctx="${ctx}" ${extra} data-v="${k}">${R.includes(k)?'✓ ':''}${esc(label)} <span style="font-weight:400;opacity:.75">${esc(sub)}</span></button>`;
@@ -722,10 +738,13 @@ function viewLessons(){
   }
   return `<div class="pagehead"><div><div class="eyebrow">${esc(nowLabel())}</div><h1>Good ${(st.period==='Form'||st.period<'P4')?'morning':'afternoon'}, ${esc(me().name)}</h1></div></div>
     ${askedStrip()}
-    <div class="panel"><div class="ph"><h2>Your timetable</h2><span class="sp"></span>
+    ${st.ttOpen?`<div class="panel"><div class="ph"><h2>Your timetable</h2><span class="sp"></span>
       <button class="btn small" data-act="wk" data-v="-1" ${wk<=firstWeek?'disabled':''}>‹ Previous week</button>
       <span style="font-size:13.5px;font-weight:600;min-width:150px;text-align:center">Week of ${esc(Data.dateLabel(weekStart))}${wk===0?' (this week)':''}</span>
-      <button class="btn small" data-act="wk" data-v="1" ${wk>=0?'disabled':''}>Next week ›</button>${wk?'<button class="btn small ghost" data-act="wk" data-v="0">Back to today</button>':''}</div>${grid}</div>
+      <button class="btn small" data-act="wk" data-v="1" ${wk>=0?'disabled':''}>Next week ›</button>${wk?'<button class="btn small ghost" data-act="wk" data-v="0">Back to today</button>':''}<button class="btn small" data-act="ttopen">Close week ▴</button></div>${grid}</div>`
+    :`<div class="todaystrip">${Data.PERIODS.map(p=>{ const day=wk===0?todayDay:(L&&L.day)||todayDay, o=Data.staffSlot(st.who,day,p), c=o&&Data.cls(o.cls), on=L&&L.day===day&&L.p===p&&(L.wk||0)===wk, now=wk===0&&p===st.period;
+        return o?`<button class="ts ${on?'on':''}" data-act="lesson" data-c="${o.cls}" data-p="${p}" data-day="${day}">${now?'<span class="nowp">Now</span>':''}<small>${p} · ${periodTime(p)}</small><b>${esc(c.code)}</b><small>${esc(o.room)}</small></button>`:`<div class="ts free"><small>${p} · ${periodTime(p)}</small><span>Free</span></div>`; }).join('')}
+      <button class="ts wkbtn" data-act="ttopen">Week ▾</button></div>`}
     <div class="tgrid">${mid}<div class="side">${myDropinsPanel()}${myRecentPanel()}</div></div>`;
 }
 const dStu = r=>(r.students||'').split(';').filter(Boolean);
@@ -738,10 +757,10 @@ function myDropinsPanel(){
     <div class="muted" style="font-size:12px">${isPool(r)?'Sent to anyone available, not picked up yet':r.pool?'Picked up by '+esc(tname(r.to_staff_id)):'Asked '+esc(tname(r.to_staff_id))} · ${dStu(r).length?esc(dStuTxt(r))+' · ':''}${esc(r.reason)}</div></div>`).join('')}</div>`;
 }
 function askedStrip(){
-  const list = Data.delegations().filter(d=>d.to_staff_id===st.who).sort((a,b)=>(a.status==='done')-(b.status==='done')||a.due.localeCompare(b.due));
-  const open = list.filter(d=>d.status!=='done'), show = st.showDone?list:open;
+  const list = Data.delegations().filter(d=>d.to_staff_id===st.who).sort((a,b)=>(a.status==='done')-(b.status==='done')||(b.status==='overdue')-(a.status==='overdue')||a.due.localeCompare(b.due));
+  const open = list.filter(d=>d.status!=='done'), late=open.filter(d=>d.status==='overdue').length, show = (st.showDone?list:open).slice(0, st.askAll?99:4);
   if(!list.length) return '';
-  return `<div class="panel asked ${open.length?'':'quiet'}"><div class="ph"><h2>Asked of you</h2>${open.length?`<span class="count">${open.length}</span>`:'<span class="pill ok">✓ All done</span>'}<span class="sp"></span>${list.length>open.length?`<button class="btn ghost small" data-act="showdone">${st.showDone?'Hide done':'Show done'}</button>`:''}</div>
+  return `<div class="panel asked ${open.length?'':'quiet'}"><div class="ph"><h2>Asked of you</h2>${open.length?`<span class="count">${open.length}</span>`:'<span class="pill ok">✓ All done</span>'}${late?`<span class="pill bad">${late} overdue</span>`:''}${(st.showDone?list:open).length>4?`<button class="btn ghost small" data-act="askall">${st.askAll?'Show fewer':'Show all '+(st.showDone?list:open).length}</button>`:''}<span class="sp"></span>${list.length>open.length?`<button class="btn ghost small" data-act="showdone">${st.showDone?'Hide done':'Show done'}</button>`:''}</div>
     ${show.length?`<div class="askgrid">${show.map(taskCard).join('')}</div>`:''}</div>`;
 }
 function todoPanel(compact){
@@ -813,7 +832,7 @@ let convo = {}, concern = {};
 const concernBtn = sid=>`<button class="btn small" style="color:var(--bad)" data-act="ccopen" data-s="${sid}">⚠ Pass concern to LL</button>`;
 function concernBox(sid, btnShown){
   const sent = Data.concerns().filter(c=>c.student_id===sid && c.from===st.who).sort((a,b)=>b.date.localeCompare(a.date))[0];
-  const ll = Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===Data.student(sid).year);
+  const ll = llOf(Data.student(sid).year);
   if(concern.sid===sid) return `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
     <div class="muted" style="font-size:12.5px;margin-bottom:5px">What's the concern? ${esc(ll?ll.name:'The Learning Leader')} will see it in their Requests.</div>
     <textarea data-ch="ccnote" placeholder="For example: upset about something at home, wants to talk to someone">${esc(concern.note||'')}</textarea>
@@ -830,7 +849,7 @@ function viewForm(){
   const convs = Data.conversations();
   const doneFor = x=>convs.find(c=>c.shortlist_id===x.shortlist_id);
   const done = list.filter(doneFor).length;
-  const ll = Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===F.year);
+  const ll = llOf(F.year);
   const todo = list.filter(x=>!doneFor(x)), finished = list.filter(doneFor);
   const cards = todo.map(x=>{
     const S=Data.student(x.student_id), t=Data.studentStats(S.id), c=doneFor(x);
@@ -915,8 +934,8 @@ function studentActionsPanel(s, acts){
 
 /* ---------- Plan: suggested drop-ins and meetings, approved into a daily list ---------- */
 function planDays(){
-  const out=[{iso:Data.todayISO(st.day), day:st.day, today:true}]; const d=new Date(out[0].iso+'T12:00');
-  while(out.length<6){ d.setDate(d.getDate()+1); const w=d.getDay(); if(w===0||w===6) continue; out.push({iso:d.toISOString().slice(0,10), day:Data.DAYS[w-1]}); }
+  const out=[{iso:Data.todayISO(st.day), day:st.day, today:true}]; let iso=out[0].iso;
+  while(out.length<6){ iso=nextSchoolDay(iso); out.push({iso, day:Data.DAYS[new Date(iso+'T12:00').getDay()-1]}); }
   return out;
 }
 const PORDER = ['P1','P2','P3','P4','P5'];
@@ -928,7 +947,7 @@ function freeSlot(cond){ // first slot in the plan days where cond(day,p) holds 
 const classOn = (c,day,p)=>Data.slotAt(day,p).find(o=>o.cls===c);
 function planSuggestions(){
   const all = Data.allClasses().map(C=>({C,s:Data.classStats(C.id)})).filter(x=>x.s&&x.s.lessons);
-  const avg = all.reduce((a,x)=>a+x.s.rate,0)/all.length, bar = avg*1.25;
+  const avg = all.reduce((a,x)=>a+x.s.rate,0)/all.length, bar = avg*TH('planBar');
   const plan = Data.plan(), hidden = new Set(Data.planHidden()), have = new Set(plan.map(x=>x.key));
   const visits = c=>plan.filter(x=>x.cls===c&&x.done&&(x.kind==='drop'||x.kind==='see')).length + Data.actions().filter(a=>a.cls===c&&a.action==='Drop-in visit'&&!plan.some(x=>x.cls===c&&x.done)).length + Data.dropins().filter(r=>r.class_id===c&&r.status==='completed').length;
   const met = c=>plan.some(x=>x.cls===c&&x.done&&x.kind==='meet');
@@ -937,11 +956,11 @@ function planSuggestions(){
     let run=0; for(let w=s.weekly.length-1; w>=0 && s.weekly[w]>bar; w--) run++;
     if(!run) return;
     // escalate only when earlier steps have been tried and it is still going on
-    const v=visits(C.id); let level = 1; if(v>=1&&run>=3) level=2; if(level===2&&(met(C.id)||(v>=2&&run>=5))) level=3;
+    const v=visits(C.id); let level = 1; if(v>=1&&run>=TH('planMeet')) level=2; if(level===2&&(met(C.id)||(v>=2&&run>=TH('planHod')))) level=3;
     const why = `${fmt1(s.rate)} warnings a lesson (school ${fmt1(avg)}), above expectations ${run} week${run>1?'s':''} running`+(v?`, ${v} drop-in${v>1?'s':''} already`:'');
     if(level===1){ const sl=freeSlot((d,p)=>classOn(C.id,d,p)); if(sl) out.push({key:'drop-'+C.id, kind:'drop', cls:C.id, title:`Drop in on ${C.code}`, sub:`${tname(C.teacher)} · ${C.subject}`, why, room:classOn(C.id,sl.day,sl.p).room, ...sl, score:s.rate/avg}); }
     else if(level===2){ const sl=freeSlot((d,p)=>!Data.staffSlot(C.teacher,d,p)); if(sl) out.push({key:'meet-'+C.id, kind:'meet', cls:C.id, with:C.teacher, title:`Meet ${tname(C.teacher)} about ${C.code}`, sub:'Persistent issue', why, room:'', ...sl, score:2+s.rate/avg}); }
-    else { const esc2 = st.role==='hod' ? Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===C.year) : Data.allStaff().find(t=>t.roles.includes('Head of Department')&&t.dept===C.dept);
+    else { const esc2 = st.role==='hod' ? llOf(C.year) : hodOf(C.dept);
       if(!esc2||esc2.id===st.who) return; const sl=freeSlot((d,p)=>!Data.staffSlot(esc2.id,d,p));
       if(sl) out.push({key:'hod-'+C.id, kind:'hod', cls:C.id, with:esc2.id, title:`Meet ${esc2.name} about ${C.code}`, sub:st.role==='hod'?'Learning Leader, still not improving':`Head of ${esc2.dept}, still not improving`, why, room:'', ...sl, score:4+s.rate/avg}); }
   });
@@ -1023,7 +1042,7 @@ function viewVault(){
     <div id="vlist" style="margin-top:8px">${vaultList()}</div></div>`;
   if(!sid) return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())}</div><h1>Student vault</h1></div><span class="sp"></span>${st.role==='slt'?scopeFilters():''}</div>
     <div class="vault">${left}<div class="panel empty" style="display:grid;place-items:center;min-height:300px">Pick a student</div></div>`;
-  const S=Data.student(sid), x=Data.studentStats(sid), F=Data.form(S.form), LLs=Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===S.year);
+  const S=Data.student(sid), x=Data.studentStats(sid), F=Data.form(S.form), LLs=llOf(S.year);
   const all=vaultEntries(sid), f=st.vf||'all';
   const groups=[['all','All'],['incident','Incidents'],['action','Actions'],['request','Requests'],['form','Form time'],['concern','Concerns'],['comment','Comments']];
   const match=e=>f==='all'||e.k===f||(f==='action'&&(e.k==='praise'||e.k==='dropin'));
@@ -1063,10 +1082,10 @@ function aggClasses(list){
   let nw=0,lw=0,np=0,lp=0,ser=0; const wn=Array(6).fill(0), wl=Array(6).fill(0);
   list.forEach(({s})=>{ nw+=s.neg; lw+=s.lessons; np+=s.prate*s.plessons; lp+=s.plessons; ser+=s.serious; s.wneg.forEach((v,i)=>{wn[i]+=v; wl[i]+=s.wl[i];}); });
   return {rate:lw?nw/lw:0, prate:lp?np/lp:0, ser, weekly:wn.map((v,i)=>wl[i]?v/wl[i]:0),
-    dec:list.filter(x=>isDeclining(x.s)).length, imp:list.filter(x=>isImproving(x.s)).length, flat:list.filter(x=>x.s.all4>=0.6).length, n:list.length};
+    dec:list.filter(x=>isDeclining(x.s)).length, imp:list.filter(x=>isImproving(x.s)).length, flat:list.filter(x=>flat4(x.s)).length, n:list.length};
 }
 const chg = (now,before)=>{ const d=now-before; return `<span style="color:${d>0.05?'var(--bad)':d<-0.05?'var(--ok)':'var(--muted)'};font-weight:600">${d>0.05?'▲':d<-0.05?'▼':'•'} ${d>0?'+':''}${fmt1(d)}</span>`; };
-const isWatch = x=>x.change>=8&&x.neg>=12;
+const isWatch = x=>x.change>=TH('watchChange')&&x.neg>=TH('watchNeg');
 function viewOverview(){
   const all = Data.allClasses().map(C=>({C,s:Data.classStats(C.id)})).filter(x=>x.s&&x.s.lessons);
   const scoped = all.filter(x=>inScopeClass(x.C.id));
@@ -1075,13 +1094,13 @@ function viewOverview(){
   const sa = staffActionData(), behind = sa.behindCount;
   const today = Data.todayISO(st.day);
   const years = [7,8,9,10,11].filter(y=>st.yr==='all'||+st.yr===y).map(y=>{
-    const cl=all.filter(x=>x.C.year===y), a=aggClasses(cl), ll=Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===y);
+    const cl=all.filter(x=>x.C.year===y), a=aggClasses(cl), ll=llOf(y);
     const w=Data.allStudents().filter(S=>S.year===y&&isWatch(Data.studentStats(S.id))).length;
     const tc=sa.tutors.filter(t=>t.F.year===y), done=tc.reduce((a,t)=>a+t.done,0), tot=tc.reduce((a,t)=>a+t.total,0);
     return {y,ll,a,w,conv:tot?done/tot:null};
   });
-  const depts = [...new Set(scoped.map(x=>x.C.dept))].sort().map(d=>{ const cl=scoped.filter(x=>x.C.dept===d); return {d, hod:Data.allStaff().find(t=>t.roles.includes('Head of Department')&&t.dept===d), a:aggClasses(cl)}; }).sort((x,y)=>(y.a.rate-y.a.prate)-(x.a.rate-x.a.prate));
-  const worstCls = scoped.filter(x=>isDeclining(x.s)&&x.s.all4<0.6).sort((a,b)=>b.s.slope-a.s.slope).slice(0,5);
+  const depts = [...new Set(scoped.map(x=>x.C.dept))].sort().map(d=>{ const cl=scoped.filter(x=>x.C.dept===d); return {d, hod:hodOf(d), a:aggClasses(cl)}; }).sort((x,y)=>(y.a.rate-y.a.prate)-(x.a.rate-x.a.prate));
+  const worstCls = scoped.filter(x=>isDeclining(x.s)&&!flat4(x.s)).sort((a,b)=>b.s.slope-a.s.slope).slice(0,5);
   const risers = studs.slice().sort((a,b)=>b.x.change-a.x.change).slice(0,5);
   const late = sa.late;
   const stat = (k,v,d,col)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="${col?'color:'+col:''}">${v}</div>${d?`<div class="d">${d}</div>`:''}</div>`;
@@ -1117,18 +1136,18 @@ function staffActionData(){
     const past=[Data.dates[15],Data.dates[20]].flatMap(lst), pdone=past.filter(has).length;
     const last=convs.filter(c=>c.tutor_id===F.tutor).map(c=>c.date).sort().pop()||'';
     const rate = cur.length?done/cur.length:1, prate = past.length?pdone/past.length:1;
-    return {F, t:F.tutor, done, total:cur.length, rate, pdone, ptotal:past.length, prate, last, behind: cur.length>0 && rate<0.5 && Data.DAYS.indexOf(st.day)>=2};
+    return {F, t:F.tutor, done, total:cur.length, rate, pdone, ptotal:past.length, prate, last, behind: cur.length>0 && rate<TH('tutorBehind')/100 && Data.DAYS.indexOf(st.day)>=TH('tutorBehindDay')-1};
   }).sort((a,b)=>a.rate-b.rate||a.prate-b.prate);
   const dropStats = t=>{ const mine=drops.filter(d=>d.to_staff_id===t); const waiting=mine.filter(d=>d.status==='requested');
     const visits=mine.filter(d=>d.status==='completed'||d.outcome).length; return {n:mine.length, waiting:waiting.length, declined:mine.filter(d=>d.status==='declined').length, visits, unrecorded:mine.filter(d=>d.status==='accepted'&&!d.outcome).length}; };
   const leaderRow = T=>{ const ds=dropStats(T.id), a=acts.filter(x=>x.staff===T.id&&x.d>=15).length, set=dels.filter(d=>d.from_staff_id===T.id&&d.created>=from3).length, mineLate=dels.filter(d=>d.to_staff_id===T.id&&lateOf(d)).length; return {T, ds, acts:a, set, mineLate}; };
   const nw = nextWeek();
-  const lls = Data.allStaff().filter(T=>T.roles.includes('Learning Leader')&&yrOk(T.year)).map(T=>{ const r=leaderRow(T);
+  const lls = allLLs().filter(T=>yrOk(T.year)).map(T=>{ const r=leaderRow(T);
     const pend=sl.filter(x=>x.for_week===nw&&x.status==='pending'&&+x.year===T.year).length;
     const newCons=cons.filter(c=>c.status==='new'&&Data.student(c.student_id).year===T.year).length;
     const issues=[r.ds.waiting&&`${r.ds.waiting} drop-in${r.ds.waiting>1?'s':''} not answered`, r.ds.unrecorded&&`${r.ds.unrecorded} visit${r.ds.unrecorded>1?'s':''} not recorded`, pend&&'Tutor list not approved', newCons&&`${newCons} concern${newCons>1?'s':''} waiting`, r.mineLate&&`${r.mineLate} follow-up${r.mineLate>1?'s':''} late`, !r.acts&&'No actions logged'].filter(Boolean);
     return {...r, pend, newCons, issues}; }).sort((a,b)=>b.issues.length-a.issues.length||a.acts-b.acts);
-  const hods = Data.allStaff().filter(T=>T.roles.includes('Head of Department')).map(T=>{ const r=leaderRow(T);
+  const hods = allHoDs().map(T=>{ const r=leaderRow(T);
     const dec=Data.allClasses().filter(C=>C.dept===T.dept&&(st.yr==='all'||C.year==+st.yr)).filter(C=>{const s=Data.classStats(C.id); return s&&s.lessons&&isDeclining(s);}).length;
     const issues=[r.ds.waiting&&`${r.ds.waiting} drop-in${r.ds.waiting>1?'s':''} not answered`, r.ds.unrecorded&&`${r.ds.unrecorded} visit${r.ds.unrecorded>1?'s':''} not recorded`, dec&&!r.set&&!r.acts&&`${dec} class${dec>1?'es':''} getting worse, nothing logged`, r.mineLate&&`${r.mineLate} follow-up${r.mineLate>1?'s':''} late`, !r.acts&&'No actions logged'].filter(Boolean);
     return {...r, dec, issues}; }).sort((a,b)=>b.issues.length-a.issues.length||a.acts-b.acts);
@@ -1168,15 +1187,20 @@ function viewStaff(){
 /* =====================================================================
    SETTINGS (admins only)
    ===================================================================== */
-function optionList(key, title, hint){
+const SIN = 'width:64px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line2);border-radius:6px';
+function optionList(key, title){
   const list = Data.settings()[key];
-  return `<div class="panel"><div class="ph"><h2>${title}</h2><span class="sp"></span><span class="muted" style="font-size:13px">${list.length} options</span></div>
-    ${list.map((o,i)=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line);flex-wrap:nowrap">
-      <span style="flex:1">${esc(o)}</span>
+  return `<div class="panel"><div class="ph"><h2>${title}</h2><span class="sp"></span><span class="muted" style="font-size:13px">${list.length}</span></div>
+    ${list.map((o,i)=>`<div class="row optrow" style="padding:5px 0;border-top:1px solid var(--line);flex-wrap:nowrap;gap:6px">
+      <input type="text" class="optin" value="${esc(o)}" data-ch="optren" data-k="${key}" data-i="${i}" aria-label="Rename">
       <button class="btn small" data-act="optmove" data-k="${key}" data-i="${i}" data-v="-1" ${i?'':'disabled'} title="Move up">↑</button>
       <button class="btn small" data-act="optmove" data-k="${key}" data-i="${i}" data-v="1" ${i<list.length-1?'':'disabled'} title="Move down">↓</button>
       <button class="btn small" style="color:var(--bad)" data-act="optdel" data-k="${key}" data-i="${i}" title="Delete">✕</button></div>`).join('')}
-    <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" data-ch="optnew-${key}" placeholder="Add an option" style="flex:1"><button class="btn primary" data-act="optadd" data-k="${key}">Add</button></div></div>`;
+    <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" data-ch="optnew-${key}" data-enter="optadd" data-k="${key}" placeholder="Add an option" style="flex:1"><button class="btn primary" data-act="optadd" data-k="${key}">Add</button></div></div>`;
+}
+function thRows(title, rows){
+  const line='display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap';
+  return `<div class="panel"><div class="ph"><h2>${title}</h2></div>${rows.map(([lab,k,min,max,step,unit,k2,lab2,unit2])=>`<div style="${line}"><span style="flex:1;min-width:220px">${lab}</span><input type="number" data-ch="th" data-k="${k}" value="${TH(k)}" min="${min}" max="${max}" step="${step}" style="${SIN}"><span class="muted" style="font-size:13px">${unit||''}</span>${k2?`<span class="muted" style="font-size:13px">${lab2}</span><input type="number" data-ch="th" data-k="${k2}" value="${TH(k2)}" min="0" max="${max}" step="${step}" style="${SIN}"><span class="muted" style="font-size:13px">${unit2||''}</span>`:''}</div>`).join('')}</div>`;
 }
 function rulePanel(r){
   const nw = nextWeek(), picks = Data.shortlist().filter(x=>x.for_week===nw && x.reason!=='added_by_ll');
@@ -1193,29 +1217,36 @@ function rulePanel(r){
     ${nw?`<div class="msg info" style="margin:12px 0 0;padding:10px 12px;border-radius:6px;background:var(--red-soft);color:var(--red-deep);font-size:13.5px">With these settings, <b>${picks.length}</b> students are suggested across the school for the week of ${esc(fmtDate(nw))}: ${by(['high_negatives','both'])} high, ${by(['rising_negatives','both'])} rising${r.improving?`, ${by(['improving'])} improving`:''}.</div>`:''}
   </div>`;
 }
+const SETSEC = [['lessons','Lessons'],['follow','Follow-ups'],['form','Form time'],['rules','Rules'],['calendar','Term dates'],['people','People']];
 function viewSettings(){
-  const set = Data.settings();
-  return `<div class="pagehead"><div><h1>Settings</h1></div></div>
-  <div class="grid2"><div>
-    ${optionList('incidentsPos','Lessons: what happened (positive)','')}
-    ${optionList('incidentsNeg','Lessons: what happened (negative)','')}
-    ${optionList('praise','Lessons: praise buttons','Shown on the green “Praise” row when a teacher logs an action.')}
-    ${optionList('sanctions','Lessons: sanction buttons','Shown on the “Sanctions” row.')}
-    ${optionList('leaderActions','Senior staff: “What was done?”','Quick buttons when a Learning Leader, Head of Department or SLT records a drop-in visit or deals with a concern.')}
-    ${optionList('teacherTasks','Follow-ups: asks of teachers','')}
-    ${optionList('hodTasks','Follow-ups: asks of a Head of Department','')}
-    ${optionList('followups','“Asked of you”: how did it go?','Quick buttons when a teacher marks a follow-up as done. They can add a note too.')}
-  </div><div>
-    ${optionList('topics','Form time: “What did you talk about?”','The choices a tutor taps when logging a conversation.')}
-    ${optionList('outcomes','Form time: “How did it go?”','Concerns have their own button on each student, so they don\'t need an option here.')}
-    ${rulePanel(set.rule)}
-    <div class="panel"><div class="ph"><h2>Follow-up due date</h2></div>
-      <div class="row"><span style="font-size:14px">Default to</span><input type="number" data-ch="followDays" value="${set.followDays||4}" min="1" max="20" style="width:64px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line2);border-radius:6px"><span style="font-size:14px">working days ahead</span></div></div>
+  const set = Data.settings(), sec = SETSEC.some(x=>x[0]===st.setSec)?st.setSec:'lessons';
+  const years=[7,8,9,10,11], depts=[...new Set(Data.allClasses().map(C=>C.dept))].sort();
+  const staffOpts = (sel)=>Data.allStaff().slice().sort((a,b)=>a.last.localeCompare(b.last)).map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.name)} · ${esc(t.dept)}</option>`).join('');
+  let body='';
+  if(sec==='lessons') body = `<div class="grid2"><div>${optionList('incidentsPos','What happened: positive')}${optionList('incidentsNeg','What happened: negative')}${optionList('dropReasons','Drop-in reasons')}</div>
+    <div>${optionList('praise','Praise')}${optionList('sanctions','Sanctions')}</div></div>`;
+  if(sec==='follow') body = `<div class="grid2"><div>${optionList('teacherTasks','Asks of teachers')}${optionList('hodTasks','Asks of a Head of Department')}</div>
+    <div>${optionList('followups','“How did it go?”')}${optionList('leaderActions','“What was done?”')}
+    ${thRows('Due dates',[['Follow-ups due after','followDays',1,20,1,'school days'],['Register reminders due after','regDays',1,20,1,'school days'],['Drop-in requests expire after','dropExpire',0,10,1,'school days']])}</div></div>`;
+  if(sec==='form') body = `<div class="grid2"><div>${optionList('topics','“What did you talk about?”')}${optionList('outcomes','“How did it go?”')}
+    <div class="panel"><div class="ph"><h2>Outcomes that give the tutor a call-home task</h2></div><div class="chipsel">${set.outcomes.map(o=>`<button class="${(set.taskOutcomes||[]).includes(o)?'on':''}" data-act="taskout" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div></div>
+    <div>${rulePanel(set.rule)}${thRows('Lists and tutors',[['Students per form list','formLimit',1,30,1,'then “also suggested”'],['Tutor is behind when under','tutorBehind',5,100,5,'% done','tutorBehindDay','by day','(1 = Monday)']])}</div></div>`;
+  if(sec==='rules') body = `<div class="grid2"><div>${thRows('Classes',[['Flag removals and patrol at','seriousPer',0.1,10,0.1,'a lesson'],['Getting worse: slope over','declSlope',0.1,5,0.1,'warnings a lesson a week','declRel','and','% up'],['Codes not entered: lessons all 4s','notEntered',10,100,5,'%']])}
+    ${thRows('Students',[['To watch: up by at least','watchChange',1,50,1,'warnings','watchNeg','and at least','in 3 weeks']])}</div>
+    <div>${thRows('Plan suggestions',[['Class needs a drop-in above','planBar',1,3,0.05,'× school average'],['Meet the teacher after','planMeet',1,10,1,'weeks running and a drop-in'],['Escalate after','planHod',1,15,1,'weeks running and 2 drop-ins']])}</div></div>`;
+  if(sec==='calendar') body = `<div class="panel" style="max-width:760px"><div class="ph"><h2>Holidays and INSET days</h2><span class="sp"></span><button class="btn small primary" data-act="holadd">Add dates</button></div>
+    ${(set.holidays||[]).map((h,i)=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line);flex-wrap:nowrap;gap:8px">
+      <input type="text" value="${esc(h.label||'')}" data-ch="hol" data-i="${i}" data-k="label" placeholder="Name" style="flex:1">
+      <input type="date" value="${h.from}" data-ch="hol" data-i="${i}" data-k="from"><span class="muted">to</span><input type="date" value="${h.to||h.from}" data-ch="hol" data-i="${i}" data-k="to">
+      <button class="btn small" style="color:var(--bad)" data-act="holdel" data-i="${i}" title="Delete">✕</button></div>`).join('')||'<div class="empty">No holidays set</div>'}</div>`;
+  if(sec==='people') body = `<div class="grid2"><div>
+    <div class="panel"><div class="ph"><h2>Learning Leaders</h2></div>${years.map(y=>{const t=llOf(y);return `<div class="row" style="padding:6px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><b style="width:70px">Year ${y}</b><select data-ch="llset" data-k="${y}" style="flex:1">${staffOpts(t&&t.id)}</select></div>`;}).join('')}</div>
     <div class="panel"><div class="ph"><h2>Admins</h2></div>
       ${set.admins.map(id=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span style="flex:1">${esc(tname(id))} <span class="muted" style="font-size:12.5px">${esc((Data.staff(id)||{}).dept||'')}</span></span>
-        <button class="btn small" style="color:var(--bad)" data-act="admdel" data-v="${id}" ${set.admins.length>1?'':'disabled title="There must be at least one admin"'}>Remove</button></div>`).join('')}
-      <div class="row" style="margin-top:10px"><select data-ch="admadd" style="flex:1"><option value="">Add an admin…</option>${Data.allStaff().filter(t=>!set.admins.includes(t.id)).sort((a,b)=>a.last.localeCompare(b.last)).map(t=>`<option value="${t.id}">${esc(t.name)} · ${esc(t.dept)}</option>`).join('')}</select></div></div>
-  </div></div>`;
+        <button class="btn small" style="color:var(--bad)" data-act="admdel" data-v="${id}" ${set.admins.length>1?'':'disabled'}>Remove</button></div>`).join('')}
+      <div class="row" style="margin-top:10px"><select data-ch="admadd" style="flex:1"><option value="">Add an admin…</option>${Data.allStaff().filter(t=>!set.admins.includes(t.id)).sort((a,b)=>a.last.localeCompare(b.last)).map(t=>`<option value="${t.id}">${esc(t.name)} · ${esc(t.dept)}</option>`).join('')}</select></div></div></div>
+    <div><div class="panel"><div class="ph"><h2>Heads of department</h2></div>${depts.map(d=>{const t=hodOf(d);return `<div class="row" style="padding:6px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><b style="width:150px">${esc(d)}</b><select data-ch="hodset" data-k="${esc(d)}" style="flex:1"><option value="">None</option>${staffOpts(t&&t.id)}</select></div>`;}).join('')}</div></div></div>`;
+  return `<div class="pagehead"><div><h1>Settings</h1></div><span class="sp"></span><div class="seg">${SETSEC.map(([k,l])=>`<button class="${sec===k?'on':''}" data-act="setsec" data-v="${k}">${l}</button>`).join('')}</div></div>${body}`;
 }
 
 /* =====================================================================
@@ -1229,8 +1260,8 @@ function scopeFilters(){
 function summaryCard(o,C,s,w,dec,imp,req){
   // headline: warnings a lesson, with the change; one bar split by code (toilet left out); 6-week line
   const parts=[[1,5],[2,3],[3,2],[4,1],[5,0]].map(([i,code])=>({code,n:s.win[i]})), tot=parts.reduce((a,x)=>a+x.n,0)||1;
-  const ch=s.rate-s.prate, fivesPL=s.lessons?s.fives/s.lessons:0;
-  return `<div class="card ${dec?'flag':imp?'good':''}" data-act="openclass" data-c="${C.id}">
+  const ch=s.rate-s.prate, fivesPL=s.lessons?s.fives/s.lessons:0, ser=isSerious(s);
+  return `<div class="card ${ser||dec?'flag':imp?'good':''}" data-act="openclass" data-c="${C.id}">
     ${req?'<span class="req pill gold">Drop-in requested</span>':''}
     <div class="t"><div><h3>${esc(C.code)}</h3><div class="sub">${esc(C.subject)} · ${esc(tname(o.staff))} · ${esc(o.room)}</div></div><span class="sp"></span>${trendPill(s)}</div>
     <div class="row" style="margin:12px 0 8px;align-items:flex-end;gap:16px;flex-wrap:nowrap">
@@ -1240,7 +1271,7 @@ function summaryCard(o,C,s,w,dec,imp,req){
       <span class="sp"></span><div style="text-align:right">${lineSpark(s.weekly,80,28,dec?'var(--bad)':imp?'var(--ok)':'var(--muted)')}<div class="muted" style="font-size:11px">6 weeks</div></div></div>
     <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:#eef0f3" title="Last 3 weeks, 4s and toilet left out">${parts.map(x=>x.n?`<i style="flex:${x.n};background:${cvar(x.code)}"></i>`:'').join('')}</div>
     <div class="row" style="gap:10px;font-size:11.5px;color:var(--muted);margin-top:5px">${parts.map(x=>`<span><b style="color:${cvar(x.code)}">${x.n}</b> ${x.code===5?'5s':x.code===3?'1 warn':x.code===2?'2 warn':x.code===1?'removed':'patrol'}</span>`).join('')}</div>
-    ${w||s.all4>=0.6?`<div class="foot">${w?`<span class="pill red" title="Students whose warnings have risen sharply">${w} to watch</span>`:''}</div>`:''}</div>`;
+    ${w||ser?`<div class="foot">${ser?`<span class="pill bad">${s.serious} removed or patrol</span>`:''}${w?`<span class="pill red" title="Students whose warnings have risen sharply">${w} to watch</span>`:''}</div>`:''}</div>`;
 }
 const cardStyle = ()=>st.cardStyle||'counts';
 function viewNow(){
@@ -1249,18 +1280,19 @@ function viewNow(){
   const requests = Data.dropins().filter(r=>(r.to_staff_id===st.who||(isPool(r)&&r.status==='requested')) && r.status!=='completed' && r.status!=='declined' && r.day===st.day && r.period===st.period);
   const reqCls = new Set(requests.map(r=>r.class_id));
   // order: requested drop-ins, then declining, then by negative rate
-  list.sort((a,b)=>reqCls.has(b.o.cls)-reqCls.has(a.o.cls) || isDeclining(b.s)-isDeclining(a.s) || b.s.rate-a.s.rate);
-  const max = Math.max(4,...list.flatMap(x=>x.s.win));
-  const watch = c=>Data.members(c).filter(s=>{const x=Data.studentStats(s); return x.change>=8&&x.neg>=12;}).length;
+  list.sort((a,b)=>reqCls.has(b.o.cls)-reqCls.has(a.o.cls) || isSerious(b.s)-isSerious(a.s) || isDeclining(b.s)-isDeclining(a.s) || b.s.serious/b.s.lessons-a.s.serious/a.s.lessons || b.s.rate-a.s.rate);
+  const max = Math.max(4,...list.flatMap(x=>x.s.win.slice(0,4))), smax = Math.max(4,...list.flatMap(x=>x.s.win.slice(4)));
+  const watch = c=>Data.members(c).filter(s=>{const x=Data.studentStats(s); return isWatch(x);}).length;
   const cards = list.map(({o,C,s})=>{
     const w=watch(C.id), dec=isDeclining(s), imp=isImproving(s);
     if(cardStyle()==='summary') return summaryCard(o,C,s,w,dec,imp,reqCls.has(C.id));
-    return `<div class="card ${dec?'flag':imp?'good':''}" data-act="openclass" data-c="${C.id}">
+    const ser=isSerious(s);
+    return `<div class="card ${ser||dec?'flag':imp?'good':''}" data-act="openclass" data-c="${C.id}">
       ${reqCls.has(C.id)?'<span class="req pill gold">Drop-in requested</span>':''}
       <div class="t"><div><h3>${esc(C.code)}</h3><div class="sub">${esc(C.subject)} · ${esc(tname(o.staff))} · ${esc(o.room)}</div></div>
       <span class="sp"></span>${lineSpark(s.weekly,64,24,dec?'var(--bad)':imp?'var(--ok)':'var(--muted)')}</div>
-      ${codeBars(s.win,max)}
-      <div class="foot">${trendPill(s)}<span class="muted">${fmt1(s.rate)} warnings a lesson</span>
+      ${codeBars(s.win,max,smax)}
+      <div class="foot">${ser?`<span class="pill bad" title="Removals and patrol calls in 3 weeks">${s.serious} removed or patrol</span>`:''}${trendPill(s)}<span class="muted">${fmt1(s.rate)} warnings a lesson</span>
         ${w?`<span class="sp"></span><span class="pill red" title="Students whose warnings have risen sharply">${w} to watch</span>`:''}</div></div>`;
   }).join('');
   return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())} · ${esc(nowLabel())}</div><h1>Classes happening now</h1></div>
@@ -1316,7 +1348,7 @@ function viewAna(){
   const actsWin = Data.actions().filter(a=>a.d>=15 && (st.role==='hod'?Data.staff(a.staff)&&Data.staff(a.staff).dept===me().dept : !a.student || inScopeStudent(a.student))).length;
   const ch = totals.nw-totals.np;
 
-  const clsRows = classes.filter(x=>x.s.all4<0.6).sort((a,b)=>st.anaT==='decl'?b.s.slope-a.s.slope:a.s.slope-b.s.slope).slice(0,12);
+  const clsRows = classes.filter(x=>!flat4(x.s)).sort((a,b)=>st.anaT==='decl'?b.s.slope-a.s.slope:a.s.slope-b.s.slope).slice(0,12);
   const struggling = teachers.map(x=>({...x, flag:x.s.rate>avg*1.5||x.s.serious>avgSer*1.8})).sort((a,b)=>b.s.rate/avg-a.s.rate/avg).slice(0,10);
   const flat = teachers.slice().sort((a,b)=>b.s.all4-a.s.all4).slice(0,10);
   const stuRows = studs.slice().sort((a,b)=>st.anaS==='decl'?b.x.change-a.x.change:a.x.change-b.x.change).slice(0,12);
@@ -1345,7 +1377,7 @@ function viewAna(){
     <div class="scroll"><table><thead><tr><th>Teacher</th><th>Lessons all 4s</th><th class="n">Lessons</th><th></th></tr></thead><tbody>
     ${flat.map(({T,s})=>`<tr class="click" data-act="openteacher" data-t="${T.id}"><td><b>${esc(T.name)}</b><div class="muted" style="font-size:11.5px">${esc(T.dept)}</div></td>
       <td><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="meter gold" style="flex:1"><i style="width:${s.all4*100}%"></i></div><span class="n" style="width:38px">${Math.round(s.all4*100)}%</span></div></td>
-      <td class="n">${s.lessons}</td><td style="white-space:nowrap">${(r=>r?`<span class="pill ${r.status==='done'?'ok':'grey'}">${r.status==='done'?'✓ Updated':'Reminded '+esc(fmtDate(r.created))}</span>`:s.all4>=0.6?`<button class="btn small" data-act="remind" data-t="${T.id}">Send reminder</button>`:'')(reminded(T.id))}</td></tr>`).join('')}</tbody></table></div></div>
+      <td class="n">${s.lessons}</td><td style="white-space:nowrap">${(r=>r?`<span class="pill ${r.status==='done'?'ok':'grey'}">${r.status==='done'?'✓ Updated':'Reminded '+esc(fmtDate(r.created))}</span>`:flat4(s)?`<button class="btn small" data-act="remind" data-t="${T.id}">Send reminder</button>`:'')(reminded(T.id))}</td></tr>`).join('')}</tbody></table></div></div>
 
    ${st.role==='hod'?`<div class="panel"><div class="ph"><h2>How the department is trending</h2></div>${deptTrend(classes)}</div>`:
    `<div class="panel"><div class="ph"><h2>Students</h2><span class="sp"></span><div class="seg"><button class="${st.anaS==='decl'?'on':''}" data-act="anaS" data-v="decl">Declining</button><button class="${st.anaS==='imp'?'on':''}" data-act="anaS" data-v="imp">Improving</button></div></div>
@@ -1421,15 +1453,17 @@ function openOutcome(o){
     ${oc.fups.length?oc.fups.map((f,i)=>`<div class="fup">
       <select data-ch="ocf" data-i="${i}" data-k="student">${studs.map(x=>`<option value="${x}" ${f.student===x?'selected':''}>${esc(sname(x))}</option>`).join('')}</select>
       <select data-ch="ocf" data-i="${i}" data-k="task">${tasksFor(f.asHod).concat(tasksFor(f.asHod).includes(f.task)?[]:[f.task]).map(t=>`<option ${f.task===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
-      <select data-ch="ocf" data-i="${i}" data-k="to"><optgroup label="Teachers of the student">${teachersOf(f.student).map(t=>`<option value="${t}" ${f.to===t&&!f.asHod?'selected':''}>${esc(tname(t))}</option>`).join('')}</optgroup><optgroup label="Head of department">${[...new Set(Data.classesOf(f.student).map(k=>Data.cls(k).dept))].map(d=>Data.allStaff().find(t=>t.roles.includes('Head of Department')&&t.dept===d)).filter(t=>t&&t.id!==st.who).map(t=>`<option value="hod:${t.id}" ${f.to===t.id&&f.asHod?'selected':''}>${esc(t.name)} · ${esc(t.dept)}</option>`).join('')}</optgroup></select>
+      <select data-ch="ocf" data-i="${i}" data-k="to"><optgroup label="Teachers of the student">${teachersOf(f.student).map(t=>`<option value="${t}" ${f.to===t&&!f.asHod?'selected':''}>${esc(tname(t))}</option>`).join('')}</optgroup><optgroup label="Head of department">${[...new Set(Data.classesOf(f.student).map(k=>Data.cls(k).dept))].map(d=>hodOf(d)).filter(t=>t&&t.id!==st.who).map(t=>`<option value="hod:${t.id}" ${f.to===t.id&&f.asHod?'selected':''}>${esc(t.name)} · ${esc(t.dept)}</option>`).join('')}</optgroup></select>
       <input type="date" data-ch="ocf" data-i="${i}" data-k="due" value="${f.due}">
       <button class="btn small" style="color:var(--bad);padding:4px 8px" data-act="ocdel" data-i="${i}" title="Remove">✕</button></div>`).join('')
       :''}
     <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" data-act="modalclose">Cancel</button>
       <button class="btn primary" data-act="ocsave" ${oc.done.length||oc.note.trim()||oc.fups.length?'':'disabled'}>${oc.kind==='ref'?'Mark dealt with':'Save visit'}${oc.fups.length?` and send ${oc.fups.length} follow-up${oc.fups.length>1?'s':''}`:''}</button></div>`, true);
 }
-const dueIn = n=>{ const d=new Date(Data.todayISO(st.day)+'T12:00'); let k=0; while(k<n){ d.setDate(d.getDate()+1); if(d.getDay()%6) k++; } return d.toISOString().slice(0,10); }; // n working days
-const followDue = ()=>dueIn(Data.settings().followDays||4);
+const isSchoolDay = iso=>{ const w=new Date(iso+'T12:00').getDay(); return w!==0&&w!==6&&!(Data.settings().holidays||[]).some(h=>iso>=h.from&&iso<=(h.to||h.from)); };
+const nextSchoolDay = iso=>{ const d=new Date(iso+'T12:00'); do{ d.setDate(d.getDate()+1); }while(!isSchoolDay(d.toISOString().slice(0,10))); return d.toISOString().slice(0,10); };
+const dueIn = n=>{ let iso=Data.todayISO(st.day); for(let k=0;k<n;k++) iso=nextSchoolDay(iso); return iso; }; // n working days
+const followDue = ()=>dueIn(TH('followDays'));
 function openModal(html,wide){ $('#modal').innerHTML=`<div class="box ${wide?'wide':''}">${html}</div>`; $('#modal').classList.add('on'); }
 function closeModal(){ $('#modal').classList.remove('on'); doneSt={}; oc={}; }
 function openDone(id){
@@ -1514,15 +1548,16 @@ function drawerTeacher(t){
 
 const REG_TASK = 'Update lesson codes on your registers';
 const reminded = t=>Data.delegations().filter(d=>d.to_staff_id===t&&d.task===REG_TASK).sort((a,b)=>b.created.localeCompare(a.created))[0];
+const TH_DEF = {declSlope:0.5, declRel:10, watchChange:8, watchNeg:12, notEntered:60, planBar:1.25, planMeet:3, planHod:5, regDays:2, tutorBehind:50, tutorBehindDay:3, formLimit:5, dropExpire:1, seriousPer:1.5, followDays:4};
 const TASKS_DEF = ['Add details about this','Call home about recent warnings','Restorative conversation before next lesson','Check in at start of next lesson','Positive call home to recognise improvement','Set department detention','Change seating plan'];
 const HOD_TASKS_DEF = ['Speak to the class teacher','Put on subject report','Department detention','Observe the lesson','Consider a set or class move','Department call home'];
-const isHoD = t=>{ const T=Data.staff(t); return !!T&&T.roles.includes('Head of Department'); };
+const isHoD = t=>allHoDs().some(T=>T.id===t);
 const tasksFor = asHod=>asHod?Data.settings().hodTasks:Data.settings().teacherTasks;
 let dlg = {};
 function drawerDelegate(s, c, ref, note){
   const S=Data.student(s);
   const teachers = [...new Set(Data.classesOf(s).filter(k=>st.role!=='hod'||Data.cls(k).dept===me().dept).map(k=>Data.cls(k).teacher))];
-  const F=Data.form(S.form), LLs=Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===S.year);
+  const F=Data.form(S.form), LLs=llOf(S.year);
   const extra=[F&&F.tutor&&['Tutor',F.tutor], LLs&&['Learning Leader',LLs.id]].filter(x=>x&&x[1]!==st.who);
   const worst = Data.classesOf(s).map(k=>({k,n:Data.studentInClass(s,k)})).sort((a,b)=>(b.n[2]+b.n[3]+b.n[4]+b.n[5])-(a.n[2]+a.n[3]+a.n[4]+a.n[5]))[0];
   const defT = c?Data.cls(c).teacher:(worst?Data.cls(worst.k).teacher:teachers[0]);
@@ -1531,7 +1566,7 @@ function drawerDelegate(s, c, ref, note){
   const render=()=>openDrawer(`<div class="dh"><div class="eyebrow">Ask someone to follow up</div><h2>${esc(S.first)} ${esc(S.last)}</h2><div class="muted" style="font-size:13px">${esc(S.form)}</div>${refE?`<div class="where" style="margin-top:8px"><b>About:</b> ${esc(refE.title)} · ${esc(refE.meta)}</div>`:''}</div>
    <div class="db"><div class="panel">
     ${(()=>{ const chip=(t,sub,h)=>`<button class="${dlg.to===t&&!!h===!!dlg.asHod?'on':''}" data-act="dlg" data-k="to" data-v="${t}" ${h?'data-hod="1"':''}>${esc(tname(t))} <span style="opacity:.7">${esc(sub)}</span></button>`;
-      const hods=[...new Set(Data.classesOf(s).map(k=>Data.cls(k).dept))].map(d=>Data.allStaff().find(t=>t.roles.includes('Head of Department')&&t.dept===d)).filter(t=>t&&t.id!==st.who).sort((a,b)=>a.dept.localeCompare(b.dept));
+      const hods=[...new Set(Data.classesOf(s).map(k=>Data.cls(k).dept))].map(d=>hodOf(d)).filter(t=>t&&t.id!==st.who).sort((a,b)=>a.dept.localeCompare(b.dept));
       const listed=new Set([...teachers,...hods.map(t=>t.id),...extra.map(x=>x[1])]);
       return `<h2 style="font-size:14px;margin-bottom:8px">Teachers of the student</h2><div class="chipsel">${teachers.map(t=>{const cls=Data.classesOf(s).find(k=>Data.cls(k).teacher===t); return chip(t,Data.cls(cls).subject);}).join('')}</div>
       <h2 style="font-size:14px;margin:14px 0 8px">Head of department</h2><div class="chipsel">${hods.map(t=>chip(t.id,t.dept,true)).join('')||'<span class="muted">None</span>'}</div>
@@ -1552,16 +1587,16 @@ function drawerQuickLog(s){
    ${raiseRow([s],'quick',`data-s="${s}"`)}
    ${recordBtn('logone',1,`data-s="${s}"`)}</div></div>`);
 }
-const REASONS = ['Group not settling','Specific student','Support with seating plan','Second pair of eyes','Other'];
+const REASONS = ()=>Data.settings().dropReasons;
 let dreq={};
 function drawerDropReq(){
   const L=st.lesson, C=Data.cls(L.cls), sl=Data.staffSlot(st.who,L.day,L.p);
-  const ll = Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===C.year);
-  const hod = Data.allStaff().find(t=>t.roles.includes('Head of Department')&&t.dept===C.dept);
+  const ll = llOf(C.year);
+  const hod = hodOf(C.dept);
   const opts = [ll,hod].filter(Boolean).filter(t=>t.id!==st.who).map(t=>({t, busy:Data.staffSlot(t.id,L.day,L.p)}));
   const seniorsFree = Data.allStaff().filter(t=>t.id!==st.who&&(t.roles.includes('Learning Leader')||t.roles.includes('Head of Department')||t.roles.includes('SLT'))&&!Data.staffSlot(t.id,L.day,L.p)).length;
   const firstFree = opts.find(o=>!o.busy);
-  dreq = {to:firstFree?firstFree.t.id:'pool', reason:REASONS[0], c:C.id, p:L.p, room:sl.room, opts, seniorsFree, studs:[...st.sel].filter(x=>Data.members(C.id).includes(x))};
+  dreq = {to:firstFree?firstFree.t.id:'pool', reason:REASONS()[0], c:C.id, p:L.p, room:sl.room, opts, seniorsFree, studs:[...st.sel].filter(x=>Data.members(C.id).includes(x))};
   const render=()=>openDrawer(`<div class="dh"><div class="eyebrow">Request a drop-in</div><h2>${esc(C.code)} · ${esc(L.day)} ${L.p}</h2><div class="muted" style="font-size:13px">Room ${esc(sl.room)}</div></div>
    <div class="db"><div class="panel">
    <h2 style="font-size:14px;margin-bottom:8px">Ask</h2>
@@ -1574,7 +1609,7 @@ function drawerDropReq(){
    <h2 style="font-size:14px;margin:16px 0 8px">About</h2>
    <div class="chipsel">${dreq.studs.length?dreq.studs.map(x=>`<button class="on" data-act="dreqstu" data-v="${x}">${esc(sname(x))} ✕</button>`).join(''):'<button class="on" disabled>Whole class</button>'}</div>
    <select data-ch="dreqstu" style="margin-top:8px;width:100%"><option value="">Add a student…</option>${Data.members(C.id).filter(x=>!dreq.studs.includes(x)).sort((a,b)=>Data.student(a).last.localeCompare(Data.student(b).last)).map(x=>`<option value="${x}">${esc(sname(x))}</option>`).join('')}</select>
-   <h2 style="font-size:14px;margin:16px 0 8px">Why</h2><div class="chipsel">${REASONS.map(r=>`<button class="${dreq.reason===r?'on':''}" data-act="dreq" data-k="reason" data-v="${r}">${r}</button>`).join('')}</div>
+   <h2 style="font-size:14px;margin:16px 0 8px">Why</h2><div class="chipsel">${REASONS().map(r=>`<button class="${dreq.reason===r?'on':''}" data-act="dreq" data-k="reason" data-v="${r}">${r}</button>`).join('')}</div>
    <textarea data-ch="dreqnote" style="margin-top:12px" placeholder="Anything else (optional)">${esc(dreq.note||'')}</textarea>
    <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn primary" data-act="senddreq">Send request</button></div></div></div>`);
   drawerDropReq.render=render; render();
@@ -1600,6 +1635,8 @@ document.addEventListener('click', e=>{
     case 'period': st.period=v; break;
     case 'yr': st.yr=v; break;
     case 'pday': st.pday=v; break;
+    case 'askall': st.askAll=!st.askAll; break;
+    case 'ttopen': st.ttOpen=!st.ttOpen; break;
     case 'menu': st.menu=!st.menu; renderHeader(); return;
     case 'mockmin': st.mockMin=v==='1'; break;
     case 'vexport': { const sid=st.vs, S=Data.student(sid), E=vaultEntries(sid), cms=Data.comments().filter(c=>c.student===sid&&c.ref);
@@ -1684,7 +1721,7 @@ document.addEventListener('click', e=>{
     case 'visit': Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:null,cls:el.dataset.c,staff:st.who,action:'Drop-in visit',note:''}); toast(`Drop-in visit to ${Data.cls(el.dataset.c).code} logged`); return;
     case 'msgteacher': toast(`In the real tool this opens an email to ${tname(el.dataset.t)}`); return;
     case 'remind': { const t=el.dataset.t;
-      Data.addDelegation({created:Data.todayISO(st.day),from_staff_id:st.who,to_staff_id:t,student_id:'',class_id:'',task:REG_TASK,linked_action:'',due:dueIn(2),
+      Data.addDelegation({created:Data.todayISO(st.day),from_staff_id:st.who,to_staff_id:t,student_id:'',class_id:'',task:REG_TASK,linked_action:'',due:dueIn(TH('regDays')),
         note:`${Math.round(Data.teacherStats(t).all4*100)}% of your lessons in the last 3 weeks have every student on 4. Please update the codes so they show what happened.`});
       toast(`Reminder sent. It's in ${tname(t)}'s “Asked of you” list.`); if($('#drawer').classList.contains('on')) drawerTeacher(t); break; }
     case 'cvopen': convo={id:el.dataset.id}; break;
@@ -1692,7 +1729,8 @@ document.addEventListener('click', e=>{
     case 'cvcancel': convo={}; break;
     case 'cvsave': { const x=Data.shortlist().find(y=>y.shortlist_id===convo.id);
       Data.addConversation({shortlist_id:x.shortlist_id,date:Data.todayISO(st.day),student_id:x.student_id,tutor_id:st.who,topic:convo.topic,outcome:convo.outcome,note:convo.note||'',
-        follow_up:convo.outcome==='Asked to call home'?'Call home':''});
+        follow_up:(Data.settings().taskOutcomes||[]).includes(convo.outcome)?convo.outcome:''});
+      if((Data.settings().taskOutcomes||[]).includes(convo.outcome)) Data.addDelegation({created:Data.todayISO(st.day),from_staff_id:st.who,to_staff_id:st.who,student_id:x.student_id,class_id:'',task:convo.outcome==='Asked to call home'?'Call home (from form time)':convo.outcome,linked_action:'Called home',due:dueIn(1),note:convo.note||''});
       const cvr=Data.conversations().slice(-1)[0]; toast(`Conversation with ${sname(x.student_id)} saved`, ()=>Data.removeConversation(cvr.conversation_id)); convo={}; break; }
     case 'slt': { const x=Data.shortlist().find(y=>y.shortlist_id===el.dataset.id);
       Data.setStatus(x.shortlist_id, x.status==='removed'?(x.decided_on||x.reason==='added_by_ll'?'approved':'pending'):'removed'); break; }
@@ -1700,7 +1738,7 @@ document.addEventListener('click', e=>{
       xs.forEach(x=>Data.setStatus(x.shortlist_id,'approved')); toast(`${xs.length} students sent to tutors for the week of ${fmtDate(nw)}`); break; }
     case 'ccopen': concern={sid:el.dataset.s}; break;
     case 'cccancel': concern={}; break;
-    case 'ccsend': { const S=Data.student(concern.sid), ll=Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===S.year);
+    case 'ccsend': { const S=Data.student(concern.sid), ll=llOf(S.year);
       const cc=Data.addConcern({date:Data.todayISO(st.day), student_id:concern.sid, from:st.who, to:ll?ll.id:'', note:concern.note});
       const x=Data.shortlist().find(y=>y.student_id===concern.sid&&y.for_week===thisWeek()&&y.status==='approved'&&y.tutor_id===st.who);
       const cv=x&&!Data.conversations().some(c=>c.shortlist_id===x.shortlist_id)?Data.addConversation({shortlist_id:x.shortlist_id,date:Data.todayISO(st.day),student_id:x.student_id,tutor_id:st.who,topic:'Concern passed to Learning Leader',outcome:concern.note,note:'',follow_up:''}):null;
@@ -1731,8 +1769,12 @@ document.addEventListener('click', e=>{
     case 'optadd': { const k=el.dataset.k, i=$(`[data-ch="optnew-${k}"]`), val=(i.value||'').trim(); if(!val) return;
       const list=Data.settings()[k]; if(list.includes(val)){ toast('That option is already there'); return; } Data.saveSettings({[k]:list.concat(val)}); toast(`Added “${val}”`); break; }
     case 'optdel': { const k=el.dataset.k, list=Data.settings()[k].slice(), [gone]=list.splice(+el.dataset.i,1);
-      if(!confirm(`Delete “${gone}”? Conversations already logged with it keep it.`)) return; Data.saveSettings({[k]:list}); toast(`Deleted “${gone}”`); break; }
+      if(!confirm(`Delete “${gone}”? Anything already logged with it keeps it.`)) return; Data.saveSettings({[k]:list}); toast(`Deleted “${gone}”`); break; }
     case 'optmove': { const k=el.dataset.k, list=Data.settings()[k].slice(), i=+el.dataset.i, j=i+(+v); [list[i],list[j]]=[list[j],list[i]]; Data.saveSettings({[k]:list}); break; }
+    case 'setsec': st.setSec=v; break;
+    case 'taskout': { const t=Data.settings().taskOutcomes||[]; Data.saveSettings({taskOutcomes:t.includes(v)?t.filter(x=>x!==v):t.concat(v)}); break; }
+    case 'holadd': { const h=(Data.settings().holidays||[]).slice(), d=Data.todayISO(st.day); h.push({from:d,to:d,label:''}); Data.saveSettings({holidays:h}); break; }
+    case 'holdel': { const h=(Data.settings().holidays||[]).slice(), [g]=h.splice(+el.dataset.i,1); if(!confirm(`Delete “${g.label||g.from}”?`)) return; Data.saveSettings({holidays:h}); break; }
     case 'admdel': { const set=Data.settings(); if(!confirm(`Remove ${tname(v)} as an admin?`)) return; Data.saveSettings({admins:set.admins.filter(x=>x!==v)}); break; }
     case 'close': closeDrawer(); return;
     default: return;
@@ -1752,14 +1794,17 @@ document.addEventListener('change', e=>{
   else if(k==='dsel'){ const sid=e.target.dataset.s; e.target.checked?dsel.add(sid):dsel.delete(sid); drawerClass(dselCls); return; }
   else if(k==='dselall'){ dsel = e.target.checked?new Set(Data.members(dselCls)):new Set(); drawerClass(dselCls); return; }
   else if(k==='admin'){ const set=Data.settings(); Data.saveSettings({admins:e.target.checked?set.admins.concat(st.who):set.admins.filter(x=>x!==st.who)}); }
-  else if(k==='followDays'){ const v=parseInt(e.target.value); if(v>0) Data.saveSettings({followDays:v}); }
+  else if(k==='th'){ const v=parseFloat(e.target.value); if(!(v>=0)) return; const key=e.target.dataset.k; if(key==='followDays') return Data.saveSettings({followDays:v}); Data.saveSettings({th:Object.assign({},Data.settings().th,{[key]:v})}); }
+  else if(k==='optren'){ const key=e.target.dataset.k, list=Data.settings()[key].slice(), i=+e.target.dataset.i, val=e.target.value.trim(); if(!val){ e.target.value=list[i]; return; } const old=list[i]; list[i]=val; const up={[key]:list}; if(key==='outcomes') up.taskOutcomes=(Data.settings().taskOutcomes||[]).map(x=>x===old?val:x); Data.saveSettings(up); toast('Renamed'); }
+  else if(k==='hol'){ const h=(Data.settings().holidays||[]).slice(), i=+e.target.dataset.i; h[i]=Object.assign({},h[i],{[e.target.dataset.k]:e.target.value}); if(h[i].to<h[i].from) h[i].to=h[i].from; Data.saveSettings({holidays:h}); }
+  else if(k==='llset'){ Data.saveSettings({llYear:Object.assign({},Data.settings().llYear,{[e.target.dataset.k]:e.target.value})}); toast('Saved'); }
+  else if(k==='hodset'){ Data.saveSettings({hodDept:Object.assign({},Data.settings().hodDept,{[e.target.dataset.k]:e.target.value})}); toast('Saved'); }
   else if(k==='dlgto'){ if(e.target.value){ dlg.to=e.target.value; dlg.asHod=false; if(!tasksFor(false).includes(dlg.task)) dlg.task=tasksFor(false)[0]; drawerDelegate.render(); } }
-  else if(k==='vq'){ st.vq=e.target.value; const l=$('#vlist'); if(l) l.innerHTML=vaultList(); }
   else if(k==='dreqstu'){ if(e.target.value){ dreq.studs.push(e.target.value); drawerDropReq.render(); } }
   else if(k==='ruleImp'){ Data.saveSettings({rule:Object.assign(Data.settings().rule,{improving:e.target.checked})}); }
   else if(k==='rule'){ const v=parseFloat(e.target.value); if(!(v>0)) return; Data.saveSettings({rule:Object.assign(Data.settings().rule,{[e.target.dataset.k]:v})}); }
   else if(k==='admadd'){ if(!e.target.value) return; Data.saveSettings({admins:Data.settings().admins.concat(e.target.value)}); }
-  else if(k==='tladd'){ const sId=e.target.value; if(!sId) return; const S=Data.student(sId), F=Data.form(S.form), ll=Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===S.year), t=Data.studentStats(sId);
+  else if(k==='tladd'){ const sId=e.target.value; if(!sId) return; const S=Data.student(sId), F=Data.form(S.form), ll=llOf(S.year), t=Data.studentStats(sId);
     Data.addToShortlist({for_week:nextWeek(),student_id:sId,year:String(S.year),form:S.form,tutor_id:F.tutor,learning_leader_id:ll?ll.id:'',negatives_last_week:t.weeklyNeg[5],change:0,status:nextWeekPending(S.form)?'pending':'approved'});
     toast(`${sname(sId)} added to ${S.form}'s list`); }
   else return;
@@ -1778,7 +1823,7 @@ document.addEventListener('input', e=>{
   else if(k==='ccnote'){ concern.note=e.target.value; const b=$('[data-act=ccsend]'); if(b) b.disabled=!concern.note.trim(); }
   else if(k==='q'){ st.q=e.target.value; clearTimeout(window._qt); window._qt=setTimeout(()=>{ const pos=e.target.selectionStart; render(); const i=$('[data-ch=q]'); if(i){ i.focus(); i.setSelectionRange(pos,pos);} },180); }
 });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeDrawer(); closeModal(); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeDrawer(); closeModal(); } if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.enter){ e.preventDefault(); const b=$(`[data-act="${e.target.dataset.enter}"][data-k="${e.target.dataset.k}"]`); if(b) b.click(); } });
 render();
 </script>
 </body>
