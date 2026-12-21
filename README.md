@@ -24,5 +24,6 @@ instead of the browser.
 - **Change** = last 3 weeks against the 3 weeks before.
 - **Class trend** = slope of warnings per lesson over 6 weeks, so one bad week doesn't flag a class.
 - **Registers not changed** = share of lessons where every student stayed on 4.
-- **Tutor list** = students with 6 or more warnings last week, or up by 3 or more on the week before (from `dummy-data/meta.json`). The Learning Leader approves each week's list before tutors see it.
+- **Tutor list** = by default students with 6 or more warnings last week, up by 3 or more (and doubled) on the 2 weeks before, or improving (down by 3 or more and halved). Admins change the codes and numbers in **Settings**; lists still waiting for approval update straight away. The Learning Leader approves each week's list before tutors see it.
+- **Settings** (admins only; tick **Admin** in the demo bar to try it): form-time topic and outcome options, tutor list rule, admins.
 - Attendance and patrol are handled by other teams and are out of scope.
