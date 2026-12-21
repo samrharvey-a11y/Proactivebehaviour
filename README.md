@@ -32,4 +32,6 @@ instead of the browser.
 - **Class cards**: Counts (bars per code) or Summary (warnings per lesson, change, 5s per lesson, one stacked bar, 6-week line).
 - **SLT**: Overview tab first (headline numbers, by year and by department, classes getting worse fastest, students rising most). **Staff actions** replaces Tutor lists for SLT: tutors' conversations done this week, Learning Leaders and Heads of department (drop-ins answered and recorded, tutor lists approved, concerns waiting, actions logged) and everyone's overdue follow-ups, furthest behind first.
 - **Student panel** opens with what's been done: actions logged, follow-ups asked for (open, late, done) and concerns.
+- **Teacher page**: Asked of you sits at the top as cards. Recently logged is ordered by when it was logged. The note box is always open. Drop-in requests can name students (selected students are added automatically).
+- **Design rule (Sam)**: no explanatory text on pages. If a screen needs instructions, the design needs fixing.
 - Attendance and patrol are handled by other teams and are out of scope.
