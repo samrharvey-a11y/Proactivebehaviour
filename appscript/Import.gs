@@ -143,8 +143,9 @@ function nightlyImport_(manual) {
     const inApp = new Set(got.students.map(r => r.student_id));
     got.codes = got.codes.filter(r => inApp.has(r.student_id));
     if (got.lessons) got.lessons = got.lessons.filter(r => inYears_(r.class_id));
+    // attendance marks that aren't behaviour codes (I, B, M, …) are skipped, not fatal
     const bad = [...new Set(got.codes.map(r => r.code).filter(c => !CODE_LIST.includes(c)))];
-    if (bad.length) throw new Error('Codes file has codes the app doesn\'t know: ' + bad.slice(0, 5).join(', ') + '.');
+    if (bad.length) { got.codes = got.codes.filter(r => CODE_LIST.includes(r.code)); warnings.push('skipped marks that aren\'t behaviour codes: ' + bad.slice(0, 8).join(', ')); }
     const allCodes = got.codes;
     got.codes = allCodes.filter(r => r.code !== '4');
     const last = Number(p.getProperty('LAST_CODES_ROWS') || 0);

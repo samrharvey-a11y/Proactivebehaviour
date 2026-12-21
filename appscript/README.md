@@ -77,10 +77,13 @@ let
         {"id", each Text.From(_), type text}, {"year", each Text.From(_), type text}, {"date", each Date.From(_), type date},
         {"period", each Text.From(_), type text}, {"class", each Text.From(_), type text},
         {"lesson code", each Text.Upper(Text.Trim(Text.From(_ ?? ""))), type text}}),
-    Years7to11 = Table.SelectRows(Typed, each List.Contains({"7", "8", "9", "10", "11"}, Text.Select([year] ?? "", {"0".."9"})))
+    Years7to11 = Table.SelectRows(Typed, each List.Contains({"7", "8", "9", "10", "11"}, Text.Select([year] ?? "", {"0".."9"}))),
+    BehaviourOnly = Table.SelectRows(Years7to11, each List.Contains({"6", "5", "4", "3", "2", "1", "0", "L", "N"}, [lesson code]))
 in
-    Years7to11
+    BehaviourOnly
 ```
+The last step drops attendance marks (I, B, M and so on), so lessons count only students who were there. If the app is ever sent other marks it skips them and says so in Settings → Data import.
+
 **Codes** (every code except 4):
 ```
 let
