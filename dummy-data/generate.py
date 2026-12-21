@@ -46,6 +46,8 @@ CODES = [
     {"code": 2, "label": "Two warnings", "kind": "negative"},
     {"code": 1, "label": "Three warnings, removed", "kind": "negative"},
     {"code": 0, "label": "Patrol called", "kind": "negative"},
+    {"code": "L", "label": "Late", "kind": "attendance"},
+    {"code": "N", "label": "Not in lesson (skipped)", "kind": "attendance"},
 ]
 ACTION_TYPES = ["Called home", "Seating plan changed", "Detention set", "Restorative conversation",
                 "Praise postcard", "Positive call home", "Moved within room", "Emailed parent",
@@ -86,7 +88,7 @@ ROOM_PREFIX = {"English": "E", "Maths": "M", "Science": "S", "Humanities": "H", 
 YEARS = [7, 8, 9, 10, 11]
 # Double lessons: same class in two back-to-back periods on one day. Synergy only takes ONE register code
 # for a double and copies it into both periods, so each warning appears twice in the import.
-DOUBLE_PAIRS = [("P1", "P2"), ("P2", "P3"), ("P4", "P5")]   # not across lunch
+DOUBLE_PAIRS = [("P2", "P3"), ("P4", "P5")]   # the only doubles Rainford runs (Sam, 21 Dec)
 DOUBLES = {"Science": {7, 8, 9, 10, 11}, "PE": {7, 8, 9, 10, 11}, "English": {10, 11}}  # one double a week
 FORM_LETTERS = "RAINFOPDHS"  # 10 forms per year, e.g. 7R, 7A ... (P replaces the second R; same sort order)
 STUDENTS_PER_FORM = 30
@@ -117,6 +119,7 @@ for y in YEARS:
 # ---------------------------------------------------------------- classes
 # Two bands per year (5 forms each). Each band has its own weekly grid.
 classes, enrol = [], []
+rng = random.Random(SEED + 10)   # own stream: timetable
 grids = {}  # (year, band) -> {subject: [slots]}
 dept_load = {}  # (dept, slot) -> classes running at once; balanced so staffing stays realistic
 for y in YEARS:
@@ -161,6 +164,7 @@ for y in YEARS:
                     enrol.append({"class_id": cid, "student_id": s["student_id"]})
 
 # ---------------------------------------------------------------- staff + teacher assignment
+rng = random.Random(SEED + 20)   # own stream: staff, roles, teacher styles
 staff = []
 def new_staff(dept, role="Teacher", subject=None):
     f, l = person()
@@ -219,6 +223,18 @@ for c in classes:
     c["_base"] = rng.uniform(0.8, 1.25)
 
 # ---------------------------------------------------------------- lesson code simulation
+# L / N propensities (own stream). Most students are never late or missing; a few are often.
+arng = random.Random(SEED + 40)
+for s in students:
+    r = arng.random()
+    s["_late"] = 0.0015 if r < 0.72 else 0.008 if r < 0.93 else 0.03 * arng.uniform(0.6, 1.6)
+    r = arng.random()
+    s["_skip"] = 0.0 if r < 0.93 else 0.002 if r < 0.98 else 0.015 * arng.uniform(0.6, 1.6)
+    if s["_profile"] == "concern":
+        s["_late"] *= 2; s["_skip"] = max(s["_skip"], 0.003)
+LATE_PERIOD = {"P1": 2.0, "P2": 0.6, "P3": 1.0, "P4": 1.6, "P5": 0.9}   # after form and after lunch worst
+SKIP_PERIOD = {"P1": 0.8, "P2": 0.8, "P3": 1.0, "P4": 1.3, "P5": 1.5}
+rng = random.Random(SEED + 30)   # own stream: lesson codes and everything after
 stu = {s["student_id"]: s for s in students}
 tch = {t["staff_id"]: t for t in staff}
 class_students = {}
@@ -252,7 +268,7 @@ for di, day in enumerate(DAYS):
                 lesson_summary.append({"lesson_id": lesson_id, "date": day.isoformat(), "day": dname, "period": sp,
                                        "class_id": c["class_id"], "staff_id": t["staff_id"], "room": c["room"],
                                        "students": len(class_students[c["class_id"]]),
-                                       **{f"n{k}": counts[k] for k in (6, 5, 4, 3, 2, 1, 0)},
+                                       **{f"n{k}": counts[k] for k in (6, 5, 4, 3, 2, 1, 0, "L", "N")},
                                        "all_fours": counts[4] == len(class_students[c["class_id"]]),
                                        "raw_window": day >= RAW_FROM, "double_part": 2, "double_with": first_id})
                 continue
@@ -269,7 +285,7 @@ for di, day in enumerate(DAYS):
             # teachers who don't change codes: leave everyone on 4
             skip = style == "never_changes_codes" or (style == "rarely_changes_codes" and rng.random() < 0.8) \
                    or rng.random() < 0.04  # everyone forgets sometimes
-            counts = {k: 0 for k in range(7)}
+            counts = {k: 0 for k in (6, 5, 4, 3, 2, 1, 0, "L", "N")}
             changed_late = rng.random() < 0.12
             rows_this = []
             # a double's register is taken at the end of the double
@@ -281,9 +297,13 @@ for di, day in enumerate(DAYS):
                 if s["_profile"] == "improving": p *= 1.5 - 1.3 * progress
                 p_neg = min(0.85, p * mult)
                 p_pos = (0.22 if style == "generous_5s" else 0.07) * (1.3 - min(p, 0.6))
-                r = rng.random()
+                r = rng.random(); ra = arng.random()
                 if skip:
                     code = 4
+                elif ra < s["_skip"] * SKIP_PERIOD[sp]:
+                    code = "N"
+                elif ra < s["_skip"] * SKIP_PERIOD[sp] + s["_late"] * LATE_PERIOD[sp]:
+                    code = "L"
                 elif r < 0.015:
                     code = 6
                 elif r < 0.015 + p_neg:
@@ -312,7 +332,7 @@ for di, day in enumerate(DAYS):
             lesson_summary.append({"lesson_id": lesson_id, "date": day.isoformat(), "day": dname, "period": sp,
                                    "class_id": c["class_id"], "staff_id": t["staff_id"], "room": c["room"],
                                    "students": len(class_students[c["class_id"]]),
-                                   **{f"n{k}": counts[k] for k in (6, 5, 4, 3, 2, 1, 0)},
+                                   **{f"n{k}": counts[k] for k in (6, 5, 4, 3, 2, 1, 0, "L", "N")},
                                    "all_fours": counts[4] == len(class_students[c["class_id"]]),
                                    "raw_window": day >= RAW_FROM, "double_part": dpart, "double_with": ""})
             if dpart == 1:
@@ -457,6 +477,31 @@ for i, based_on in enumerate(week_starts):
                                                    "Things difficult at home, passed on to LL."]),
                               "follow_up": "Learning Leader" if "Learning Leader" in outcome else "Call home" if "call home" in outcome else ""})
 
+# ---------------------------------------------------------------- student + parent contacts (clearly fake)
+# Emails use the reserved example.com domain; phones use Ofcom's drama range 07700 900000-900999.
+krng = random.Random(SEED + 50)
+contacts = []
+PARENT_FIRST = ("Sarah Claire Lisa Emma Rachel Joanne Nicola Gemma Kelly Laura Amy Helen Paul Mark Lee "
+                "Darren Craig Gary Andrew Steven Jonathan Daniel Michael Imran Tariq Anita Agnieszka Tomasz").split()
+for s in students:
+    p1_last = s["last_name"] if krng.random() < 0.8 else krng.choice(LAST)
+    p1 = (krng.choice(["Mrs", "Ms", "Mr", "Miss"]), krng.choice(PARENT_FIRST), p1_last)
+    has2 = krng.random() < 0.55
+    p2 = (krng.choice(["Mr", "Mrs", "Ms"]), krng.choice(PARENT_FIRST), s["last_name"] if krng.random() < 0.7 else krng.choice(LAST)) if has2 else None
+    def mail(fn, ln): return f"{fn}.{ln}{krng.randint(1, 99)}@example.com".lower()
+    def phone(): return f"07700 900{krng.randint(0, 999):03d}"
+    contacts.append({
+        "student_id": s["student_id"], "student_name": f'{s["first_name"]} {s["last_name"]}', "year": s["year"], "form": s["form"],
+        "student_email": f'{s["first_name"][0]}{s["last_name"]}{s["student_id"][1:]}@students.example.com'.lower(),
+        "parent1_title": p1[0], "parent1_first_name": p1[1], "parent1_last_name": p1[2],
+        "parent1_relationship": {"Mrs": "Mother", "Ms": "Mother", "Miss": "Mother", "Mr": "Father"}[p1[0]] if krng.random() < 0.92 else "Carer",
+        "parent1_email": mail(p1[1], p1[2]), "parent1_mobile": phone(),
+        "parent1_salutation": f"{p1[0]} {p1[2]}",
+        "parent2_title": p2[0] if p2 else "", "parent2_first_name": p2[1] if p2 else "", "parent2_last_name": p2[2] if p2 else "",
+        "parent2_email": mail(p2[1], p2[2]) if p2 and krng.random() < 0.8 else "", "parent2_mobile": phone() if p2 else "",
+        "priority_contact": 1, "lives_with": "Both" if has2 and krng.random() < 0.7 else "Parent 1",
+    })
+
 # ---------------------------------------------------------------- write
 def write_csv(name, rows, fields=None):
     fields = fields or [k for k in rows[0] if not k.startswith("_")]
@@ -480,11 +525,12 @@ write_csv("periods.csv", PERIODS)
 write_csv("lesson_codes_raw.csv", raw_codes)
 write_csv("lesson_summary.csv", lesson_summary)
 write_csv("weekly_code_counts.csv", [{"week_start": k[0], "student_id": k[1], "class_id": k[2], "code": k[3], "count": v}
-                                     for k, v in sorted(weekly.items())])
+                                     for k, v in sorted(weekly.items(), key=lambda kv: (kv[0][:3], str(kv[0][3])))])
 write_csv("actions.csv", actions)
 write_csv("delegations.csv", delegations)
 write_csv("dropin_requests.csv", dropins)
 write_csv("forms.csv", forms_out)
+write_csv("contacts.csv", contacts)
 write_csv("tutor_shortlist.csv", shortlist)
 write_csv("tutor_conversations.csv", conversations)
 

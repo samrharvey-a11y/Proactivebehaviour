@@ -71,6 +71,16 @@
    "code": 0,
    "label": "Patrol called",
    "kind": "negative"
+  },
+  {
+   "code": "L",
+   "label": "Late",
+   "kind": "attendance"
+  },
+  {
+   "code": "N",
+   "label": "Not in lesson (skipped)",
+   "kind": "attendance"
   }
  ],
  "action_types": [
@@ -159,10 +169,6 @@
   "rising_ratio": 2.0
  },
  "double_pairs": [
-  [
-   "P1",
-   "P2"
-  ],
   [
    "P2",
    "P3"

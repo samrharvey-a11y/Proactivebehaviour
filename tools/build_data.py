@@ -40,17 +40,29 @@ timetable = [[num(r['class_id']), r['day'], r['period'], r['staff_id'], r['room'
 
 # per lesson: day, period, class, staff, n6 n5 n4 n3 n2 n1 n0, all4
 lessons = [[day_idx[r['date']], p_idx[r['period']], num(r['class_id']), r['staff_id'],
-            *[int(r['n' + str(c)]) for c in (6, 5, 4, 3, 2, 1, 0)], 1 if r['all_fours'] == 'True' else 0]
+            *[int(r['n' + str(c)]) for c in (6, 5, 4, 3, 2, 1, 0)], 1 if r['all_fours'] == 'True' else 0,
+            int(r.get('nL') or 0), int(r.get('nN') or 0)]
            for r in rows('lesson_summary.csv')]
 
 # raw codes (last 3 weeks, non-4): day, period, class, student, code
-raw = [[day_idx[r['date']], p_idx[r['period']], num(r['class_id']), num(r['student_id']), int(r['code'])]
-       for r in rows('lesson_codes_raw.csv')]
+# L (late) and N (not in lesson) share the register column but are not behaviour: kept apart
+raw, att = [], []
+for r in rows('lesson_codes_raw.csv'):
+    row = [day_idx[r['date']], p_idx[r['period']], num(r['class_id']), num(r['student_id'])]
+    (att if r['code'] in ('L', 'N') else raw).append(row + [r['code'] if r['code'] in ('L', 'N') else int(r['code'])])
 
 # older weeks rolled up: week index, student, class, code, count
 w_idx = {days[i]: i // 5 for i in range(0, len(days), 5)}
-weekly = [[w_idx[r['week_start']], num(r['student_id']), num(r['class_id']), int(r['code']), int(r['count'])]
-          for r in rows('weekly_code_counts.csv')]
+weekly, att_weekly = [], []
+for r in rows('weekly_code_counts.csv'):
+    row = [w_idx[r['week_start']], num(r['student_id']), num(r['class_id'])]
+    if r['code'] in ('L', 'N'): att_weekly.append(row + [r['code'], int(r['count'])])
+    else: weekly.append(row + [int(r['code']), int(r['count'])])
+
+# student and parent contacts (admin imports these in the real tool)
+CF = ['student_id', 'student_email', 'parent1_salutation', 'parent1_title', 'parent1_first_name', 'parent1_last_name', 'parent1_relationship',
+      'parent1_email', 'parent1_mobile', 'parent2_title', 'parent2_first_name', 'parent2_last_name', 'parent2_email', 'parent2_mobile', 'priority_contact']
+contacts = [[r.get(k, '') for k in CF] for r in rows('contacts.csv')] if os.path.exists(os.path.join(src, 'contacts.csv')) else []
 
 actions = [[r['action_id'], day_idx.get(r['date'], -1), r['period'], num(r['student_id']) if r['student_id'] else 0,
             num(r['class_id']) if r['class_id'] else 0, r['staff_id'], r['action'], r['note']]
@@ -65,7 +77,7 @@ data = dict(meta=dict(now=meta['mock_now'], days=days, periods=meta['periods'], 
                       actionTypes=meta['action_types'], departments=meta['departments'], years=meta['years'],
                       shortlistRule=meta.get('tutor_shortlist_rule'), nextTerm=meta.get('next_term_starts')),
             staff=staff, students=students, classes=classes, members=members, timetable=timetable,
-            lessons=lessons, raw=raw, weekly=weekly, actions=actions, delegations=delegations, dropins=dropins,
+            lessons=lessons, raw=raw, weekly=weekly, att=att, attWeekly=att_weekly, contactFields=CF, contacts=contacts, actions=actions, delegations=delegations, dropins=dropins,
             forms=forms, shortlist=shortlist, conversations=conversations)
 
 with open(out, 'w', encoding='utf-8') as f:

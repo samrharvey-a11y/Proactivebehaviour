@@ -1,334 +1,370 @@
 {
  "note": "Hidden patterns built into the simulation, so you can check the analytics find them. Not for the UI.",
  "teachers": {
-  "T007": {
-   "name": "Dr Mather",
-   "style": "struggling",
-   "department": "Science"
-  },
   "T015": {
-   "name": "Mrs Nowak",
-   "style": "rarely_changes_codes",
-   "department": "Humanities"
-  },
-  "T018": {
-   "name": "Dr Halliwell",
+   "name": "Miss Silva",
    "style": "improving_teacher",
    "department": "Maths"
   },
-  "T023": {
-   "name": "Mr Kershaw",
-   "style": "never_changes_codes",
-   "department": "Science"
-  },
-  "T028": {
-   "name": "Mrs Eccles",
-   "style": "rarely_changes_codes",
-   "department": "PE"
-  },
-  "T043": {
-   "name": "Miss Fairclough",
-   "style": "generous_5s",
-   "department": "Science"
-  },
-  "T045": {
-   "name": "Dr Barker",
+  "T016": {
+   "name": "Dr Gaskell",
    "style": "struggling",
-   "department": "MFL"
+   "department": "Science"
+  },
+  "T023": {
+   "name": "Mr Barker",
+   "style": "generous_5s",
+   "department": "Humanities"
+  },
+  "T026": {
+   "name": "Miss Ogden",
+   "style": "strict",
+   "department": "Maths"
+  },
+  "T029": {
+   "name": "Ms Hargreaves",
+   "style": "rarely_changes_codes",
+   "department": "Maths"
+  },
+  "T034": {
+   "name": "Dr Jolly",
+   "style": "never_changes_codes",
+   "department": "Maths"
+  },
+  "T040": {
+   "name": "Ms Lathom",
+   "style": "struggling",
+   "department": "Humanities"
   },
   "T046": {
-   "name": "Dr Leigh",
+   "name": "Dr Platt",
    "style": "never_changes_codes",
    "department": "Science"
   },
-  "T049": {
-   "name": "Miss Okafor",
-   "style": "generous_5s",
-   "department": "Maths"
-  },
-  "T063": {
-   "name": "Ms Riley",
-   "style": "strict",
-   "department": "Maths"
-  },
-  "T067": {
-   "name": "Mrs Lowe",
-   "style": "generous_5s",
+  "T048": {
+   "name": "Ms Nuttall",
+   "style": "rarely_changes_codes",
    "department": "English"
   },
-  "T068": {
-   "name": "Miss Patel",
+  "T051": {
+   "name": "Dr Howarth",
+   "style": "generous_5s",
+   "department": "Maths"
+  },
+  "T055": {
+   "name": "Mr Eccles",
    "style": "strict",
-   "department": "PE"
+   "department": "Humanities"
+  },
+  "T064": {
+   "name": "Miss Whittle",
+   "style": "generous_5s",
+   "department": "MFL"
   }
  },
  "classes": {
-  "C0006": {
-   "code": "7X/Ma1",
-   "trend": "declining"
+  "C0002": {
+   "code": "7X/En2",
+   "trend": "improving"
   },
   "C0008": {
    "code": "7X/Ma3",
-   "trend": "declining"
-  },
-  "C0024": {
-   "code": "7N/Gg",
-   "trend": "declining"
-  },
-  "C0031": {
-   "code": "7A/Cp",
    "trend": "improving"
   },
-  "C0039": {
-   "code": "7N/Ar",
+  "C0022": {
+   "code": "7F/Gg",
+   "trend": "improving"
+  },
+  "C0033": {
+   "code": "7I/Cp",
+   "trend": "improving"
+  },
+  "C0051": {
+   "code": "7A/RE",
    "trend": "declining"
   },
-  "C0062": {
-   "code": "7Y/En2",
-   "trend": "declining"
+  "C0057": {
+   "code": "7F/Dr",
+   "trend": "improving"
   },
-  "C0070": {
-   "code": "7Y/Ma5",
+  "C0075": {
+   "code": "7Y/Sc5",
    "trend": "declining"
   },
   "C0077": {
    "code": "7H/Hi",
    "trend": "declining"
   },
-  "C0087": {
-   "code": "7H/Fr",
+  "C0081": {
+   "code": "7D/Gg",
+   "trend": "improving"
+  },
+  "C0092": {
+   "code": "7H/Cp",
    "trend": "declining"
+  },
+  "C0095": {
+   "code": "7S/Cp",
+   "trend": "improving"
   },
   "C0096": {
    "code": "7D/Ar",
    "trend": "declining"
   },
-  "C0100": {
-   "code": "7S/Ar",
-   "trend": "improving"
-  },
-  "C0106": {
-   "code": "7D/PE",
+  "C0099": {
+   "code": "7P/Ar",
    "trend": "declining"
   },
-  "C0114": {
-   "code": "7P/RE",
+  "C0113": {
+   "code": "7O/RE",
    "trend": "declining"
   },
-  "C0130": {
-   "code": "8X/Ma5",
+  "C0119": {
+   "code": "7P/Dr",
    "trend": "improving"
   },
-  "C0136": {
-   "code": "8A/Hi",
+  "C0122": {
+   "code": "8X/En2",
+   "trend": "improving"
+  },
+  "C0124": {
+   "code": "8X/En4",
    "trend": "declining"
   },
-  "C0149": {
-   "code": "8N/Fr",
+  "C0137": {
+   "code": "8F/Hi",
+   "trend": "improving"
+  },
+  "C0141": {
+   "code": "8A/Gg",
+   "trend": "improving"
+  },
+  "C0143": {
+   "code": "8I/Gg",
    "trend": "declining"
   },
-  "C0155": {
-   "code": "8R/Cp",
+  "C0146": {
+   "code": "8A/Fr",
+   "trend": "improving"
+  },
+  "C0147": {
+   "code": "8F/Fr",
    "trend": "declining"
   },
-  "C0174": {
-   "code": "8N/RE",
+  "C0148": {
+   "code": "8I/Fr",
    "trend": "declining"
   },
-  "C0179": {
-   "code": "8N/Dr",
+  "C0151": {
+   "code": "8A/Cp",
    "trend": "improving"
   },
-  "C0190": {
-   "code": "8Y/Ma5",
-   "trend": "improving"
-  },
-  "C0191": {
-   "code": "8Y/Sc1",
-   "trend": "improving"
-  },
-  "C0201": {
-   "code": "8D/Gg",
+  "C0156": {
+   "code": "8A/Ar",
    "trend": "declining"
   },
-  "C0210": {
-   "code": "8S/Fr",
-   "trend": "improving"
-  },
-  "C0213": {
-   "code": "8O/Cp",
-   "trend": "improving"
-  },
-  "C0224": {
-   "code": "8P/Mu",
-   "trend": "improving"
-  },
-  "C0246": {
-   "code": "9X/Ma1",
+  "C0162": {
+   "code": "8F/Mu",
    "trend": "declining"
   },
-  "C0264": {
-   "code": "9N/Gg",
+  "C0167": {
+   "code": "8F/PE",
+   "trend": "improving"
+  },
+  "C0183": {
+   "code": "8Y/En3",
+   "trend": "declining"
+  },
+  "C0212": {
+   "code": "8H/Cp",
+   "trend": "declining"
+  },
+  "C0214": {
+   "code": "8P/Cp",
+   "trend": "declining"
+  },
+  "C0220": {
+   "code": "8S/Ar",
+   "trend": "improving"
+  },
+  "C0234": {
+   "code": "8P/RE",
+   "trend": "declining"
+  },
+  "C0244": {
+   "code": "9X/En4",
+   "trend": "declining"
+  },
+  "C0245": {
+   "code": "9X/En5",
+   "trend": "improving"
+  },
+  "C0256": {
+   "code": "9A/Hi",
+   "trend": "improving"
+  },
+  "C0257": {
+   "code": "9F/Hi",
+   "trend": "declining"
+  },
+  "C0272": {
+   "code": "9F/Cp",
+   "trend": "declining"
+  },
+  "C0283": {
+   "code": "9I/Mu",
    "trend": "declining"
   },
   "C0293": {
    "code": "9I/RE",
+   "trend": "improving"
+  },
+  "C0304": {
+   "code": "9Y/En4",
    "trend": "declining"
   },
-  "C0296": {
-   "code": "9A/Dr",
+  "C0312": {
+   "code": "9Y/Sc2",
    "trend": "improving"
   },
-  "C0299": {
-   "code": "9N/Dr",
-   "trend": "improving"
-  },
-  "C0309": {
-   "code": "9Y/Ma4",
-   "trend": "improving"
-  },
-  "C0315": {
-   "code": "9Y/Sc5",
-   "trend": "improving"
-  },
-  "C0316": {
-   "code": "9D/Hi",
+  "C0318": {
+   "code": "9O/Hi",
    "trend": "declining"
   },
-  "C0321": {
-   "code": "9D/Gg",
-   "trend": "improving"
-  },
-  "C0329": {
-   "code": "9P/Fr",
-   "trend": "improving"
-  },
-  "C0338": {
-   "code": "9O/Ar",
+  "C0333": {
+   "code": "9O/Cp",
    "trend": "declining"
   },
-  "C0354": {
-   "code": "9P/RE",
-   "trend": "improving"
-  },
-  "C0355": {
-   "code": "9S/RE",
-   "trend": "improving"
-  },
-  "C0360": {
-   "code": "9S/Dr",
+  "C0344": {
+   "code": "9P/Mu",
    "trend": "declining"
   },
-  "C0364": {
-   "code": "10X/En4",
-   "trend": "declining"
-  },
-  "C0374": {
-   "code": "10X/Sc4",
-   "trend": "declining"
-  },
-  "C0380": {
-   "code": "10R/Hi",
+  "C0352": {
+   "code": "9H/RE",
    "trend": "improving"
   },
-  "C0408": {
-   "code": "10I/PE",
+  "C0358": {
+   "code": "9O/Dr",
    "trend": "declining"
   },
-  "C0409": {
-   "code": "10N/PE",
+  "C0361": {
+   "code": "10X/En1",
+   "trend": "improving"
+  },
+  "C0373": {
+   "code": "10X/Sc3",
+   "trend": "improving"
+  },
+  "C0386": {
+   "code": "10A/Fr",
    "trend": "declining"
   },
-  "C0416": {
-   "code": "10A/Dr",
-   "trend": "improving"
-  },
-  "C0423": {
-   "code": "10Y/En3",
-   "trend": "improving"
-  },
-  "C0428": {
-   "code": "10Y/Ma3",
+  "C0427": {
+   "code": "10Y/Ma2",
    "trend": "declining"
   },
   "C0430": {
    "code": "10Y/Ma5",
    "trend": "improving"
   },
-  "C0444": {
-   "code": "10P/Gg",
-   "trend": "improving"
-  },
-  "C0449": {
-   "code": "10P/Fr",
-   "trend": "improving"
-  },
-  "C0450": {
-   "code": "10S/Fr",
-   "trend": "improving"
-  },
-  "C0467": {
-   "code": "10H/PE",
+  "C0437": {
+   "code": "10H/Hi",
    "trend": "declining"
+  },
+  "C0438": {
+   "code": "10O/Hi",
+   "trend": "improving"
+  },
+  "C0441": {
+   "code": "10D/Gg",
+   "trend": "improving"
+  },
+  "C0452": {
+   "code": "10H/Cp",
+   "trend": "improving"
+  },
+  "C0464": {
+   "code": "10P/Mu",
+   "trend": "declining"
+  },
+  "C0465": {
+   "code": "10S/Mu",
+   "trend": "declining"
+  },
+  "C0471": {
+   "code": "10D/RE",
+   "trend": "improving"
   },
   "C0473": {
    "code": "10O/RE",
-   "trend": "improving"
-  },
-  "C0477": {
-   "code": "10H/Dr",
    "trend": "declining"
   },
-  "C0482": {
-   "code": "11X/En2",
+  "C0474": {
+   "code": "10P/RE",
+   "trend": "declining"
+  },
+  "C0484": {
+   "code": "11X/En4",
+   "trend": "improving"
+  },
+  "C0487": {
+   "code": "11X/Ma2",
+   "trend": "improving"
+  },
+  "C0488": {
+   "code": "11X/Ma3",
    "trend": "declining"
   },
   "C0494": {
    "code": "11X/Sc4",
+   "trend": "declining"
+  },
+  "C0503": {
+   "code": "11I/Gg",
    "trend": "improving"
   },
-  "C0504": {
-   "code": "11N/Gg",
+  "C0519": {
+   "code": "11N/Ar",
+   "trend": "declining"
+  },
+  "C0534": {
+   "code": "11N/RE",
+   "trend": "declining"
+  },
+  "C0536": {
+   "code": "11A/Dr",
+   "trend": "declining"
+  },
+  "C0544": {
+   "code": "11Y/En4",
    "trend": "improving"
   },
-  "C0511": {
-   "code": "11A/Cp",
+  "C0545": {
+   "code": "11Y/En5",
    "trend": "declining"
   },
-  "C0517": {
-   "code": "11F/Ar",
+  "C0551": {
+   "code": "11Y/Sc1",
    "trend": "declining"
   },
-  "C0530": {
-   "code": "11R/PE",
-   "trend": "declining"
-  },
-  "C0540": {
-   "code": "11R/Dr",
-   "trend": "declining"
-  },
-  "C0549": {
-   "code": "11Y/Ma4",
+  "C0556": {
+   "code": "11D/Hi",
    "trend": "improving"
+  },
+  "C0567": {
+   "code": "11H/Fr",
+   "trend": "declining"
   },
   "C0576": {
    "code": "11D/Ar",
-   "trend": "improving"
-  },
-  "C0580": {
-   "code": "11S/Ar",
    "trend": "declining"
   },
-  "C0585": {
-   "code": "11S/Mu",
-   "trend": "improving"
-  },
-  "C0591": {
-   "code": "11D/RE",
+  "C0578": {
+   "code": "11O/Ar",
    "trend": "declining"
   },
-  "C0600": {
-   "code": "11S/Dr",
+  "C0594": {
+   "code": "11P/RE",
    "trend": "declining"
   }
  },

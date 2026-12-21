@@ -55,5 +55,9 @@ instead of the browser.
 - **Drop-in visits in the vault:** a drop-in that named students shows in each named student's vault with who visited and what was done; follow-ups for those students sit under it.
 - **Updates (bell):** anyone who raised a concern, asked for a drop-in or sent a follow-up sees what was done, by whom, and any follow-ups set. In-app only (no email).
 - **First sign-in:** Apps Script knows who you are; on first use you pick what you do (class teacher, form tutor with one or more forms in any years, Learning Leader for a year, head of department or TLR holder for a department, SLT). Change it later under My roles. Mock: "First sign-in" in the demo bar.
+- **Lates (L) and skipped lessons (N):** same register column as the codes, never counted as warnings. Student cards, Students filters and sorts, tutor list rule (Settings → Rules: lates and skips in the week, 0 = off), urgent "Skipped lesson" suggestion in the LL Plan, lates per class with the worst period, a panel in LL/HoD/SLT Analytics, and skipped lessons in the student vault.
+- **Parent mail merge:** Analytics → Lates and skipped lessons has "Lates this week" and "Skipped this week" downloads (.csv, one row per parent with an email or mobile).
+- **Contacts:** Settings → Contacts imports a student and parent contacts CSV (columns found by name, IDs matched on digits). The mock starts with dummy-data/contacts.csv.
+- **Roles:** Learning Leaders and SLT are set by an admin in Settings → People; staff pick teacher, tutor (forms) and HoD/TLR themselves at first sign-in.
 - **Design rule (Sam)**: no explanatory text on pages. If a screen needs instructions, the design needs fixing.
 - Attendance and patrol are handled by other teams and are out of scope.
