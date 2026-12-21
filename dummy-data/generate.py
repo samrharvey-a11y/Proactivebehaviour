@@ -84,6 +84,10 @@ ROOM_PREFIX = {"English": "E", "Maths": "M", "Science": "S", "Humanities": "H", 
                "Computing": "C", "Creative Arts": "A", "PE": "G"}
 
 YEARS = [7, 8, 9, 10, 11]
+# Double lessons: same class in two back-to-back periods on one day. Synergy only takes ONE register code
+# for a double and copies it into both periods, so each warning appears twice in the import.
+DOUBLE_PAIRS = [("P1", "P2"), ("P2", "P3"), ("P4", "P5")]   # not across lunch
+DOUBLES = {"Science": {7, 8, 9, 10, 11}, "PE": {7, 8, 9, 10, 11}, "English": {10, 11}}  # one double a week
 FORM_LETTERS = "RAINFOPDHS"  # 10 forms per year, e.g. 7R, 7A ... (P replaces the second R; same sort order)
 STUDENTS_PER_FORM = 30
 # Chance of a warning (codes 3-0) per student per lesson, by hidden profile. Calibrated to Sam's real
@@ -118,10 +122,20 @@ dept_load = {}  # (dept, slot) -> classes running at once; balanced so staffing 
 for y in YEARS:
     for band in "XY":
         free = SLOTS[:]
-        grid = {}
+        grid, dbl = {}, {}
+        for s, years_ in DOUBLES.items():
+            if y not in years_:
+                continue
+            dept = SUBJECTS[s][0]
+            pairs = [((d, a), (d, b)) for d in DAYNAMES for a, b in DOUBLE_PAIRS
+                     if (d, a) in free and (d, b) in free]
+            pr = min(pairs, key=lambda q: (dept_load.get((dept, q[0]), 0) + dept_load.get((dept, q[1]), 0), rng.random()))
+            for t in pr:
+                free.remove(t); dept_load[(dept, t)] = dept_load.get((dept, t), 0) + 5
+            grid[s] = list(pr); dbl[s] = pr
         for s, (dept, n, _) in sorted(SUBJECTS.items(), key=lambda kv: -kv[1][1]):
-            chosen = []
-            for _ in range(n):
+            chosen = grid.get(s, [])[:]
+            for _ in range(n - len(chosen)):
                 used_days = {d for d, _ in chosen}
                 cand = sorted(free, key=lambda t: (dept_load.get((dept, t), 0), t[0] in used_days, rng.random()))
                 t = cand[0]; chosen.append(t); free.remove(t)
@@ -142,7 +156,7 @@ for y in YEARS:
                 cid = f"C{len(classes) + 1:04d}"
                 classes.append({"class_id": cid, "class_code": nm, "subject": subj, "department": dept,
                                 "year": y, "band": band, "set": nm.split("/")[1], "size": len(g),
-                                "_slots": grid[subj]})
+                                "_slots": grid[subj], "_double": dbl.get(subj)})
                 for s in g:
                     enrol.append({"class_id": cid, "student_id": s["student_id"]})
 
@@ -215,7 +229,7 @@ def neg_code(severity):
     r = rng.random() ** (1 / severity)  # severity > 1 skews towards worse codes, stays below 1
     return 3 if r < 0.56 else 2 if r < 0.88 else 1 if r < 0.985 else 0  # matches real mix 84:64:24:4
 
-raw_codes, lesson_summary, weekly = [], [], {}
+raw_codes, lesson_summary, weekly, double_cache = [], [], {}, {}
 lesson_seq = 0
 for di, day in enumerate(DAYS):
     dname = DAYNAMES[day.weekday()]
@@ -228,6 +242,22 @@ for di, day in enumerate(DAYS):
             lesson_seq += 1
             lesson_id = f"L{lesson_seq:06d}"
             t = tch[c["teacher_id"]]
+            dpart = 0 if not c["_double"] else 1 if (sd, sp) == c["_double"][0] else 2 if (sd, sp) == c["_double"][1] else 0
+            if dpart == 2:   # second half of a double: the one register code is copied into this period too
+                first_id, first_rows, counts = double_cache.pop(c["class_id"])
+                for row in first_rows:
+                    if day >= RAW_FROM:
+                        raw_codes.append({**row, "period": sp, "lesson_id": lesson_id})
+                    else:
+                        key = ((day - timedelta(days=day.weekday())).isoformat(), row["student_id"], c["class_id"], row["code"])
+                        weekly[key] = weekly.get(key, 0) + 1
+                lesson_summary.append({"lesson_id": lesson_id, "date": day.isoformat(), "day": dname, "period": sp,
+                                       "class_id": c["class_id"], "staff_id": t["staff_id"], "room": c["room"],
+                                       "students": len(class_students[c["class_id"]]),
+                                       **{f"n{k}": counts[k] for k in (6, 5, 4, 3, 2, 1, 0)},
+                                       "all_fours": counts[4] == len(class_students[c["class_id"]]),
+                                       "raw_window": day >= RAW_FROM, "double_part": 2, "double_with": first_id})
+                continue
             style = t["_style"]
             mult = c["_base"]
             if c["_trend"] == "declining": mult *= 0.4 + 2.6 * progress
@@ -243,6 +273,9 @@ for di, day in enumerate(DAYS):
                    or rng.random() < 0.04  # everyone forgets sometimes
             counts = {k: 0 for k in range(7)}
             changed_late = rng.random() < 0.12
+            rows_this = []
+            # a double's register is taken at the end of the double
+            end_p = c["_double"][1][1] if dpart == 1 else sp
             for sid_ in class_students[c["class_id"]]:
                 s = stu[sid_]
                 p = s["_base"]
@@ -264,14 +297,16 @@ for di, day in enumerate(DAYS):
                 counts[code] += 1
                 if code == 4:
                     continue
+                hh, mm = next(p_["end"] for p_ in PERIODS if p_["period"] == end_p).split(":")
+                entered = datetime(day.year, day.month, day.day, int(hh), int(mm)) + timedelta(minutes=rng.randint(-20, 90))
+                if changed_late:
+                    entered = entered + timedelta(days=1 if dname != "Fri" else 3, hours=rng.randint(-3, 2))
+                row = {"date": day.isoformat(), "day": dname, "period": sp, "lesson_id": lesson_id,
+                       "class_id": c["class_id"], "student_id": sid_, "staff_id": t["staff_id"],
+                       "code": code, "last_modified": entered.isoformat(timespec="minutes")}
+                rows_this.append(row)
                 if day >= RAW_FROM:
-                    hh, mm = next(p_["end"] for p_ in PERIODS if p_["period"] == sp).split(":")
-                    entered = datetime(day.year, day.month, day.day, int(hh), int(mm)) + timedelta(minutes=rng.randint(-20, 90))
-                    if changed_late:
-                        entered = entered + timedelta(days=1 if dname != "Fri" else 3, hours=rng.randint(-3, 2))
-                    raw_codes.append({"date": day.isoformat(), "day": dname, "period": sp, "lesson_id": lesson_id,
-                                      "class_id": c["class_id"], "student_id": sid_, "staff_id": t["staff_id"],
-                                      "code": code, "last_modified": entered.isoformat(timespec="minutes")})
+                    raw_codes.append(row)
                 else:
                     wk = (day - timedelta(days=day.weekday())).isoformat()
                     key = (wk, sid_, c["class_id"], code)
@@ -281,7 +316,16 @@ for di, day in enumerate(DAYS):
                                    "students": len(class_students[c["class_id"]]),
                                    **{f"n{k}": counts[k] for k in (6, 5, 4, 3, 2, 1, 0)},
                                    "all_fours": counts[4] == len(class_students[c["class_id"]]),
-                                   "raw_window": day >= RAW_FROM})
+                                   "raw_window": day >= RAW_FROM, "double_part": dpart, "double_with": ""})
+            if dpart == 1:
+                double_cache[c["class_id"]] = (lesson_id, rows_this, counts)
+                lesson_summary[-1]["double_with"] = f"L{lesson_seq + 1:06d}?"  # filled in below
+
+by_first = {r["double_with"]: r["lesson_id"] for r in lesson_summary if r["double_part"] == 2}
+for r in lesson_summary:
+    if r["double_part"] == 1:
+        r["double_with"] = by_first[r["lesson_id"]]
+raw_codes.sort(key=lambda r: (r["date"], TAUGHT.index(r["period"]), r["class_id"], r["student_id"]))
 
 # ---------------------------------------------------------------- actions, delegations, drop-ins
 def staff_name(tid): return tch[tid]["display_name"]
@@ -423,7 +467,8 @@ def write_csv(name, rows, fields=None):
         for r in rows:
             w.writerow({k: (";".join(v) if isinstance(v, list) else v) for k, v in r.items() if k in fields})
 
-timetable = [{"class_id": c["class_id"], "day": d, "period": p, "staff_id": c["teacher_id"], "room": c["room"]}
+timetable = [{"class_id": c["class_id"], "day": d, "period": p, "staff_id": c["teacher_id"], "room": c["room"],
+              "double": ("first" if (d, p) == c["_double"][0] else "second") if c["_double"] and (d, p) in c["_double"] else ""}
              for c in classes for (d, p) in c["_slots"]]
 write_csv("students.csv", students)
 write_csv("staff.csv", staff, ["staff_id", "staff_code", "title", "first_name", "last_name", "display_name",
@@ -457,6 +502,7 @@ meta = {"generated_by": "generate.py", "seed": SEED, "mock_now": MOCK_NOW.isofor
         "school_days": [d.isoformat() for d in DAYS], "raw_window_from": RAW_FROM.isoformat(),
         "raw_window_to": LAST_DAY.isoformat(), "codes": CODES, "action_types": ACTION_TYPES,
         "periods": PERIODS, "departments": DEPTS, "years": YEARS, "tutor_shortlist_rule": SHORTLIST_RULE,
+        "double_pairs": DOUBLE_PAIRS, "doubles": {k: sorted(v) for k, v in DOUBLES.items()},
         "next_term_starts": NEXT_TERM.isoformat()}
 json.dump(meta, open(os.path.join(OUT, "meta.json"), "w"), indent=1)
 print({"students": len(students), "staff": len(staff), "classes": len(classes), "enrolments": len(enrol),

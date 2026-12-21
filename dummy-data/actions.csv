@@ -1,727 +1,746 @@
 action_id,date,period,student_id,class_id,staff_id,action,note,source
-A00001,2026-12-16,P3,S1102,C0010,T013,Restorative conversation,Agreed targets for next lesson.,teacher
-A00002,2026-12-18,P2,S1167,C0083,T031,Restorative conversation,Agreed targets for next lesson.,teacher
-A00003,2026-12-02,P1,S2444,C0548,T014,Spoke to tutor,,teacher
-A00004,2026-12-08,P1,S1698,C0279,T032,Emailed parent,,teacher
-A00005,2026-12-09,P3,S1357,C0141,T029,Moved within room,,teacher
-A00006,2026-12-04,P1,S1680,C0252,T076,Emailed parent,,teacher
-A00007,2026-12-16,P4,S1795,C0307,T013,Moved within room,,teacher
-A00008,2026-12-09,P2,S2340,C0502,T024,Moved within room,,teacher
-A00009,2026-12-09,P2,S1613,C0295,T078,Moved within room,,teacher
-A00010,2026-12-01,P5,S2218,C0515,T022,Seating plan changed,Moved to front by window.,teacher
-A00011,2026-12-18,P1,S1184,C0104,T001,Moved within room,,teacher
-A00012,2026-12-04,P3,S1691,C0250,T079,Moved within room,,teacher
-A00013,2026-12-08,P1,S2036,C0364,T075,Emailed parent,,teacher
-A00014,2026-12-18,P4,S1292,C0080,T024,Moved within room,,teacher
-A00015,2026-12-09,P5,S2323,C0507,T042,Restorative conversation,Agreed targets for next lesson.,teacher
-A00016,2026-12-10,P3,S1041,C0010,T013,Restorative conversation,"Apologised, good conversation.",teacher
-A00017,2026-12-01,P5,S1159,C0063,T066,Seating plan changed,Moved to front by window.,teacher
-A00018,2026-12-10,P4,S1672,C0248,T082,Restorative conversation,"Apologised, good conversation.",teacher
-A00019,2026-11-30,P2,S1955,C0373,T015,Called home,"Left voicemail, will try again.",teacher
-A00020,2026-12-07,P4,S1437,C0162,T038,Seating plan changed,,teacher
-A00021,2026-11-30,P5,S1733,C0262,T030,Detention set,30 min Thursday.,teacher
-A00022,2026-11-30,P3,S1030,C0005,T048,Spoke to tutor,,teacher
-A00023,2026-12-17,P5,S1126,C0013,T009,Seating plan changed,Moved to front by window.,teacher
-A00024,2026-11-30,P3,S1241,C0107,T053,Emailed parent,,teacher
-A00025,2026-12-17,P2,S1878,C0308,T044,Emailed parent,,teacher
-A00026,2026-11-30,P4,S1703,C0247,T013,Seating plan changed,Separated from friendship group.,teacher
-A00027,2026-12-14,P5,S2282,C0488,T014,Detention set,30 min Thursday.,teacher
-A00028,2026-12-18,P2,S2454,C0550,T051,Spoke to tutor,,teacher
-A00029,2026-12-04,P2,S1973,C0375,T058,Emailed parent,,teacher
-A00030,2026-12-01,P1,S2067,C0448,T042,Spoke to tutor,,teacher
-A00031,2026-12-01,P2,S1953,C0371,T041,Referred to Learning Leader,,teacher
-A00032,2026-12-09,P3,S1680,C0252,T076,Emailed parent,,teacher
-A00033,2026-12-03,P2,S1911,C0385,T068,Emailed parent,,teacher
-A00034,2026-12-10,P5,S2435,C0561,T029,Referred to Learning Leader,,teacher
-A00035,2026-12-02,P2,S1955,C0368,T063,Moved within room,,teacher
-A00036,2026-11-30,P1,S2292,C0492,T069,Referred to Learning Leader,,teacher
-A00037,2026-12-14,P2,S1369,C0178,T019,Detention set,,teacher
-A00038,2026-12-07,P4,S2125,C0451,T028,Called home,Dad will speak to them tonight.,teacher
-A00039,2026-12-01,P1,S1845,C0322,T006,Referred to Learning Leader,,teacher
-A00040,2026-12-04,P2,S1801,C0301,T016,Detention set,,teacher
-A00041,2026-12-03,P2,S1503,C0194,T071,Emailed parent,,teacher
-A00042,2026-12-17,P2,S1501,C0191,T009,Referred to Learning Leader,,teacher
-A00043,2026-12-18,P5,S2096,C0474,T024,Moved within room,,teacher
-A00044,2026-12-14,P2,S2310,C0529,T053,Called home,"Spoke to mum, supportive.",teacher
-A00045,2026-12-08,P1,S1532,C0188,T044,Called home,"Spoke to mum, supportive.",teacher
-A00046,2026-12-18,P2,S1541,C0217,T019,Restorative conversation,"Apologised, good conversation.",teacher
-A00047,2026-12-08,P3,S1495,C0194,T071,Spoke to tutor,,teacher
-A00048,2026-12-18,P3,S1495,C0214,T052,Emailed parent,,teacher
-A00049,2026-12-04,P3,S2237,C0496,T057,Seating plan changed,Separated from friendship group.,teacher
-A00050,2026-12-16,P3,S2277,C0486,T047,Restorative conversation,Agreed targets for next lesson.,teacher
-A00051,2026-12-14,P5,S1276,C0095,T052,Moved within room,,teacher
-A00052,2026-12-10,P2,S1159,C0083,T031,Called home,"Spoke to mum, supportive.",teacher
-A00053,2026-12-16,P2,S2279,C0503,T034,Detention set,"Lunchtime, refused work.",teacher
-A00054,2026-12-01,P1,S2388,C0589,T017,Moved within room,,teacher
-A00055,2026-12-03,P5,S2127,C0456,T008,Called home,"Left voicemail, will try again.",teacher
-A00056,2026-12-15,P2,S2438,C0561,T029,Seating plan changed,Moved to front by window.,teacher
-A00057,2026-12-01,P5,S1495,C0199,T002,Emailed parent,,teacher
-A00058,2026-12-09,P4,S1222,C0086,T042,Referred to Learning Leader,,teacher
-A00059,2026-12-07,P5,S2101,C0425,T067,Emailed parent,,teacher
-A00060,2026-12-16,P5,S1431,C0131,T065,Seating plan changed,Moved to front by window.,teacher
-A00061,2026-12-01,P4,S1237,C0068,T044,Spoke to tutor,,teacher
-A00062,2026-11-30,P3,S2122,C0430,T061,Moved within room,,teacher
-A00063,2026-12-17,P2,S1803,C0307,T013,Seating plan changed,Separated from friendship group.,teacher
-A00064,2026-12-03,P5,S1955,C0373,T015,Seating plan changed,Separated from friendship group.,teacher
-A00065,2026-12-09,P2,S1102,C0005,T048,Detention set,"Lunchtime, refused work.",teacher
-A00066,2026-12-11,P2,S1092,C0010,T013,Called home,"Spoke to mum, supportive.",teacher
-A00067,2026-12-15,P4,S1237,C0068,T044,Detention set,30 min Thursday.,teacher
-A00068,2026-12-07,P3,S1009,C0005,T048,Seating plan changed,,teacher
-A00069,2026-11-30,P3,S1803,C0312,T015,Called home,,teacher
-A00070,2026-12-14,P3,S1041,C0005,T048,Emailed parent,,teacher
-A00071,2026-12-17,P1,S2375,C0593,T050,Emailed parent,,teacher
-A00072,2026-12-07,P2,S1983,C0371,T041,Detention set,,teacher
-A00073,2026-12-08,P4,S1795,C0312,T015,Emailed parent,,teacher
-A00074,2026-12-15,P4,S2201,C0540,T038,Seating plan changed,Separated from friendship group.,teacher
-A00075,2026-12-16,P4,S1564,C0227,T005,Moved within room,,teacher
-A00076,2026-11-30,P3,S1257,C0107,T053,Emailed parent,,teacher
-A00077,2026-12-17,P2,S1022,C0003,T010,Emailed parent,,teacher
-A00078,2026-12-04,P1,S2161,C0467,T053,Spoke to tutor,,teacher
-A00079,2026-12-10,P4,S1564,C0184,T067,Referred to Learning Leader,,teacher
-A00080,2026-12-08,P1,S1369,C0138,T034,Detention set,"Lunchtime, refused work.",teacher
-A00081,2026-12-03,P3,S1851,C0352,T064,Detention set,"Lunchtime, refused work.",teacher
-A00082,2026-12-10,P4,S2018,C0399,T056,Moved within room,,teacher
-A00083,2026-12-04,P2,S1222,C0081,T018,Called home,,teacher
-A00084,2026-12-09,P1,S1904,C0395,T028,Seating plan changed,,teacher
-A00085,2026-12-14,P3,S2285,C0498,T024,Spoke to tutor,,teacher
-A00086,2026-12-10,P2,S1198,C0084,T030,Called home,"Spoke to mum, supportive.",teacher
-A00087,2026-11-30,P2,S1918,C0373,T015,Restorative conversation,Agreed targets for next lesson.,teacher
-A00088,2026-12-18,P5,S1326,C0135,T037,Moved within room,,teacher
-A00089,2026-12-15,P5,S2396,C0541,T080,Called home,Dad will speak to them tonight.,teacher
-A00090,2026-12-09,P3,S2033,C0407,T017,Seating plan changed,,teacher
-A00091,2026-12-11,P5,S1566,C0182,T010,Emailed parent,,teacher
-A00092,2026-12-17,P3,S1526,C0196,T057,Moved within room,,teacher
-A00093,2026-12-18,P4,S1563,C0187,T059,Emailed parent,,teacher
-A00094,2026-12-03,P3,S1425,C0131,T065,Moved within room,,teacher
-A00095,2026-12-15,P5,S2390,C0542,T048,Referred to Learning Leader,,teacher
-A00096,2026-12-15,P3,S1539,C0192,T015,Moved within room,,teacher
-A00097,2026-12-04,P2,S1684,C0273,T003,Referred to Learning Leader,,teacher
-A00098,2026-12-04,P4,S1493,C0188,T044,Called home,Dad will speak to them tonight.,teacher
-A00099,2026-12-11,P2,S1585,C0220,T001,Detention set,30 min Thursday.,teacher
-A00100,2026-12-02,P2,S2485,C0570,T054,Seating plan changed,Moved to front by window.,teacher
-A00101,2026-12-16,P4,S1763,C0308,T044,Referred to Learning Leader,,teacher
-A00102,2026-12-08,P4,S1394,C0123,T060,Referred to Learning Leader,,teacher
-A00103,2026-12-18,P2,S1301,C0170,T053,Moved within room,,teacher
-A00104,2026-12-02,P2,S1832,C0321,T064,Seating plan changed,Moved to front by window.,teacher
-A00105,2026-12-03,P2,S1966,C0383,T012,Detention set,,teacher
-A00106,2026-12-17,P2,S2347,C0522,T008,Called home,"Spoke to mum, supportive.",teacher
-A00107,2026-12-09,P2,S1198,C0119,T032,Moved within room,,teacher
-A00108,2026-12-14,P5,S1290,C0095,T052,Seating plan changed,,teacher
-A00109,2026-12-04,P2,S2396,C0546,T061,Detention set,30 min Thursday.,teacher
-A00110,2026-12-15,P3,S1041,C0010,T013,Called home,"Left voicemail, will try again.",teacher
-A00111,2026-12-17,P5,S2435,C0561,T029,Detention set,,teacher
-A00112,2026-12-15,P3,S2355,C0558,T006,Emailed parent,,teacher
-A00113,2026-12-01,P2,S1343,C0156,T008,Detention set,"Lunchtime, refused work.",teacher
-A00114,2026-12-15,P4,S2167,C0421,T062,Detention set,30 min Thursday.,teacher
-A00115,2026-12-02,P4,S1968,C0364,T075,Referred to Learning Leader,,teacher
-A00116,2026-12-04,P1,S1092,C0019,T030,Detention set,,teacher
-A00117,2026-12-11,P2,S2272,C0483,T067,Referred to Learning Leader,,teacher
-A00118,2026-12-17,P1,S1587,C0188,T044,Moved within room,,teacher
-A00119,2026-12-16,P4,S1226,C0086,T042,Emailed parent,,teacher
-A00120,2026-12-07,P5,S1955,C0401,T026,Called home,Dad will speak to them tonight.,teacher
-A00121,2026-12-03,P3,S1125,C0008,T059,Seating plan changed,Moved to front by window.,teacher
-A00122,2026-12-07,P5,S2122,C0425,T067,Restorative conversation,"Apologised, good conversation.",teacher
-A00123,2026-12-07,P5,S1126,C0047,T023,Moved within room,,teacher
-A00124,2026-12-08,P2,S1689,C0247,T013,Emailed parent,,teacher
-A00125,2026-12-10,P4,S1869,C0311,T046,Called home,"Left voicemail, will try again.",teacher
-A00126,2026-12-14,P2,S1907,C0373,T015,Referred to Learning Leader,,teacher
-A00127,2026-12-15,P5,S2340,C0512,T011,Emailed parent,,teacher
-A00128,2026-12-04,P2,S1301,C0170,T053,Moved within room,,teacher
-A00129,2026-12-17,P2,S1030,C0005,T048,Detention set,"Lunchtime, refused work.",teacher
-A00130,2026-12-09,P2,S1489,C0194,T071,Referred to Learning Leader,,teacher
-A00131,2026-12-04,P1,S2396,C0574,T011,Spoke to tutor,,teacher
-A00132,2026-12-16,P5,S1841,C0317,T006,Called home,"Left voicemail, will try again.",teacher
-A00133,2026-12-08,P3,S1680,C0242,T010,Spoke to tutor,,teacher
-A00134,2026-12-03,P4,S2033,C0397,T008,Restorative conversation,"Apologised, good conversation.",teacher
-A00135,2026-11-30,P5,S1968,C0403,T001,Detention set,"Lunchtime, refused work.",teacher
-A00136,2026-12-16,P5,S1951,C0381,T002,Called home,Dad will speak to them tonight.,teacher
-A00137,2026-12-10,P1,S1808,C0349,T045,Moved within room,,teacher
-A00138,2026-12-08,P2,S1917,C0373,T015,Restorative conversation,"Apologised, good conversation.",teacher
-A00139,2026-12-03,P2,S1469,C0192,T015,Restorative conversation,Agreed targets for next lesson.,teacher
-A00140,2026-12-10,P5,S2398,C0564,T031,Detention set,"Lunchtime, refused work.",teacher
-A00141,2026-12-16,P1,S1421,C0124,T036,Detention set,30 min Thursday.,teacher
-A00142,2026-12-18,P3,S1337,C0141,T029,Detention set,"Lunchtime, refused work.",teacher
-A00143,2026-12-08,P4,S1041,C0031,T011,Spoke to tutor,,teacher
-A00144,2026-12-10,P3,S1564,C0197,T068,Detention set,,teacher
-A00145,2026-12-04,P3,S1143,C0047,T023,Called home,"Left voicemail, will try again.",teacher
-A00146,2026-12-07,P1,S1314,C0150,T035,Detention set,30 min Thursday.,teacher
-A00147,2026-12-09,P2,S1030,C0005,T048,Moved within room,,teacher
-A00148,2026-12-04,P2,S2067,C0431,T043,Referred to Learning Leader,,teacher
-A00149,2026-12-14,P2,S1466,C0183,T036,Spoke to tutor,,teacher
-A00150,2026-12-16,P1,S2142,C0437,T024,Spoke to tutor,,teacher
-A00151,2026-12-02,P1,S1009,C0030,T054,Moved within room,,teacher
-A00152,2026-12-03,P4,S2141,C0477,T033,Referred to Learning Leader,,teacher
-A00153,2026-12-18,P4,S2285,C0528,T005,Called home,"Left voicemail, will try again.",teacher
-A00154,2026-12-10,P4,S1012,C0055,T034,Called home,,teacher
-A00155,2026-12-15,P4,S1907,C0380,T029,Referred to Learning Leader,,teacher
-A00156,2026-12-11,P4,S1780,C0315,T009,Referred to Learning Leader,,teacher
-A00157,2026-12-08,P5,S2350,C0512,T011,Detention set,,teacher
-A00158,2026-12-18,P5,S1154,C0068,T044,Emailed parent,,teacher
-A00159,2026-12-17,P3,S2485,C0545,T055,Emailed parent,,teacher
-A00160,2026-12-08,P5,S1368,C0129,T040,Restorative conversation,"Apologised, good conversation.",teacher
-A00161,2026-12-09,P3,S1807,C0334,T003,Spoke to tutor,,teacher
-A00162,2026-12-02,P5,S2396,C0589,T017,Seating plan changed,Moved to front by window.,teacher
-A00163,2026-12-14,P5,S1364,C0130,T044,Moved within room,,teacher
-A00164,2026-12-18,P1,S1222,C0101,T032,Spoke to tutor,,teacher
-A00165,2026-12-10,P4,S1394,C0154,T011,Moved within room,,teacher
-A00166,2026-12-18,P4,S2454,C0597,T008,Referred to Learning Leader,,teacher
-A00167,2026-12-09,P4,S2464,C0582,T008,Called home,"Spoke to mum, supportive.",teacher
-A00168,2026-12-14,P5,S1933,C0401,T026,Referred to Learning Leader,,teacher
-A00169,2026-12-14,P2,S2145,C0437,T024,Spoke to tutor,,teacher
-A00170,2026-12-03,P1,S1808,C0349,T045,Spoke to tutor,,teacher
-A00171,2026-12-16,P3,S1144,C0009,T074,Emailed parent,,teacher
-A00172,2026-12-03,P5,S1022,C0013,T009,Moved within room,,teacher
-A00173,2026-12-08,P2,S1846,C0303,T060,Spoke to tutor,,teacher
-A00174,2026-12-17,P1,S1224,C0111,T068,Called home,"Left voicemail, will try again.",teacher
-A00175,2026-12-11,P1,S1008,C0020,T012,Restorative conversation,Agreed targets for next lesson.,teacher
-A00176,2026-12-04,P4,S2261,C0528,T005,Moved within room,,teacher
-A00177,2026-12-16,P3,S1406,C0144,T018,Seating plan changed,,teacher
-A00178,2026-12-02,P1,S1768,C0343,T019,Restorative conversation,"Apologised, good conversation.",teacher
-A00179,2026-12-02,P5,S1869,C0317,T006,Seating plan changed,Separated from friendship group.,teacher
-A00180,2026-11-30,P5,S2294,C0486,T047,Restorative conversation,"Apologised, good conversation.",teacher
-A00181,2026-12-03,P5,S2018,C0373,T015,Moved within room,,teacher
-A00182,2026-12-11,P5,S1167,C0067,T059,Emailed parent,,teacher
-A00183,2026-12-08,P1,S1670,C0278,T019,Restorative conversation,Agreed targets for next lesson.,teacher
-A00184,2026-12-10,P5,S2080,C0458,T032,Referred to Learning Leader,,teacher
-A00185,2026-11-30,P4,S1571,C0240,T026,Emailed parent,,teacher
-A00186,2026-12-02,P5,S2455,C0587,T053,Seating plan changed,Moved to front by window.,teacher
-A00187,2026-12-02,P2,S1973,C0370,T020,Spoke to tutor,,teacher
-A00188,2026-12-08,P3,S2464,C0557,T012,Seating plan changed,Moved to front by window.,teacher
-A00189,2026-12-11,P2,S1957,C0373,T015,Restorative conversation,"Apologised, good conversation.",teacher
-A00190,2026-12-02,P1,S1237,C0073,T071,Emailed parent,,teacher
-A00191,2026-12-02,P4,S1495,C0229,T053,Restorative conversation,"Apologised, good conversation.",teacher
-A00192,2026-12-14,P1,S1566,C0202,T050,Spoke to tutor,,teacher
-A00193,2026-12-04,P5,S1357,C0131,T065,Referred to Learning Leader,,teacher
-A00194,2026-12-03,P3,S2350,C0502,T024,Restorative conversation,Agreed targets for next lesson.,teacher
-A00195,2026-12-10,P4,S1966,C0398,T049,Detention set,"Lunchtime, refused work.",teacher
-A00196,2026-12-08,P1,S2319,C0489,T020,Moved within room,,teacher
-A00197,2026-12-01,P3,S1503,C0194,T071,Moved within room,,teacher
-A00198,2026-12-18,P2,S1201,C0084,T030,Seating plan changed,,teacher
-A00199,2026-12-09,P5,S1914,C0385,T068,Emailed parent,,teacher
-A00200,2026-12-14,P3,S2340,C0497,T031,Restorative conversation,Agreed targets for next lesson.,teacher
-A00201,2026-12-14,P3,S2067,C0426,T040,Seating plan changed,Moved to front by window.,teacher
-A00202,2026-12-17,P2,S1733,C0267,T042,Moved within room,,teacher
-A00203,2026-12-16,P1,S1180,C0071,T046,Called home,"Spoke to mum, supportive.",teacher
-A00204,2026-12-02,P2,S1388,C0130,T044,Seating plan changed,,teacher
-A00205,2026-12-02,P4,S1684,C0241,T062,Spoke to tutor,,teacher
-A00206,2026-12-03,P4,S1145,C0052,T002,Seating plan changed,,teacher
-A00207,2026-12-03,P2,S1153,C0083,T031,Referred to Learning Leader,,teacher
-A00208,2026-12-11,P2,S1841,C0303,T060,Called home,"Left voicemail, will try again.",teacher
-A00209,2026-12-11,P5,S1803,C0339,T019,Moved within room,,teacher
-A00210,2026-11-30,P5,S1208,C0094,T022,Called home,"Left voicemail, will try again.",teacher
-A00211,2026-11-30,P1,S1905,C0380,T029,Emailed parent,,teacher
-A00212,2026-12-09,P3,S2216,C0488,T014,Moved within room,,teacher
-A00213,2026-12-10,P2,S1846,C0308,T044,Referred to Learning Leader,,teacher
-A00214,2026-12-16,P3,S1143,C0010,T013,Seating plan changed,,teacher
-A00215,2026-12-01,P5,S1578,C0200,T031,Moved within room,,teacher
-A00216,2026-12-17,P4,S1803,C0312,T015,Moved within room,,teacher
-A00217,2026-12-10,P5,S1422,C0130,T044,Seating plan changed,Moved to front by window.,teacher
-A00218,2026-12-17,P5,S2277,C0486,T047,Emailed parent,,teacher
-A00219,2026-12-11,P3,S1097,C0049,T053,Emailed parent,,teacher
-A00220,2026-12-08,P3,S1566,C0192,T015,Restorative conversation,Agreed targets for next lesson.,teacher
-A00221,2026-12-14,P2,S1684,C0251,T081,Moved within room,,teacher
-A00222,2026-12-18,P5,S1469,C0182,T010,Spoke to tutor,,teacher
-A00223,2026-12-03,P3,S2341,C0502,T024,Restorative conversation,Agreed targets for next lesson.,teacher
-A00224,2026-11-30,P4,S1556,C0237,T056,Detention set,30 min Thursday.,teacher
-A00225,2026-12-15,P5,S1780,C0318,T030,Detention set,"Lunchtime, refused work.",teacher
-A00226,2026-12-03,P2,S1292,C0085,T057,Referred to Learning Leader,,teacher
-A00227,2026-12-17,P5,S1955,C0373,T015,Spoke to tutor,,teacher
-A00228,2026-12-04,P3,S1394,C0144,T018,Detention set,"Lunchtime, refused work.",teacher
-A00229,2026-12-14,P5,S1670,C0263,T029,Called home,,teacher
-A00230,2026-12-11,P1,S1646,C0252,T076,Detention set,,teacher
-A00231,2026-12-09,P4,S1070,C0012,T039,Spoke to tutor,,teacher
-A00232,2026-12-11,P3,S1548,C0212,T003,Detention set,30 min Thursday.,teacher
-A00233,2026-12-11,P3,S1579,C0215,T022,Called home,,teacher
-A00234,2026-12-08,P4,S1237,C0068,T044,Emailed parent,,teacher
-A00235,2026-12-16,P3,S1239,C0062,T010,Called home,,teacher
-A00236,2026-12-04,P3,S2000,C0367,T074,Emailed parent,,teacher
-A00237,2026-12-10,P1,S2464,C0592,T018,Called home,,teacher
-A00238,2026-12-01,P5,S2388,C0542,T048,Seating plan changed,,teacher
-A00239,2026-12-15,P1,S1198,C0075,T043,Moved within room,,teacher
-A00240,2026-12-02,P1,S1846,C0342,T032,Referred to Learning Leader,,teacher
-A00241,2026-12-17,P3,S1563,C0197,T068,Restorative conversation,"Apologised, good conversation.",teacher
-A00242,2026-12-10,P5,S2323,C0487,T051,Moved within room,,teacher
-A00243,2026-12-08,P4,S1918,C0380,T029,Referred to Learning Leader,,teacher
-A00244,2026-12-09,P1,S1907,C0395,T028,Seating plan changed,Separated from friendship group.,teacher
-A00245,2026-12-03,P1,S1206,C0114,T078,Restorative conversation,"Apologised, good conversation.",teacher
-A00246,2026-12-01,P3,S1237,C0096,T019,Seating plan changed,,teacher
-A00247,2026-12-18,P2,S1846,C0303,T060,Emailed parent,,teacher
-A00248,2026-12-04,P5,S1594,C0184,T067,Seating plan changed,Separated from friendship group.,teacher
-A00249,2026-12-11,P1,S1289,C0105,T019,Detention set,,teacher
-A00250,2026-12-07,P4,S1667,C0248,T082,Restorative conversation,"Apologised, good conversation.",teacher
-A00251,2026-12-01,P1,S2083,C0449,T004,Restorative conversation,"Apologised, good conversation.",teacher
-A00252,2026-12-07,P3,S1541,C0222,T008,Spoke to tutor,,teacher
-A00253,2026-12-03,P2,S1239,C0081,T018,Restorative conversation,Agreed targets for next lesson.,teacher
-A00254,2026-12-02,P4,S1808,C0308,T044,Restorative conversation,Agreed targets for next lesson.,teacher
-A00255,2026-12-10,P5,S2277,C0486,T047,Spoke to tutor,,teacher
-A00256,2026-12-17,P1,S1222,C0111,T068,Emailed parent,,teacher
-A00257,2026-12-17,P4,S2219,C0493,T065,Spoke to tutor,,teacher
-A00258,2026-11-30,P5,S1566,C0192,T015,Moved within room,,teacher
-A00259,2026-12-09,P4,S1541,C0227,T005,Detention set,,teacher
-A00260,2026-12-09,P2,S2410,C0569,T042,Detention set,,teacher
-A00261,2026-12-04,P5,S1878,C0340,T008,Detention set,30 min Thursday.,teacher
-A00262,2026-12-10,P1,S1718,C0253,T009,Referred to Learning Leader,,teacher
-A00263,2026-12-07,P1,S1338,C0146,T054,Detention set,,teacher
-A00264,2026-12-02,P5,S1992,C0384,T029,Referred to Learning Leader,,teacher
-A00265,2026-12-09,P1,S2148,C0437,T024,Called home,Dad will speak to them tonight.,teacher
-A00266,2026-12-10,P1,S2451,C0592,T018,Emailed parent,,teacher
-A00267,2026-12-08,P2,S1780,C0305,T075,Detention set,,teacher
-A00268,2026-12-16,P2,S2127,C0431,T043,Spoke to tutor,,teacher
-A00269,2026-12-04,P3,S2285,C0498,T024,Detention set,"Lunchtime, refused work.",teacher
-A00270,2026-12-04,P2,S1878,C0303,T060,Restorative conversation,Agreed targets for next lesson.,teacher
-A00271,2026-12-10,P5,S2148,C0457,T019,Referred to Learning Leader,,teacher
-A00272,2026-12-18,P3,S1394,C0144,T018,Called home,"Spoke to mum, supportive.",teacher
-A00273,2026-12-10,P4,S2387,C0559,T029,Spoke to tutor,,teacher
-A00274,2026-12-17,P1,S1704,C0254,T039,Called home,"Spoke to mum, supportive.",teacher
-A00275,2026-11-30,P2,S1730,C0255,T071,Spoke to tutor,,teacher
-A00276,2026-12-10,P4,S1948,C0396,T038,Detention set,,teacher
-A00277,2026-12-07,P3,S1326,C0135,T037,Called home,"Spoke to mum, supportive.",teacher
-A00278,2026-12-10,P1,S1955,C0411,T006,Called home,"Spoke to mum, supportive.",teacher
-A00279,2026-12-01,P1,S1780,C0323,T068,Called home,"Left voicemail, will try again.",teacher
-A00280,2026-12-09,P2,S2051,C0433,T046,Referred to Learning Leader,,teacher
-A00281,2026-12-16,P2,S1904,C0367,T074,Seating plan changed,Separated from friendship group.,teacher
-A00282,2026-12-02,P4,S1275,C0090,T004,Seating plan changed,,teacher
-A00283,2026-12-15,P5,S1869,C0317,T006,Restorative conversation,"Apologised, good conversation.",teacher
-A00284,2026-12-02,P4,S1869,C0306,T020,Moved within room,,teacher
-A00285,2026-11-30,P5,S2277,C0486,T047,Detention set,"Lunchtime, refused work.",teacher
-A00286,2026-11-30,P4,S1869,C0327,T054,Restorative conversation,Agreed targets for next lesson.,teacher
-A00287,2026-12-01,P4,S1054,C0031,T011,Called home,"Left voicemail, will try again.",teacher
-A00288,2026-12-15,P5,S1409,C0130,T044,Seating plan changed,Separated from friendship group.,teacher
-A00289,2026-12-15,P4,S2084,C0421,T062,Seating plan changed,,teacher
-A00290,2026-12-08,P2,S2182,C0435,T076,Moved within room,,teacher
-A00291,2026-12-09,P5,S1454,C0183,T036,Detention set,"Lunchtime, refused work.",teacher
-A00292,2026-12-01,P1,S1013,C0003,T010,Spoke to tutor,,teacher
-A00293,2026-12-09,P1,S1648,C0261,T034,Moved within room,,teacher
-A00294,2026-12-04,P5,S1780,C0338,T026,Referred to Learning Leader,,teacher
-A00295,2026-12-14,P5,S1275,C0095,T052,Spoke to tutor,,teacher
-A00296,2026-12-08,P4,S2256,C0536,T001,Moved within room,,teacher
-A00297,2026-12-11,P2,S2240,C0483,T067,Moved within room,,teacher
-A00298,2026-12-03,P4,S1092,C0054,T030,Referred to Learning Leader,,teacher
-A00299,2026-12-02,P5,S1566,C0182,T010,Referred to Learning Leader,,teacher
-A00300,2026-12-15,P4,S1803,C0312,T015,Restorative conversation,Agreed targets for next lesson.,teacher
-A00301,2026-12-14,P1,S1564,C0202,T050,Spoke to tutor,,teacher
-A00302,2026-12-11,P3,S1805,C0304,T036,Referred to Learning Leader,,teacher
-A00303,2026-12-04,P5,S2416,C0555,T046,Restorative conversation,"Apologised, good conversation.",teacher
-A00304,2026-12-16,P1,S1892,C0345,T001,Restorative conversation,"Apologised, good conversation.",teacher
-A00305,2026-12-18,P2,S1808,C0303,T060,Called home,"Left voicemail, will try again.",teacher
-A00306,2026-12-11,P5,S1189,C0068,T044,Spoke to tutor,,teacher
-A00307,2026-12-11,P4,S2080,C0443,T006,Restorative conversation,"Apologised, good conversation.",teacher
-A00308,2026-12-02,P1,S2101,C0439,T018,Seating plan changed,Separated from friendship group.,teacher
-A00309,2026-12-02,P5,S2033,C0382,T034,Referred to Learning Leader,,teacher
-A00310,2026-12-11,P3,S1670,C0247,T013,Called home,,teacher
-A00311,2026-12-10,P4,S1222,C0086,T042,Spoke to tutor,,teacher
-A00312,2026-12-08,P5,S1041,C0015,T043,Referred to Learning Leader,,teacher
-A00313,2026-12-18,P5,S2218,C0535,T034,Detention set,"Lunchtime, refused work.",teacher
-A00314,2026-12-01,P1,S2285,C0490,T061,Spoke to tutor,,teacher
-A00315,2026-12-18,P1,S1092,C0019,T030,Seating plan changed,Moved to front by window.,teacher
-A00316,2026-12-18,P2,S1773,C0301,T016,Moved within room,,teacher
-A00317,2026-12-02,P2,S1807,C0324,T031,Moved within room,,teacher
-A00318,2026-12-18,P1,S2000,C0389,T054,Restorative conversation,"Apologised, good conversation.",teacher
-A00319,2026-12-09,P1,S1667,C0263,T029,Emailed parent,,teacher
-A00320,2026-12-15,P5,S1460,C0198,T070,Moved within room,,teacher
-A00321,2026-12-15,P4,S1917,C0380,T029,Referred to Learning Leader,,teacher
-A00322,2026-12-11,P3,S1571,C0215,T022,Restorative conversation,"Apologised, good conversation.",teacher
-A00323,2026-12-09,P4,S1897,C0308,T044,Detention set,"Lunchtime, refused work.",teacher
-A00324,2026-12-11,P1,S1097,C0019,T030,Spoke to tutor,,teacher
-A00325,2026-12-03,P3,S2068,C0433,T046,Spoke to tutor,,teacher
-A00326,2026-12-18,P4,S1851,C0312,T015,Detention set,"Lunchtime, refused work.",teacher
-A00327,2026-12-08,P3,S1948,C0386,T035,Restorative conversation,Agreed targets for next lesson.,teacher
-A00328,2026-12-04,P5,S2216,C0535,T034,Referred to Learning Leader,,teacher
-A00329,2026-12-09,P1,S1275,C0074,T039,Moved within room,,teacher
-A00330,2026-12-02,P4,S2464,C0582,T008,Referred to Learning Leader,,teacher
-A00331,2026-12-11,P5,S1613,C0260,T050,Emailed parent,,teacher
-A00332,2026-12-01,P2,S2142,C0432,T027,Emailed parent,,teacher
-A00333,2026-12-02,P3,S2054,C0422,T080,Called home,"Left voicemail, will try again.",teacher
-A00334,2026-12-03,P1,S2381,C0594,T034,Spoke to tutor,,teacher
-A00335,2026-12-15,P3,S2067,C0426,T040,Called home,"Spoke to mum, supportive.",teacher
-A00336,2026-12-07,P3,S1425,C0131,T065,Restorative conversation,"Apologised, good conversation.",teacher
-A00337,2026-12-04,P5,S2063,C0473,T070,Spoke to tutor,,teacher
-A00338,2026-12-14,P5,S2340,C0487,T051,Emailed parent,,teacher
-A00339,2026-12-08,P2,S2478,C0565,T002,Spoke to tutor,,teacher
-A00340,2026-12-10,P4,S2145,C0477,T033,Called home,,teacher
-A00341,2026-12-16,P3,S1808,C0334,T003,Detention set,30 min Thursday.,teacher
-A00342,2026-12-04,P2,S2410,C0550,T051,Detention set,"Lunchtime, refused work.",teacher
-A00343,2026-12-15,P1,S1469,C0187,T059,Detention set,"Lunchtime, refused work.",teacher
-A00344,2026-12-07,P4,S1803,C0329,T035,Emailed parent,,teacher
-A00345,2026-12-03,P1,S1556,C0189,T040,Restorative conversation,"Apologised, good conversation.",teacher
-A00346,2026-12-08,P4,S1301,C0122,T048,Referred to Learning Leader,,teacher
-A00347,2026-12-07,P1,S1905,C0380,T029,Spoke to tutor,,teacher
-A00348,2026-12-17,P4,S2478,C0560,T057,Called home,"Spoke to mum, supportive.",teacher
-A00349,2026-12-03,P3,S1421,C0134,T058,Spoke to tutor,,teacher
-A00350,2026-12-16,P4,S2435,C0581,T038,Seating plan changed,,teacher
-A00351,2026-12-16,P5,S1453,C0181,T060,Seating plan changed,Separated from friendship group.,teacher
-A00352,2026-12-18,P4,S1846,C0313,T043,Moved within room,,teacher
-A00353,2026-12-08,P2,S1807,C0302,T066,Moved within room,,teacher
-A00354,2026-12-07,P5,S2341,C0486,T047,Called home,,teacher
-A00355,2026-12-10,P4,S1979,C0398,T049,Seating plan changed,Separated from friendship group.,teacher
-A00356,2026-11-30,P4,S1224,C0072,T009,Restorative conversation,Agreed targets for next lesson.,teacher
-A00357,2026-12-04,P2,S1154,C0083,T031,Seating plan changed,Separated from friendship group.,teacher
-A00358,2026-12-18,P1,S1022,C0020,T012,Restorative conversation,Agreed targets for next lesson.,teacher
-A00359,2026-12-02,P4,S1490,C0229,T053,Referred to Learning Leader,,teacher
-A00360,2026-12-07,P1,S2412,C0576,T038,Seating plan changed,Moved to front by window.,teacher
-A00361,2026-12-18,P2,S2435,C0550,T051,Detention set,"Lunchtime, refused work.",teacher
-A00362,2026-12-16,P2,S2063,C0431,T043,Called home,"Spoke to mum, supportive.",teacher
-A00363,2026-12-02,P4,S1701,C0241,T062,Restorative conversation,"Apologised, good conversation.",teacher
-A00364,2026-12-15,P1,S1933,C0365,T036,Seating plan changed,Moved to front by window.,teacher
-A00365,2026-12-04,P2,S1983,C0371,T041,Referred to Learning Leader,,teacher
-A00366,2026-12-17,P1,S1548,C0187,T059,Spoke to tutor,,teacher
-A00367,2026-12-07,P5,S1467,C0194,T071,Restorative conversation,Agreed targets for next lesson.,teacher
-A00368,2026-12-14,P5,S1852,C0303,T060,Referred to Learning Leader,,teacher
-A00369,2026-12-02,P1,S2239,C0483,T067,Moved within room,,teacher
-A00370,2026-12-02,P2,S1841,C0322,T006,Emailed parent,,teacher
-A00371,2026-12-16,P2,S2285,C0503,T034,Spoke to tutor,,teacher
-A00372,2026-12-14,P5,S2080,C0423,T055,Moved within room,,teacher
-A00373,2026-12-04,P4,S2065,C0443,T006,Called home,"Left voicemail, will try again.",teacher
-A00374,2026-12-17,P1,S1121,C0037,T032,Referred to Learning Leader,,teacher
-A00375,2026-12-09,P4,S1467,C0228,T023,Referred to Learning Leader,,teacher
-A00376,2026-11-30,P5,S1648,C0261,T034,Moved within room,,teacher
-A00377,2026-11-30,P3,S1150,C0001,T055,Praise postcard,,teacher
-A00378,2026-11-30,P3,S1077,C0001,T055,Positive call home,,teacher
-A00379,2026-11-30,P3,S1042,C0001,T055,Positive call home,,teacher
-A00380,2026-11-30,P3,S1002,C0002,T062,Positive call home,,teacher
-A00381,2026-11-30,P3,S1071,C0002,T062,Positive call home,Huge turnaround this half term.,teacher
-A00382,2026-11-30,P3,S1142,C0002,T062,Positive call home,Huge turnaround this half term.,teacher
-A00383,2026-11-30,P3,S1016,C0003,T010,Positive call home,Huge turnaround this half term.,teacher
-A00384,2026-11-30,P3,S1013,C0003,T010,Praise postcard,,teacher
-A00385,2026-11-30,P3,S1102,C0005,T048,Positive call home,,teacher
-A00386,2026-11-30,P3,S1122,C0005,T048,Positive call home,Huge turnaround this half term.,teacher
-A00387,2026-11-30,P3,S1147,C0005,T048,Positive call home,,teacher
-A00388,2026-11-30,P3,S1095,C0005,T048,Positive call home,,teacher
-A00389,2026-11-30,P1,S1131,C0011,T046,Praise postcard,,teacher
-A00390,2026-11-30,P1,S1138,C0011,T046,Positive call home,Huge turnaround this half term.,teacher
-A00391,2026-11-30,P1,S1141,C0011,T046,Positive call home,,teacher
-A00392,2026-11-30,P1,S1045,C0011,T046,Positive call home,,teacher
-A00393,2026-11-30,P1,S1036,C0011,T046,Positive call home,Huge turnaround this half term.,teacher
-A00394,2026-11-30,P1,S1002,C0012,T039,Praise postcard,,teacher
-A00395,2026-11-30,P1,S1097,C0012,T039,Positive call home,Huge turnaround this half term.,teacher
-A00396,2026-11-30,P1,S1135,C0013,T009,Positive call home,Huge turnaround this half term.,teacher
-A00397,2026-11-30,P1,S1126,C0013,T009,Positive call home,Huge turnaround this half term.,teacher
-A00398,2026-11-30,P1,S1011,C0013,T009,Praise postcard,,teacher
-A00399,2026-11-30,P1,S1149,C0014,T071,Positive call home,,teacher
-A00400,2026-11-30,P1,S1018,C0014,T071,Positive call home,,teacher
-A00401,2026-11-30,P4,S1054,C0016,T057,Praise postcard,Brilliant effort all week.,teacher
-A00402,2026-11-30,P4,S1125,C0017,T006,Praise postcard,Brilliant effort all week.,teacher
-A00403,2026-11-30,P4,S1128,C0017,T006,Praise postcard,Brilliant effort all week.,teacher
-A00404,2026-11-30,P4,S1137,C0017,T006,Positive call home,,teacher
-A00405,2026-11-30,P4,S1142,C0017,T006,Praise postcard,,teacher
-A00406,2026-11-30,P4,S1150,C0017,T006,Positive call home,Huge turnaround this half term.,teacher
-A00407,2026-11-30,P4,S1066,C0018,T034,Praise postcard,Brilliant effort all week.,teacher
-A00408,2026-11-30,P4,S1069,C0018,T034,Positive call home,,teacher
-A00409,2026-11-30,P4,S1075,C0018,T034,Praise postcard,,teacher
-A00410,2026-11-30,P4,S1088,C0018,T034,Positive call home,,teacher
-A00411,2026-11-30,P4,S1101,C0019,T030,Praise postcard,,teacher
-A00412,2026-11-30,P4,S1102,C0019,T030,Praise postcard,Brilliant effort all week.,teacher
-A00413,2026-11-30,P4,S1109,C0019,T030,Positive call home,Huge turnaround this half term.,teacher
-A00414,2026-11-30,P4,S1001,C0020,T012,Praise postcard,Brilliant effort all week.,teacher
-A00415,2026-11-30,P4,S1002,C0020,T012,Positive call home,,teacher
-A00416,2026-11-30,P4,S1004,C0020,T012,Praise postcard,,teacher
-A00417,2026-11-30,P4,S1005,C0020,T012,Praise postcard,,teacher
-A00418,2026-11-30,P4,S1014,C0020,T012,Praise postcard,,teacher
-A00419,2026-11-30,P4,S1018,C0020,T012,Positive call home,,teacher
-A00420,2026-11-30,P4,S1028,C0020,T012,Positive call home,,teacher
-A00421,2026-11-30,P2,S1035,C0021,T057,Positive call home,Huge turnaround this half term.,teacher
-A00422,2026-11-30,P2,S1129,C0022,T068,Praise postcard,,teacher
-A00423,2026-11-30,P2,S1068,C0023,T034,Praise postcard,Brilliant effort all week.,teacher
-A00424,2026-11-30,P2,S1077,C0023,T034,Positive call home,Huge turnaround this half term.,teacher
-A00425,2026-11-30,P2,S1082,C0023,T034,Praise postcard,Brilliant effort all week.,teacher
-A00426,2026-11-30,P2,S1086,C0023,T034,Positive call home,Huge turnaround this half term.,teacher
-A00427,2026-11-30,P2,S1087,C0023,T034,Positive call home,,teacher
-A00428,2026-11-30,P2,S1092,C0024,T006,Positive call home,Huge turnaround this half term.,teacher
-A00429,2026-11-30,P2,S1099,C0024,T006,Praise postcard,,teacher
-A00430,2026-11-30,P2,S1101,C0024,T006,Praise postcard,Brilliant effort all week.,teacher
-A00431,2026-11-30,P2,S1023,C0025,T064,Positive call home,,teacher
-A00432,2026-11-30,P5,S1032,C0046,T017,Positive call home,,teacher
-A00433,2026-11-30,P5,S1043,C0046,T017,Positive call home,Huge turnaround this half term.,teacher
-A00434,2026-11-30,P5,S1057,C0046,T017,Positive call home,,teacher
-A00435,2026-11-30,P5,S1059,C0046,T017,Praise postcard,,teacher
-A00436,2026-11-30,P5,S1121,C0047,T023,Praise postcard,Brilliant effort all week.,teacher
-A00437,2026-11-30,P5,S1123,C0047,T023,Praise postcard,,teacher
-A00438,2026-11-30,P5,S1124,C0047,T023,Praise postcard,Brilliant effort all week.,teacher
-A00439,2026-11-30,P5,S1128,C0047,T023,Positive call home,Huge turnaround this half term.,teacher
-A00440,2026-11-30,P5,S1129,C0047,T023,Praise postcard,,teacher
-A00441,2026-11-30,P5,S1131,C0047,T023,Praise postcard,Brilliant effort all week.,teacher
-A00442,2026-11-30,P5,S1132,C0047,T023,Praise postcard,,teacher
-A00443,2026-11-30,P5,S1136,C0047,T023,Positive call home,Huge turnaround this half term.,teacher
-A00444,2026-11-30,P5,S1138,C0047,T023,Praise postcard,,teacher
-A00445,2026-11-30,P5,S1139,C0047,T023,Praise postcard,Brilliant effort all week.,teacher
-A00446,2026-11-30,P5,S1141,C0047,T023,Praise postcard,Brilliant effort all week.,teacher
-A00447,2026-11-30,P5,S1144,C0047,T023,Positive call home,Huge turnaround this half term.,teacher
-A00448,2026-11-30,P5,S1147,C0047,T023,Praise postcard,,teacher
-A00449,2026-11-30,P5,S1101,C0049,T053,Praise postcard,Brilliant effort all week.,teacher
-A00450,2026-11-30,P5,S1117,C0049,T053,Positive call home,Huge turnaround this half term.,teacher
-A00451,2026-11-30,P5,S1009,C0050,T045,Positive call home,,teacher
-A00452,2026-11-30,P5,S1011,C0050,T045,Positive call home,Huge turnaround this half term.,teacher
-A00453,2026-11-30,P5,S1012,C0050,T045,Praise postcard,Brilliant effort all week.,teacher
-A00454,2026-11-30,P5,S1017,C0050,T045,Positive call home,,teacher
-A00455,2026-11-30,P5,S1027,C0050,T045,Positive call home,Huge turnaround this half term.,teacher
-A00456,2026-11-30,P5,S1028,C0050,T045,Praise postcard,,teacher
-A00457,2026-11-30,P1,S1212,C0061,T060,Praise postcard,,teacher
-A00458,2026-11-30,P1,S1189,C0063,T066,Praise postcard,,teacher
-A00459,2026-11-30,P1,S1290,C0063,T066,Positive call home,,teacher
-A00460,2026-11-30,P1,S1249,C0063,T066,Praise postcard,,teacher
-A00461,2026-11-30,P1,S1268,C0063,T066,Praise postcard,,teacher
-A00462,2026-11-30,P1,S1160,C0063,T066,Positive call home,,teacher
-A00463,2026-11-30,P1,S1151,C0063,T066,Praise postcard,Brilliant effort all week.,teacher
-A00464,2026-11-30,P1,S1230,C0063,T066,Positive call home,,teacher
-A00465,2026-11-30,P1,S1191,C0064,T036,Praise postcard,Brilliant effort all week.,teacher
-A00466,2026-11-30,P1,S1193,C0064,T036,Positive call home,,teacher
-A00467,2026-11-30,P1,S1278,C0065,T016,Praise postcard,Brilliant effort all week.,teacher
-A00468,2026-11-30,P1,S1163,C0065,T016,Positive call home,,teacher
-A00469,2026-11-30,P1,S1284,C0065,T016,Positive call home,,teacher
-A00470,2026-11-30,P1,S1210,C0065,T016,Praise postcard,,teacher
-A00471,2026-11-30,P1,S1265,C0065,T016,Praise postcard,,teacher
-A00472,2026-11-30,P1,S1218,C0065,T016,Praise postcard,,teacher
-A00473,2026-11-30,P2,S1184,C0066,T063,Praise postcard,,teacher
-A00474,2026-11-30,P2,S1157,C0066,T063,Positive call home,Huge turnaround this half term.,teacher
-A00475,2026-11-30,P2,S1280,C0068,T044,Praise postcard,,teacher
-A00476,2026-11-30,P2,S1298,C0068,T044,Praise postcard,Brilliant effort all week.,teacher
-A00477,2026-11-30,P2,S1236,C0068,T044,Positive call home,Huge turnaround this half term.,teacher
-A00478,2026-11-30,P2,S1242,C0070,T020,Praise postcard,,teacher
-A00479,2026-11-30,P2,S1269,C0070,T020,Positive call home,,teacher
-A00480,2026-11-30,P4,S1173,C0071,T046,Praise postcard,,teacher
-A00481,2026-11-30,P4,S1192,C0071,T046,Praise postcard,Brilliant effort all week.,teacher
-A00482,2026-11-30,P4,S1182,C0072,T009,Praise postcard,,teacher
-A00483,2026-11-30,P4,S1160,C0073,T071,Positive call home,,teacher
-A00484,2026-11-30,P4,S1219,C0073,T071,Positive call home,,teacher
-A00485,2026-11-30,P4,S1195,C0074,T039,Positive call home,Huge turnaround this half term.,teacher
-A00486,2026-11-30,P4,S1228,C0075,T043,Praise postcard,,teacher
-A00487,2026-11-30,P4,S1242,C0075,T043,Positive call home,,teacher
-A00488,2026-11-30,P4,S1216,C0075,T043,Positive call home,,teacher
-A00489,2026-11-30,P4,S1162,C0075,T043,Positive call home,,teacher
-A00490,2026-11-30,P5,S1211,C0091,T011,Positive call home,Huge turnaround this half term.,teacher
-A00491,2026-11-30,P5,S1216,C0091,T011,Praise postcard,Brilliant effort all week.,teacher
-A00492,2026-11-30,P5,S1219,C0091,T011,Praise postcard,,teacher
-A00493,2026-11-30,P5,S1240,C0091,T011,Positive call home,,teacher
-A00494,2026-11-30,P5,S1255,C0092,T003,Positive call home,Huge turnaround this half term.,teacher
-A00495,2026-11-30,P5,S1260,C0092,T003,Praise postcard,,teacher
-A00496,2026-11-30,P5,S1263,C0092,T003,Praise postcard,Brilliant effort all week.,teacher
-A00497,2026-11-30,P5,S1153,C0093,T028,Positive call home,Huge turnaround this half term.,teacher
-A00498,2026-11-30,P5,S1157,C0093,T028,Praise postcard,Brilliant effort all week.,teacher
-A00499,2026-11-30,P5,S1162,C0093,T028,Positive call home,,teacher
-A00500,2026-11-30,P5,S1175,C0093,T028,Positive call home,,teacher
-A00501,2026-11-30,P5,S1183,C0094,T022,Positive call home,,teacher
-A00502,2026-11-30,P5,S1206,C0094,T022,Praise postcard,Brilliant effort all week.,teacher
-A00503,2026-11-30,P5,S1271,C0095,T052,Praise postcard,,teacher
-A00504,2026-11-30,P5,S1279,C0095,T052,Praise postcard,,teacher
-A00505,2026-11-30,P5,S1300,C0095,T052,Praise postcard,Brilliant effort all week.,teacher
-A00506,2026-11-30,P3,S1221,C0106,T005,Praise postcard,,teacher
-A00507,2026-11-30,P3,S1223,C0106,T005,Positive call home,Huge turnaround this half term.,teacher
-A00508,2026-11-30,P3,S1260,C0107,T053,Praise postcard,Brilliant effort all week.,teacher
-A00509,2026-11-30,P3,S1151,C0108,T023,Praise postcard,,teacher
-A00510,2026-11-30,P3,S1158,C0108,T023,Positive call home,,teacher
-A00511,2026-11-30,P3,S1161,C0108,T023,Positive call home,Huge turnaround this half term.,teacher
-A00512,2026-11-30,P3,S1170,C0108,T023,Praise postcard,,teacher
-A00513,2026-11-30,P3,S1172,C0108,T023,Praise postcard,,teacher
-A00514,2026-11-30,P3,S1181,C0109,T017,Praise postcard,,teacher
-A00515,2026-11-30,P3,S1182,C0109,T017,Praise postcard,Brilliant effort all week.,teacher
-A00516,2026-11-30,P3,S1191,C0109,T017,Positive call home,Huge turnaround this half term.,teacher
-A00517,2026-11-30,P3,S1198,C0109,T017,Positive call home,Huge turnaround this half term.,teacher
-A00518,2026-11-30,P3,S1208,C0109,T017,Praise postcard,Brilliant effort all week.,teacher
-A00519,2026-11-30,P3,S1284,C0110,T045,Positive call home,Huge turnaround this half term.,teacher
-A00520,2026-11-30,P3,S1288,C0110,T045,Positive call home,Huge turnaround this half term.,teacher
-A00521,2026-11-30,P3,S1297,C0110,T045,Praise postcard,Brilliant effort all week.,teacher
-A00522,2026-11-30,P3,S1298,C0110,T045,Positive call home,Huge turnaround this half term.,teacher
-A00523,2026-11-30,P5,S1340,C0128,T013,Praise postcard,Brilliant effort all week.,teacher
-A00524,2026-11-30,P5,S1372,C0128,T013,Positive call home,Huge turnaround this half term.,teacher
-A00525,2026-11-30,P5,S1423,C0129,T040,Praise postcard,,teacher
-A00526,2026-11-30,P5,S1368,C0129,T040,Positive call home,,teacher
-A00527,2026-11-30,P3,S1436,C0131,T065,Positive call home,Huge turnaround this half term.,teacher
-A00528,2026-11-30,P3,S1350,C0131,T065,Praise postcard,Brilliant effort all week.,teacher
-A00529,2026-11-30,P3,S1313,C0131,T065,Praise postcard,Brilliant effort all week.,teacher
-A00530,2026-11-30,P3,S1406,C0131,T065,Praise postcard,,teacher
-A00531,2026-11-30,P3,S1446,C0131,T065,Positive call home,,teacher
-A00532,2026-11-30,P3,S1447,C0131,T065,Praise postcard,,teacher
-A00533,2026-11-30,P3,S1376,C0131,T065,Praise postcard,Brilliant effort all week.,teacher
-A00534,2026-11-30,P3,S1391,C0132,T041,Positive call home,Huge turnaround this half term.,teacher
-A00535,2026-11-30,P3,S1420,C0132,T041,Praise postcard,,teacher
-A00536,2026-11-30,P3,S1365,C0132,T041,Positive call home,,teacher
-A00537,2026-11-30,P3,S1415,C0133,T071,Praise postcard,,teacher
-A00538,2026-11-30,P3,S1402,C0133,T071,Positive call home,Huge turnaround this half term.,teacher
-A00539,2026-11-30,P3,S1330,C0134,T058,Praise postcard,Brilliant effort all week.,teacher
-A00540,2026-11-30,P3,S1344,C0135,T037,Positive call home,Huge turnaround this half term.,teacher
-A00541,2026-11-30,P3,S1411,C0135,T037,Positive call home,,teacher
-A00542,2026-11-30,P1,S1340,C0146,T054,Praise postcard,,teacher
-A00543,2026-11-30,P1,S1360,C0146,T054,Praise postcard,,teacher
-A00544,2026-11-30,P1,S1421,C0147,T042,Praise postcard,Brilliant effort all week.,teacher
-A00545,2026-11-30,P1,S1432,C0147,T042,Praise postcard,Brilliant effort all week.,teacher
-A00546,2026-11-30,P1,S1444,C0147,T042,Positive call home,Huge turnaround this half term.,teacher
-A00547,2026-11-30,P1,S1448,C0147,T042,Praise postcard,Brilliant effort all week.,teacher
-A00548,2026-11-30,P1,S1403,C0149,T004,Positive call home,,teacher
-A00549,2026-11-30,P1,S1408,C0149,T004,Positive call home,Huge turnaround this half term.,teacher
-A00550,2026-11-30,P1,S1411,C0149,T004,Praise postcard,,teacher
-A00551,2026-11-30,P1,S1412,C0149,T004,Positive call home,Huge turnaround this half term.,teacher
-A00552,2026-11-30,P1,S1312,C0150,T035,Praise postcard,,teacher
-A00553,2026-11-30,P1,S1329,C0150,T035,Praise postcard,,teacher
-A00554,2026-11-30,P1,S1330,C0150,T035,Positive call home,Huge turnaround this half term.,teacher
-A00555,2026-11-30,P4,S1422,C0162,T038,Positive call home,,teacher
-A00556,2026-11-30,P4,S1367,C0163,T019,Praise postcard,,teacher
-A00557,2026-11-30,P4,S1381,C0163,T019,Positive call home,,teacher
-A00558,2026-11-30,P4,S1384,C0163,T019,Positive call home,,teacher
-A00559,2026-11-30,P4,S1397,C0164,T008,Positive call home,,teacher
-A00560,2026-11-30,P4,S1305,C0165,T001,Praise postcard,Brilliant effort all week.,teacher
-A00561,2026-11-30,P4,S1310,C0165,T001,Positive call home,,teacher
-A00562,2026-11-30,P2,S1341,C0176,T033,Positive call home,Huge turnaround this half term.,teacher
-A00563,2026-11-30,P2,S1344,C0176,T033,Positive call home,,teacher
-A00564,2026-11-30,P2,S1349,C0176,T033,Praise postcard,Brilliant effort all week.,teacher
-A00565,2026-11-30,P2,S1351,C0176,T033,Positive call home,Huge turnaround this half term.,teacher
-A00566,2026-11-30,P2,S1434,C0177,T049,Positive call home,Huge turnaround this half term.,teacher
-A00567,2026-11-30,P2,S1436,C0177,T049,Praise postcard,,teacher
-A00568,2026-11-30,P2,S1443,C0177,T049,Praise postcard,,teacher
-A00569,2026-11-30,P2,S1449,C0177,T049,Positive call home,Huge turnaround this half term.,teacher
-A00570,2026-11-30,P2,S1364,C0178,T019,Praise postcard,Brilliant effort all week.,teacher
-A00571,2026-11-30,P2,S1378,C0178,T019,Praise postcard,Brilliant effort all week.,teacher
-A00572,2026-11-30,P2,S1401,C0179,T026,Positive call home,Huge turnaround this half term.,teacher
-A00573,2026-11-30,P2,S1412,C0179,T026,Positive call home,Huge turnaround this half term.,teacher
-A00574,2026-11-30,P2,S1301,C0180,T056,Praise postcard,,teacher
-A00575,2026-11-30,P2,S1304,C0180,T056,Praise postcard,,teacher
-A00576,2026-11-30,P2,S1468,C0181,T060,Positive call home,,teacher
-A00577,2026-11-30,P2,S1585,C0181,T060,Positive call home,,teacher
-A00578,2026-11-30,P2,S1493,C0183,T036,Praise postcard,Brilliant effort all week.,teacher
-A00579,2026-11-30,P2,S1549,C0184,T067,Praise postcard,Brilliant effort all week.,teacher
-A00580,2026-11-30,P2,S1495,C0184,T067,Praise postcard,Brilliant effort all week.,teacher
-A00581,2026-11-30,P2,S1496,C0185,T016,Praise postcard,Brilliant effort all week.,teacher
-A00582,2026-11-30,P2,S1575,C0185,T016,Positive call home,,teacher
-A00583,2026-11-30,P2,S1576,C0185,T016,Praise postcard,Brilliant effort all week.,teacher
-A00584,2026-11-30,P2,S1584,C0185,T016,Positive call home,Huge turnaround this half term.,teacher
-A00585,2026-11-30,P2,S1558,C0185,T016,Praise postcard,Brilliant effort all week.,teacher
-A00586,2026-11-30,P2,S1486,C0185,T016,Praise postcard,Brilliant effort all week.,teacher
-A00587,2026-11-30,P2,S1482,C0185,T016,Positive call home,Huge turnaround this half term.,teacher
-A00588,2026-11-30,P5,S1522,C0191,T009,Positive call home,Huge turnaround this half term.,teacher
-A00589,2026-11-30,P5,S1455,C0192,T015,Praise postcard,,teacher
-A00590,2026-11-30,P5,S1580,C0193,T039,Positive call home,,teacher
-A00591,2026-11-30,P5,S1556,C0194,T071,Praise postcard,,teacher
-A00592,2026-11-30,P5,S1467,C0194,T071,Praise postcard,,teacher
-A00593,2026-11-30,P5,S1588,C0194,T071,Positive call home,,teacher
-A00594,2026-11-30,P5,S1599,C0195,T041,Praise postcard,,teacher
-A00595,2026-11-30,P1,S1512,C0201,T031,Praise postcard,,teacher
-A00596,2026-11-30,P1,S1515,C0201,T031,Praise postcard,,teacher
-A00597,2026-11-30,P1,S1538,C0201,T031,Praise postcard,,teacher
-A00598,2026-11-30,P1,S1542,C0202,T050,Praise postcard,Brilliant effort all week.,teacher
-A00599,2026-11-30,P1,S1562,C0202,T050,Positive call home,Huge turnaround this half term.,teacher
-A00600,2026-11-30,P1,S1461,C0203,T002,Positive call home,Huge turnaround this half term.,teacher
-A00601,2026-11-30,P1,S1467,C0203,T002,Praise postcard,Brilliant effort all week.,teacher
-A00602,2026-11-30,P1,S1473,C0203,T002,Praise postcard,,teacher
-A00603,2026-11-30,P1,S1476,C0203,T002,Positive call home,,teacher
-A00604,2026-11-30,P1,S1489,C0204,T006,Positive call home,Huge turnaround this half term.,teacher
-A00605,2026-11-30,P1,S1494,C0204,T006,Positive call home,,teacher
-A00606,2026-11-30,P1,S1497,C0204,T006,Positive call home,Huge turnaround this half term.,teacher
-A00607,2026-11-30,P1,S1587,C0205,T034,Praise postcard,,teacher
-A00608,2026-11-30,P1,S1600,C0205,T034,Positive call home,Huge turnaround this half term.,teacher
-A00609,2026-11-30,P3,S1512,C0221,T001,Positive call home,Huge turnaround this half term.,teacher
-A00610,2026-11-30,P3,S1521,C0221,T001,Praise postcard,,teacher
-A00611,2026-11-30,P3,S1524,C0221,T001,Positive call home,,teacher
-A00612,2026-11-30,P3,S1525,C0221,T001,Positive call home,Huge turnaround this half term.,teacher
-A00613,2026-11-30,P3,S1530,C0221,T001,Praise postcard,Brilliant effort all week.,teacher
-A00614,2026-11-30,P3,S1535,C0221,T001,Positive call home,Huge turnaround this half term.,teacher
-A00615,2026-11-30,P3,S1550,C0222,T008,Praise postcard,Brilliant effort all week.,teacher
-A00616,2026-11-30,P3,S1554,C0222,T008,Praise postcard,Brilliant effort all week.,teacher
-A00617,2026-11-30,P3,S1478,C0223,T026,Positive call home,Huge turnaround this half term.,teacher
-A00618,2026-11-30,P3,S1571,C0225,T019,Positive call home,Huge turnaround this half term.,teacher
-A00619,2026-11-30,P3,S1596,C0225,T019,Positive call home,,teacher
-A00620,2026-11-30,P4,S1511,C0236,T049,Positive call home,Huge turnaround this half term.,teacher
-A00621,2026-11-30,P4,S1514,C0236,T049,Positive call home,Huge turnaround this half term.,teacher
-A00622,2026-11-30,P4,S1525,C0236,T049,Praise postcard,Brilliant effort all week.,teacher
-A00623,2026-11-30,P4,S1530,C0236,T049,Praise postcard,,teacher
-A00624,2026-11-30,P4,S1535,C0236,T049,Positive call home,,teacher
-A00625,2026-11-30,P4,S1548,C0237,T056,Praise postcard,Brilliant effort all week.,teacher
-A00626,2026-11-30,P4,S1554,C0237,T056,Praise postcard,Brilliant effort all week.,teacher
-A00627,2026-11-30,P4,S1555,C0237,T056,Positive call home,,teacher
-A00628,2026-11-30,P4,S1453,C0238,T072,Praise postcard,,teacher
-A00629,2026-11-30,P4,S1455,C0238,T072,Praise postcard,Brilliant effort all week.,teacher
-A00630,2026-11-30,P4,S1459,C0238,T072,Positive call home,,teacher
-A00631,2026-11-30,P4,S1461,C0238,T072,Praise postcard,Brilliant effort all week.,teacher
-A00632,2026-11-30,P4,S1475,C0238,T072,Positive call home,,teacher
-A00633,2026-11-30,P4,S1482,C0239,T033,Praise postcard,Brilliant effort all week.,teacher
-A00634,2026-11-30,P4,S1590,C0240,T026,Positive call home,Huge turnaround this half term.,teacher
-A00635,2026-11-30,P4,S1593,C0240,T026,Positive call home,,teacher
-A00636,2026-11-30,P4,S1600,C0240,T026,Positive call home,Huge turnaround this half term.,teacher
-A00637,2026-11-30,P4,S1671,C0247,T013,Praise postcard,Brilliant effort all week.,teacher
-A00638,2026-11-30,P4,S1726,C0248,T082,Praise postcard,,teacher
-A00639,2026-11-30,P4,S1613,C0248,T082,Praise postcard,Brilliant effort all week.,teacher
-A00640,2026-11-30,P4,S1652,C0248,T082,Praise postcard,Brilliant effort all week.,teacher
-A00641,2026-11-30,P4,S1747,C0249,T040,Praise postcard,,teacher
-A00642,2026-11-30,P4,S1633,C0250,T079,Positive call home,Huge turnaround this half term.,teacher
-A00643,2026-11-30,P2,S1628,C0251,T081,Positive call home,Huge turnaround this half term.,teacher
-A00644,2026-11-30,P2,S1700,C0251,T081,Praise postcard,,teacher
-A00645,2026-11-30,P2,S1637,C0253,T009,Praise postcard,Brilliant effort all week.,teacher
-A00646,2026-11-30,P2,S1661,C0253,T009,Praise postcard,,teacher
-A00647,2026-11-30,P2,S1601,C0253,T009,Positive call home,,teacher
-A00648,2026-11-30,P2,S1743,C0253,T009,Praise postcard,,teacher
-A00649,2026-11-30,P2,S1620,C0254,T039,Praise postcard,,teacher
-A00650,2026-11-30,P2,S1657,C0255,T071,Positive call home,,teacher
-A00651,2026-11-30,P3,S1635,C0256,T078,Praise postcard,,teacher
-A00652,2026-11-30,P3,S1646,C0256,T078,Praise postcard,,teacher
-A00653,2026-11-30,P3,S1728,C0257,T030,Praise postcard,,teacher
-A00654,2026-11-30,P3,S1731,C0257,T030,Positive call home,,teacher
-A00655,2026-11-30,P3,S1732,C0257,T030,Positive call home,Huge turnaround this half term.,teacher
-A00656,2026-11-30,P3,S1741,C0257,T030,Praise postcard,,teacher
-A00657,2026-11-30,P3,S1749,C0257,T030,Praise postcard,,teacher
-A00658,2026-11-30,P3,S1669,C0258,T018,Praise postcard,,teacher
-A00659,2026-11-30,P3,S1682,C0258,T018,Positive call home,,teacher
-A00660,2026-11-30,P3,S1686,C0258,T018,Positive call home,,teacher
-A00661,2026-11-30,P3,S1695,C0259,T029,Praise postcard,,teacher
-A00662,2026-11-30,P3,S1703,C0259,T029,Praise postcard,,teacher
-A00663,2026-11-30,P3,S1704,C0259,T029,Praise postcard,Brilliant effort all week.,teacher
-A00664,2026-11-30,P3,S1707,C0259,T029,Praise postcard,Brilliant effort all week.,teacher
-A00665,2026-11-30,P3,S1713,C0259,T029,Positive call home,,teacher
-A00666,2026-11-30,P3,S1718,C0259,T029,Positive call home,Huge turnaround this half term.,teacher
-A00667,2026-11-30,P3,S1719,C0259,T029,Positive call home,Huge turnaround this half term.,teacher
-A00668,2026-11-30,P3,S1601,C0260,T050,Praise postcard,Brilliant effort all week.,teacher
-A00669,2026-11-30,P3,S1613,C0260,T050,Positive call home,,teacher
-A00670,2026-11-30,P3,S1627,C0260,T050,Positive call home,,teacher
-A00671,2026-11-30,P3,S1628,C0260,T050,Positive call home,,teacher
-A00672,2026-11-30,P5,S1634,C0261,T034,Positive call home,,teacher
-A00673,2026-11-30,P5,S1636,C0261,T034,Positive call home,Huge turnaround this half term.,teacher
-A00674,2026-11-30,P5,S1638,C0261,T034,Positive call home,Huge turnaround this half term.,teacher
-A00675,2026-11-30,P5,S1643,C0261,T034,Positive call home,,teacher
-A00676,2026-11-30,P5,S1645,C0261,T034,Praise postcard,,teacher
-A00677,2026-11-30,P5,S1727,C0262,T030,Praise postcard,,teacher
-A00678,2026-11-30,P5,S1732,C0262,T030,Positive call home,Huge turnaround this half term.,teacher
-A00679,2026-11-30,P5,S1738,C0262,T030,Positive call home,,teacher
-A00680,2026-11-30,P5,S1746,C0262,T030,Praise postcard,,teacher
-A00681,2026-11-30,P5,S1748,C0262,T030,Positive call home,Huge turnaround this half term.,teacher
-A00682,2026-11-30,P5,S1665,C0263,T029,Praise postcard,Brilliant effort all week.,teacher
-A00683,2026-11-30,P5,S1666,C0263,T029,Positive call home,,teacher
-A00684,2026-11-30,P5,S1700,C0264,T050,Praise postcard,Brilliant effort all week.,teacher
-A00685,2026-11-30,P5,S1706,C0264,T050,Praise postcard,,teacher
-A00686,2026-11-30,P5,S1718,C0264,T050,Positive call home,,teacher
-A00687,2026-11-30,P5,S1610,C0265,T006,Positive call home,,teacher
-A00688,2026-11-30,P5,S1620,C0265,T006,Praise postcard,Brilliant effort all week.,teacher
-A00689,2026-11-30,P5,S1627,C0265,T006,Praise postcard,,teacher
-A00690,2026-11-30,P1,S1639,C0286,T005,Positive call home,Huge turnaround this half term.,teacher
-A00691,2026-11-30,P1,S1654,C0286,T005,Positive call home,Huge turnaround this half term.,teacher
-A00692,2026-11-30,P1,S1655,C0286,T005,Positive call home,,teacher
-A00693,2026-11-30,P1,S1728,C0287,T023,Positive call home,Huge turnaround this half term.,teacher
-A00694,2026-11-30,P1,S1732,C0287,T023,Praise postcard,,teacher
-A00695,2026-11-30,P1,S1735,C0287,T023,Positive call home,,teacher
-A00696,2026-11-30,P1,S1740,C0287,T023,Positive call home,,teacher
-A00697,2026-11-30,P1,S1746,C0287,T023,Praise postcard,,teacher
-A00698,2026-11-30,P1,S1749,C0287,T023,Praise postcard,,teacher
-A00699,2026-11-30,P1,S1664,C0288,T045,Praise postcard,,teacher
-A00700,2026-11-30,P1,S1674,C0288,T045,Praise postcard,,teacher
-A00701,2026-11-30,P1,S1697,C0289,T053,Positive call home,,teacher
-A00702,2026-11-30,P1,S1709,C0289,T053,Positive call home,Huge turnaround this half term.,teacher
-A00703,2026-11-30,P1,S1609,C0290,T017,Positive call home,,teacher
-A00704,2026-11-30,P1,S1620,C0290,T017,Praise postcard,,teacher
-A00705,2026-11-30,P5,S1816,C0301,T016,Positive call home,Huge turnaround this half term.,teacher
-A00706,2026-11-30,P5,S1880,C0301,T016,Positive call home,Huge turnaround this half term.,teacher
-A00707,2026-11-30,P5,S1853,C0301,T016,Positive call home,,teacher
-A00708,2026-11-30,P5,S1822,C0301,T016,Positive call home,Huge turnaround this half term.,teacher
-A00709,2026-11-30,P5,S1869,C0301,T016,Positive call home,Huge turnaround this half term.,teacher
-A00710,2026-11-30,P5,S1778,C0301,T016,Positive call home,Huge turnaround this half term.,teacher
-A00711,2026-11-30,P5,S1821,C0301,T016,Praise postcard,,teacher
-A00712,2026-11-30,P5,S1793,C0301,T016,Positive call home,Huge turnaround this half term.,teacher
-A00713,2026-11-30,P5,S1801,C0301,T016,Praise postcard,Brilliant effort all week.,teacher
-A00714,2026-11-30,P5,S1838,C0301,T016,Positive call home,,teacher
-A00715,2026-11-30,P5,S1809,C0303,T060,Praise postcard,,teacher
-A00716,2026-11-30,P5,S1790,C0303,T060,Positive call home,,teacher
-A00717,2026-11-30,P5,S1834,C0303,T060,Praise postcard,Brilliant effort all week.,teacher
-A00718,2026-11-30,P5,S1784,C0303,T060,Praise postcard,,teacher
-A00719,2026-11-30,P5,S1895,C0303,T060,Praise postcard,,teacher
-A00720,2026-11-30,P5,S1846,C0303,T060,Praise postcard,Brilliant effort all week.,teacher
-A00721,2026-11-30,P5,S1764,C0304,T036,Praise postcard,Brilliant effort all week.,teacher
-A00722,2026-11-30,P5,S1819,C0304,T036,Praise postcard,,teacher
-A00723,2026-11-30,P5,S1828,C0304,T036,Positive call home,Huge turnaround this half term.,teacher
-A00724,2026-11-30,P5,S1765,C0305,T075,Praise postcard,Brilliant effort all week.,teacher
-A00725,2026-11-30,P5,S1898,C0305,T075,Praise postcard,,teacher
-A00726,2026-11-30,P5,S1780,C0305,T075,Positive call home,,teacher
+A00001,2026-12-04,P1,S1224,C0062,T061,Restorative conversation,Agreed targets for next lesson.,teacher
+A00002,2026-12-01,P5,S1462,C0233,T057,Referred to Learning Leader,,teacher
+A00003,2026-12-14,P2,S1035,C0021,T076,Moved within room,,teacher
+A00004,2026-12-11,P4,S1765,C0315,T007,Called home,"Left voicemail, will try again.",teacher
+A00005,2026-12-14,P2,S1904,C0362,T019,Spoke to tutor,,teacher
+A00006,2026-11-30,P4,S2277,C0528,T068,Called home,"Left voicemail, will try again.",teacher
+A00007,2026-12-17,P1,S1269,C0077,T003,Called home,Dad will speak to them tonight.,teacher
+A00008,2026-11-30,P5,S1421,C0137,T057,Referred to Learning Leader,,teacher
+A00009,2026-12-16,P2,S1680,C0283,T042,Called home,,teacher
+A00010,2026-12-15,P5,S2350,C0502,T038,Restorative conversation,"Apologised, good conversation.",teacher
+A00011,2026-11-30,P5,S1927,C0380,T062,Referred to Learning Leader,,teacher
+A00012,2026-12-17,P3,S1969,C0369,T011,Restorative conversation,"Apologised, good conversation.",teacher
+A00013,2026-12-07,P4,S1677,C0273,T052,Called home,"Left voicemail, will try again.",teacher
+A00014,2026-12-03,P3,S2426,C0576,T012,Emailed parent,,teacher
+A00015,2026-11-30,P4,S1846,C0322,T048,Seating plan changed,Separated from friendship group.,teacher
+A00016,2026-12-18,P5,S2216,C0483,T009,Called home,Dad will speak to them tonight.,teacher
+A00017,2026-11-30,P5,S2277,C0528,T068,Called home,,teacher
+A00018,2026-12-09,P1,S2279,C0508,T021,Moved within room,,teacher
+A00019,2026-12-16,P4,S1578,C0200,T060,Detention set,"Lunchtime, refused work.",teacher
+A00020,2026-12-09,P4,S1357,C0131,T014,Seating plan changed,Moved to front by window.,teacher
+A00021,2026-12-01,P2,S1328,C0133,T020,Restorative conversation,Agreed targets for next lesson.,teacher
+A00022,2026-12-04,P1,S1807,C0302,T008,Seating plan changed,,teacher
+A00023,2026-12-14,P3,S1667,C0263,T048,Moved within room,,teacher
+A00024,2026-11-30,P2,S1905,C0362,T019,Spoke to tutor,,teacher
+A00025,2026-11-30,P5,S1267,C0097,T002,Spoke to tutor,,teacher
+A00026,2026-12-07,P2,S2277,C0518,T012,Restorative conversation,Agreed targets for next lesson.,teacher
+A00027,2026-12-11,P3,S1388,C0138,T060,Called home,Dad will speak to them tonight.,teacher
+A00028,2026-12-14,P2,S1326,C0150,T056,Referred to Learning Leader,,teacher
+A00029,2026-12-11,P5,S1301,C0180,T022,Called home,"Left voicemail, will try again.",teacher
+A00030,2026-12-01,P5,S2277,C0503,T006,Seating plan changed,,teacher
+A00031,2026-12-15,P4,S2341,C0486,T049,Detention set,"Lunchtime, refused work.",teacher
+A00032,2026-12-03,P4,S2018,C0379,T006,Seating plan changed,Moved to front by window.,teacher
+A00033,2026-12-07,P2,S1419,C0149,T005,Detention set,"Lunchtime, refused work.",teacher
+A00034,2026-12-03,P1,S1918,C0385,T006,Emailed parent,,teacher
+A00035,2026-12-09,P3,S1077,C0053,T003,Moved within room,,teacher
+A00036,2026-12-15,P2,S1012,C0007,T024,Detention set,,teacher
+A00037,2026-12-15,P3,S1184,C0109,T017,Moved within room,,teacher
+A00038,2026-12-10,P1,S2218,C0525,T022,Detention set,"Lunchtime, refused work.",teacher
+A00039,2026-12-15,P2,S1315,C0132,T059,Restorative conversation,"Apologised, good conversation.",teacher
+A00040,2026-12-16,P1,S1469,C0187,T040,Restorative conversation,"Apologised, good conversation.",teacher
+A00041,2026-12-08,P2,S1224,C0106,T039,Spoke to tutor,,teacher
+A00042,2026-12-01,P5,S1374,C0127,T004,Restorative conversation,Agreed targets for next lesson.,teacher
+A00043,2026-12-15,P4,S1422,C0142,T062,Detention set,30 min Thursday.,teacher
+A00044,2026-12-16,P3,S1239,C0086,T021,Spoke to tutor,,teacher
+A00045,2026-11-30,P2,S2396,C0574,T026,Moved within room,,teacher
+A00046,2026-12-18,P1,S2096,C0426,T040,Referred to Learning Leader,,teacher
+A00047,2026-12-18,P3,S2085,C0464,T022,Called home,Dad will speak to them tonight.,teacher
+A00048,2026-12-17,P5,S1094,C0044,T022,Spoke to tutor,,teacher
+A00049,2026-12-17,P2,S2056,C0428,T013,Seating plan changed,Separated from friendship group.,teacher
+A00050,2026-12-08,P2,S1808,C0344,T035,Seating plan changed,Moved to front by window.,teacher
+A00051,2026-12-09,P3,S1955,C0411,T057,Called home,Dad will speak to them tonight.,teacher
+A00052,2026-12-02,P5,S1846,C0308,T063,Moved within room,,teacher
+A00053,2026-12-10,P4,S1773,C0338,T002,Spoke to tutor,,teacher
+A00054,2026-12-07,P2,S1927,C0364,T070,Spoke to tutor,,teacher
+A00055,2026-12-01,P3,S2127,C0456,T002,Restorative conversation,Agreed targets for next lesson.,teacher
+A00056,2026-12-07,P1,S1978,C0388,T021,Moved within room,,teacher
+A00057,2026-12-16,P4,S1198,C0070,T029,Seating plan changed,Moved to front by window.,teacher
+A00058,2026-12-07,P2,S1819,C0304,T016,Detention set,"Lunchtime, refused work.",teacher
+A00059,2026-12-01,P4,S1878,C0350,T001,Moved within room,,teacher
+A00060,2026-12-07,P2,S1556,C0227,T039,Emailed parent,,teacher
+A00061,2026-12-03,P3,S1019,C0030,T032,Spoke to tutor,,teacher
+A00062,2026-12-15,P2,S1966,C0373,T007,Referred to Learning Leader,,teacher
+A00063,2026-11-30,P3,S1844,C0308,T063,Detention set,30 min Thursday.,teacher
+A00064,2026-12-16,P1,S1224,C0062,T061,Spoke to tutor,,teacher
+A00065,2026-12-18,P1,S2035,C0369,T011,Restorative conversation,Agreed targets for next lesson.,teacher
+A00066,2026-12-14,P5,S2390,C0569,T005,Referred to Learning Leader,,teacher
+A00067,2026-12-01,P3,S1184,C0109,T017,Seating plan changed,,teacher
+A00068,2026-12-03,P4,S1819,C0336,T012,Called home,"Left voicemail, will try again.",teacher
+A00069,2026-11-30,P1,S1892,C0312,T073,Detention set,,teacher
+A00070,2026-12-02,P3,S2478,C0555,T082,Restorative conversation,Agreed targets for next lesson.,teacher
+A00071,2026-11-30,P5,S1846,C0308,T063,Moved within room,,teacher
+A00072,2026-12-18,P4,S2411,C0556,T003,Moved within room,,teacher
+A00073,2026-12-15,P3,S1307,C0150,T056,Emailed parent,,teacher
+A00074,2026-12-15,P3,S2159,C0457,T022,Seating plan changed,Moved to front by window.,teacher
+A00075,2026-12-18,P4,S1211,C0101,T042,Moved within room,,teacher
+A00076,2026-12-08,P4,S1563,C0222,T022,Seating plan changed,Separated from friendship group.,teacher
+A00077,2026-12-17,P3,S1503,C0189,T063,Detention set,"Lunchtime, refused work.",teacher
+A00078,2026-12-15,P1,S2141,C0477,T065,Referred to Learning Leader,,teacher
+A00079,2026-12-14,P2,S2285,C0518,T012,Detention set,"Lunchtime, refused work.",teacher
+A00080,2026-12-14,P2,S1066,C0023,T051,Detention set,30 min Thursday.,teacher
+A00081,2026-12-18,P1,S1983,C0366,T049,Called home,,teacher
+A00082,2026-12-18,P2,S1684,C0246,T018,Called home,"Spoke to mum, supportive.",teacher
+A00083,2026-12-02,P1,S1425,C0142,T062,Seating plan changed,Separated from friendship group.,teacher
+A00084,2026-12-17,P5,S2033,C0362,T019,Emailed parent,,teacher
+A00085,2026-11-30,P5,S1894,C0308,T063,Seating plan changed,,teacher
+A00086,2026-12-01,P2,S1035,C0007,T024,Called home,"Left voicemail, will try again.",teacher
+A00087,2026-12-16,P3,S1159,C0088,T045,Seating plan changed,Moved to front by window.,teacher
+A00088,2026-12-11,P5,S1380,C0178,T041,Referred to Learning Leader,,teacher
+A00089,2026-12-08,P3,S1277,C0110,T068,Restorative conversation,"Apologised, good conversation.",teacher
+A00090,2026-12-04,P3,S1167,C0072,T073,Detention set,30 min Thursday.,teacher
+A00091,2026-12-02,P2,S1022,C0008,T004,Emailed parent,,teacher
+A00092,2026-12-02,P3,S1292,C0090,T005,Moved within room,,teacher
+A00093,2026-12-14,P4,S1892,C0325,T006,Detention set,"Lunchtime, refused work.",teacher
+A00094,2026-12-18,P3,S1454,C0188,T054,Seating plan changed,Moved to front by window.,teacher
+A00095,2026-12-02,P5,S1878,C0308,T063,Called home,,teacher
+A00096,2026-11-30,P2,S1117,C0024,T071,Called home,"Left voicemail, will try again.",teacher
+A00097,2026-12-18,P5,S1030,C0020,T051,Referred to Learning Leader,,teacher
+A00098,2026-12-08,P2,S2240,C0511,T010,Seating plan changed,,teacher
+A00099,2026-12-18,P2,S2435,C0550,T011,Detention set,"Lunchtime, refused work.",teacher
+A00100,2026-12-01,P1,S1328,C0133,T020,Emailed parent,,teacher
+A00101,2026-12-03,P5,S2327,C0507,T032,Moved within room,,teacher
+A00102,2026-12-08,P5,S1733,C0267,T045,Emailed parent,,teacher
+A00103,2026-12-16,P1,S1092,C0039,T002,Restorative conversation,Agreed targets for next lesson.,teacher
+A00104,2026-12-15,P1,S1336,C0133,T020,Spoke to tutor,,teacher
+A00105,2026-12-07,P1,S1684,C0241,T058,Referred to Learning Leader,,teacher
+A00106,2026-12-02,P5,S1824,C0309,T030,Emailed parent,,teacher
+A00107,2026-12-17,P4,S1780,C0338,T002,Moved within room,,teacher
+A00108,2026-12-16,P4,S1844,C0327,T005,Referred to Learning Leader,,teacher
+A00109,2026-12-04,P1,S1117,C0049,T068,Seating plan changed,,teacher
+A00110,2026-12-07,P3,S1675,C0263,T048,Moved within room,,teacher
+A00111,2026-12-07,P1,S2323,C0492,T083,Spoke to tutor,,teacher
+A00112,2026-12-04,P5,S2478,C0570,T032,Detention set,"Lunchtime, refused work.",teacher
+A00113,2026-12-15,P4,S2355,C0593,T051,Seating plan changed,Separated from friendship group.,teacher
+A00114,2026-12-09,P2,S2375,C0553,T014,Moved within room,,teacher
+A00115,2026-12-14,P1,S2083,C0426,T040,Restorative conversation,Agreed targets for next lesson.,teacher
+A00116,2026-12-08,P3,S2084,C0459,T012,Restorative conversation,"Apologised, good conversation.",teacher
+A00117,2026-12-01,P5,S1167,C0118,T002,Emailed parent,,teacher
+A00118,2026-12-02,P5,S1495,C0219,T042,Referred to Learning Leader,,teacher
+A00119,2026-12-02,P1,S2266,C0508,T021,Referred to Learning Leader,,teacher
+A00120,2026-12-18,P1,S1801,C0301,T067,Moved within room,,teacher
+A00121,2026-12-01,P3,S1438,C0147,T045,Referred to Learning Leader,,teacher
+A00122,2026-12-07,P4,S1995,C0369,T011,Seating plan changed,Moved to front by window.,teacher
+A00123,2026-12-16,P1,S1009,C0040,T022,Moved within room,,teacher
+A00124,2026-12-16,P1,S1501,C0186,T004,Moved within room,,teacher
+A00125,2026-12-08,P4,S1153,C0070,T029,Seating plan changed,Moved to front by window.,teacher
+A00126,2026-12-08,P4,S2442,C0592,T071,Called home,"Spoke to mum, supportive.",teacher
+A00127,2026-12-01,P3,S1347,C0146,T021,Moved within room,,teacher
+A00128,2026-12-16,P3,S1824,C0314,T077,Called home,"Left voicemail, will try again.",teacher
+A00129,2026-11-30,P3,S1541,C0207,T032,Detention set,30 min Thursday.,teacher
+A00130,2026-12-01,P2,S1012,C0007,T024,Detention set,30 min Thursday.,teacher
+A00131,2026-12-09,P5,S1867,C0307,T018,Referred to Learning Leader,,teacher
+A00132,2026-12-08,P2,S1019,C0008,T004,Detention set,"Lunchtime, refused work.",teacher
+A00133,2026-12-10,P5,S2033,C0362,T019,Seating plan changed,Separated from friendship group.,teacher
+A00134,2026-12-09,P4,S1143,C0005,T027,Restorative conversation,"Apologised, good conversation.",teacher
+A00135,2026-12-18,P2,S2018,C0404,T035,Emailed parent,,teacher
+A00136,2026-12-09,P5,S1655,C0286,T001,Moved within room,,teacher
+A00137,2026-12-18,P3,S2454,C0597,T042,Emailed parent,,teacher
+A00138,2026-11-30,P4,S1911,C0367,T080,Referred to Learning Leader,,teacher
+A00139,2026-12-15,P3,S1844,C0317,T038,Called home,"Left voicemail, will try again.",teacher
+A00140,2026-12-04,P3,S1394,C0139,T037,Emailed parent,,teacher
+A00141,2026-12-04,P2,S1292,C0090,T005,Spoke to tutor,,teacher
+A00142,2026-12-08,P1,S1914,C0395,T052,Emailed parent,,teacher
+A00143,2026-12-15,P4,S2398,C0594,T048,Restorative conversation,Agreed targets for next lesson.,teacher
+A00144,2026-12-07,P5,S1607,C0300,T053,Restorative conversation,Agreed targets for next lesson.,teacher
+A00145,2026-12-07,P2,S1966,C0363,T009,Called home,"Left voicemail, will try again.",teacher
+A00146,2026-12-08,P1,S1927,C0395,T052,Detention set,"Lunchtime, refused work.",teacher
+A00147,2026-12-09,P5,S1321,C0124,T070,Detention set,30 min Thursday.,teacher
+A00148,2026-11-30,P2,S1566,C0227,T039,Spoke to tutor,,teacher
+A00149,2026-12-11,P2,S1237,C0086,T021,Seating plan changed,,teacher
+A00150,2026-11-30,P4,S1974,C0370,T029,Emailed parent,,teacher
+A00151,2026-12-08,P5,S2341,C0502,T038,Detention set,30 min Thursday.,teacher
+A00152,2026-12-09,P2,S1898,C0305,T027,Seating plan changed,Moved to front by window.,teacher
+A00153,2026-12-08,P2,S1151,C0108,T001,Restorative conversation,"Apologised, good conversation.",teacher
+A00154,2026-12-15,P1,S2319,C0499,T062,Referred to Learning Leader,,teacher
+A00155,2026-12-01,P3,S1202,C0109,T017,Emailed parent,,teacher
+A00156,2026-12-16,P4,S1911,C0400,T012,Seating plan changed,,teacher
+A00157,2026-12-08,P3,S1125,C0017,T003,Moved within room,,teacher
+A00158,2026-12-11,P5,S1374,C0178,T041,Emailed parent,,teacher
+A00159,2026-12-08,P2,S1277,C0110,T068,Referred to Learning Leader,,teacher
+A00160,2026-12-17,P3,S1941,C0367,T080,Called home,Dad will speak to them tonight.,teacher
+A00161,2026-12-07,P5,S2375,C0568,T056,Restorative conversation,"Apologised, good conversation.",teacher
+A00162,2026-12-10,P4,S2285,C0533,T003,Referred to Learning Leader,,teacher
+A00163,2026-12-01,P2,S1184,C0109,T017,Moved within room,,teacher
+A00164,2026-12-01,P5,S1684,C0268,T032,Spoke to tutor,,teacher
+A00165,2026-12-03,P3,S2381,C0579,T053,Referred to Learning Leader,,teacher
+A00166,2026-12-10,P1,S2282,C0523,T035,Spoke to tutor,,teacher
+A00167,2026-12-03,P4,S1763,C0338,T002,Called home,"Left voicemail, will try again.",teacher
+A00168,2026-12-17,P4,S1092,C0010,T029,Moved within room,,teacher
+A00169,2026-12-14,P1,S1502,C0229,T001,Moved within room,,teacher
+A00170,2026-12-01,P4,S1211,C0067,T004,Restorative conversation,Agreed targets for next lesson.,teacher
+A00171,2026-12-15,P2,S1374,C0132,T059,Moved within room,,teacher
+A00172,2026-12-14,P5,S1469,C0182,T016,Emailed parent,,teacher
+A00173,2026-12-03,P2,S2262,C0482,T019,Restorative conversation,Agreed targets for next lesson.,teacher
+A00174,2026-11-30,P1,S1566,C0227,T039,Restorative conversation,Agreed targets for next lesson.,teacher
+A00175,2026-12-11,P3,S1281,C0075,T081,Emailed parent,,teacher
+A00176,2026-12-01,P2,S1275,C0110,T068,Called home,"Left voicemail, will try again.",teacher
+A00177,2026-12-01,P2,S1807,C0344,T035,Emailed parent,,teacher
+A00178,2026-12-10,P5,S1672,C0243,T067,Called home,"Spoke to mum, supportive.",teacher
+A00179,2026-11-30,P3,S1920,C0420,T047,Seating plan changed,Moved to front by window.,teacher
+A00180,2026-12-08,P5,S1126,C0022,T060,Referred to Learning Leader,,teacher
+A00181,2026-12-09,P1,S1780,C0333,T052,Called home,,teacher
+A00182,2026-11-30,P3,S1469,C0208,T005,Called home,"Spoke to mum, supportive.",teacher
+A00183,2026-12-01,P5,S1878,C0350,T001,Referred to Learning Leader,,teacher
+A00184,2026-12-02,P5,S1309,C0122,T027,Spoke to tutor,,teacher
+A00185,2026-12-07,P3,S2292,C0487,T050,Detention set,30 min Thursday.,teacher
+A00186,2026-12-08,P1,S1677,C0248,T055,Detention set,,teacher
+A00187,2026-11-30,P4,S1905,C0367,T080,Referred to Learning Leader,,teacher
+A00188,2026-12-01,P4,S1503,C0224,T012,Emailed parent,,teacher
+A00189,2026-12-04,P5,S2444,C0567,T045,Referred to Learning Leader,,teacher
+A00190,2026-12-10,P3,S2084,C0454,T010,Restorative conversation,Agreed targets for next lesson.,teacher
+A00191,2026-12-08,P1,S1495,C0209,T021,Moved within room,,teacher
+A00192,2026-12-10,P5,S1904,C0362,T019,Seating plan changed,Separated from friendship group.,teacher
+A00193,2026-12-16,P1,S2374,C0546,T024,Detention set,30 min Thursday.,teacher
+A00194,2026-12-16,P5,S1846,C0308,T063,Moved within room,,teacher
+A00195,2026-11-30,P3,S1648,C0261,T025,Moved within room,,teacher
+A00196,2026-12-09,P1,S1829,C0331,T036,Emailed parent,,teacher
+A00197,2026-12-11,P1,S1618,C0265,T051,Moved within room,,teacher
+A00198,2026-12-16,P5,S2178,C0424,T078,Referred to Learning Leader,,teacher
+A00199,2026-12-11,P4,S2084,C0439,T060,Moved within room,,teacher
+A00200,2026-12-11,P5,S1765,C0315,T007,Emailed parent,,teacher
+A00201,2026-12-02,P2,S2478,C0555,T082,Referred to Learning Leader,,teacher
+A00202,2026-12-09,P4,S1655,C0286,T001,Restorative conversation,"Apologised, good conversation.",teacher
+A00203,2026-12-14,P4,S1394,C0128,T063,Referred to Learning Leader,,teacher
+A00204,2026-12-08,P1,S1066,C0004,T019,Spoke to tutor,,teacher
+A00205,2026-12-02,P3,S1092,C0054,T038,Referred to Learning Leader,,teacher
+A00206,2026-12-04,P3,S1824,C0351,T062,Called home,"Left voicemail, will try again.",teacher
+A00207,2026-12-16,P4,S1680,C0288,T068,Called home,Dad will speak to them tonight.,teacher
+A00208,2026-12-01,P4,S1693,C0294,T025,Referred to Learning Leader,,teacher
+A00209,2026-12-14,P5,S1780,C0310,T040,Emailed parent,,teacher
+A00210,2026-12-08,P4,S2355,C0593,T051,Spoke to tutor,,teacher
+A00211,2026-12-11,P3,S2241,C0489,T024,Seating plan changed,Moved to front by window.,teacher
+A00212,2026-12-10,P1,S1503,C0214,T052,Seating plan changed,Separated from friendship group.,teacher
+A00213,2026-12-01,P2,S1202,C0109,T017,Referred to Learning Leader,,teacher
+A00214,2026-12-15,P2,S1293,C0110,T068,Spoke to tutor,,teacher
+A00215,2026-12-15,P4,S1739,C0292,T038,Emailed parent,,teacher
+A00216,2026-12-07,P2,S1768,C0303,T066,Called home,Dad will speak to them tonight.,teacher
+A00217,2026-12-15,P3,S1413,C0149,T005,Called home,"Left voicemail, will try again.",teacher
+A00218,2026-12-15,P2,S2346,C0512,T026,Called home,,teacher
+A00219,2026-12-10,P2,S1564,C0197,T025,Restorative conversation,Agreed targets for next lesson.,teacher
+A00220,2026-12-16,P5,S1229,C0081,T038,Called home,"Left voicemail, will try again.",teacher
+A00221,2026-12-17,P1,S1966,C0383,T057,Restorative conversation,Agreed targets for next lesson.,teacher
+A00222,2026-12-14,P2,S1502,C0229,T001,Moved within room,,teacher
+A00223,2026-12-02,P1,S1942,C0381,T076,Referred to Learning Leader,,teacher
+A00224,2026-12-18,P1,S1646,C0261,T025,Called home,"Spoke to mum, supportive.",teacher
+A00225,2026-12-15,P4,S1241,C0070,T029,Emailed parent,,teacher
+A00226,2026-12-16,P5,S1763,C0308,T063,Spoke to tutor,,teacher
+A00227,2026-12-04,P4,S1229,C0101,T042,Emailed parent,,teacher
+A00228,2026-12-11,P4,S1655,C0251,T082,Restorative conversation,"Apologised, good conversation.",teacher
+A00229,2026-11-30,P5,S1876,C0307,T018,Restorative conversation,Agreed targets for next lesson.,teacher
+A00230,2026-12-02,P1,S1927,C0385,T006,Emailed parent,,teacher
+A00231,2026-11-30,P1,S2266,C0492,T083,Emailed parent,,teacher
+A00232,2026-12-09,P1,S1648,C0253,T059,Emailed parent,,teacher
+A00233,2026-12-17,P4,S1670,C0258,T071,Called home,"Left voicemail, will try again.",teacher
+A00234,2026-12-07,P4,S2084,C0449,T032,Moved within room,,teacher
+A00235,2026-12-03,P5,S2421,C0549,T049,Moved within room,,teacher
+A00236,2026-12-15,P2,S2464,C0543,T079,Moved within room,,teacher
+A00237,2026-12-04,P2,S1182,C0089,T032,Restorative conversation,Agreed targets for next lesson.,teacher
+A00238,2026-12-15,P3,S1092,C0019,T006,Seating plan changed,,teacher
+A00239,2026-12-18,P4,S2216,C0483,T009,Emailed parent,,teacher
+A00240,2026-12-14,P4,S1564,C0202,T071,Restorative conversation,"Apologised, good conversation.",teacher
+A00241,2026-12-16,P4,S1942,C0396,T035,Spoke to tutor,,teacher
+A00242,2026-12-11,P4,S1222,C0101,T042,Restorative conversation,Agreed targets for next lesson.,teacher
+A00243,2026-12-11,P3,S1917,C0373,T007,Spoke to tutor,,teacher
+A00244,2026-12-18,P1,S2002,C0369,T011,Seating plan changed,,teacher
+A00245,2026-12-04,P1,S2485,C0565,T037,Restorative conversation,Agreed targets for next lesson.,teacher
+A00246,2026-12-18,P5,S1269,C0070,T029,Emailed parent,,teacher
+A00247,2026-12-14,P3,S1406,C0121,T058,Restorative conversation,Agreed targets for next lesson.,teacher
+A00248,2026-12-03,P5,S2167,C0472,T003,Seating plan changed,Separated from friendship group.,teacher
+A00249,2026-11-30,P3,S1012,C0060,T065,Seating plan changed,Separated from friendship group.,teacher
+A00250,2026-12-08,P5,S1566,C0232,T072,Seating plan changed,Moved to front by window.,teacher
+A00251,2026-12-04,P4,S2478,C0560,T051,Spoke to tutor,,teacher
+A00252,2026-12-08,P4,S1672,C0293,T076,Seating plan changed,Moved to front by window.,teacher
+A00253,2026-12-15,P1,S1469,C0208,T005,Detention set,"Lunchtime, refused work.",teacher
+A00254,2026-12-11,P1,S2018,C0368,T055,Spoke to tutor,,teacher
+A00255,2026-12-11,P4,S1022,C0030,T032,Restorative conversation,Agreed targets for next lesson.,teacher
+A00256,2026-12-15,P2,S2350,C0512,T026,Restorative conversation,Agreed targets for next lesson.,teacher
+A00257,2026-12-11,P2,S1092,C0049,T068,Emailed parent,,teacher
+A00258,2026-12-10,P2,S2355,C0588,T017,Moved within room,,teacher
+A00259,2026-12-02,P3,S2050,C0412,T051,Seating plan changed,Separated from friendship group.,teacher
+A00260,2026-12-09,P3,S1680,C0278,T041,Referred to Learning Leader,,teacher
+A00261,2026-12-17,P2,S1143,C0032,T069,Moved within room,,teacher
+A00262,2026-12-17,P3,S1120,C0029,T005,Referred to Learning Leader,,teacher
+A00263,2026-12-15,P4,S2372,C0593,T051,Seating plan changed,,teacher
+A00264,2026-12-18,P1,S1795,C0302,T008,Spoke to tutor,,teacher
+A00265,2026-12-15,P5,S2366,C0551,T043,Emailed parent,,teacher
+A00266,2026-12-18,P3,S2398,C0599,T064,Spoke to tutor,,teacher
+A00267,2026-12-09,P1,S1541,C0189,T063,Detention set,"Lunchtime, refused work.",teacher
+A00268,2026-12-15,P1,S2464,C0543,T079,Referred to Learning Leader,,teacher
+A00269,2026-12-08,P3,S1394,C0149,T005,Seating plan changed,Moved to front by window.,teacher
+A00270,2026-12-02,P5,S2454,C0582,T047,Spoke to tutor,,teacher
+A00271,2026-12-17,P2,S1960,C0372,T077,Moved within room,,teacher
+A00272,2026-12-01,P5,S1472,C0233,T057,Detention set,30 min Thursday.,teacher
+A00273,2026-12-17,P3,S1388,C0158,T035,Referred to Learning Leader,,teacher
+A00274,2026-12-14,P1,S1307,C0155,T052,Restorative conversation,Agreed targets for next lesson.,teacher
+A00275,2026-12-10,P2,S1472,C0198,T062,Moved within room,,teacher
+A00276,2026-12-09,P4,S2451,C0557,T048,Detention set,"Lunchtime, refused work.",teacher
+A00277,2026-12-16,P1,S1326,C0145,T072,Spoke to tutor,,teacher
+A00278,2026-12-08,P1,S1844,C0357,T022,Moved within room,,teacher
+A00279,2026-12-04,P1,S1222,C0061,T009,Referred to Learning Leader,,teacher
+A00280,2026-12-01,P5,S1159,C0118,T002,Seating plan changed,,teacher
+A00281,2026-12-10,P1,S2277,C0523,T035,Moved within room,,teacher
+A00282,2026-12-03,P4,S2268,C0533,T003,Restorative conversation,"Apologised, good conversation.",teacher
+A00283,2026-12-11,P3,S2098,C0464,T022,Referred to Learning Leader,,teacher
+A00284,2026-12-02,P5,S1807,C0307,T018,Spoke to tutor,,teacher
+A00285,2026-12-18,P4,S2067,C0438,T037,Seating plan changed,Separated from friendship group.,teacher
+A00286,2026-12-11,P2,S1369,C0124,T070,Called home,"Left voicemail, will try again.",teacher
+A00287,2026-12-04,P1,S1347,C0161,T042,Called home,,teacher
+A00288,2026-12-17,P3,S1768,C0303,T066,Spoke to tutor,,teacher
+A00289,2026-12-11,P1,S1966,C0368,T055,Seating plan changed,Moved to front by window.,teacher
+A00290,2026-11-30,P3,S1425,C0121,T058,Called home,,teacher
+A00291,2026-12-02,P3,S2067,C0426,T040,Moved within room,,teacher
+A00292,2026-12-18,P3,S1907,C0373,T007,Spoke to tutor,,teacher
+A00293,2026-12-01,P5,S2339,C0502,T038,Referred to Learning Leader,,teacher
+A00294,2026-12-16,P5,S1680,C0288,T068,Emailed parent,,teacher
+A00295,2026-12-08,P5,S1405,C0129,T075,Spoke to tutor,,teacher
+A00296,2026-12-10,P4,S1030,C0010,T029,Spoke to tutor,,teacher
+A00297,2026-12-03,P5,S1905,C0362,T019,Spoke to tutor,,teacher
+A00298,2026-12-17,P2,S1500,C0199,T037,Moved within room,,teacher
+A00299,2026-12-15,P5,S2435,C0555,T082,Called home,,teacher
+A00300,2026-12-01,P5,S1222,C0116,T035,Moved within room,,teacher
+A00301,2026-12-14,P1,S1374,C0153,T010,Restorative conversation,"Apologised, good conversation.",teacher
+A00302,2026-12-18,P5,S1235,C0070,T029,Restorative conversation,Agreed targets for next lesson.,teacher
+A00303,2026-12-04,P5,S1143,C0017,T003,Seating plan changed,Separated from friendship group.,teacher
+A00304,2026-12-04,P3,S1523,C0190,T018,Seating plan changed,,teacher
+A00305,2026-12-07,P3,S1672,C0263,T048,Called home,"Spoke to mum, supportive.",teacher
+A00306,2026-12-04,P1,S1394,C0164,T035,Emailed parent,,teacher
+A00307,2026-12-09,P3,S1994,C0414,T025,Moved within room,,teacher
+A00308,2026-12-04,P3,S2063,C0463,T065,Seating plan changed,Separated from friendship group.,teacher
+A00309,2026-12-10,P1,S2355,C0588,T017,Restorative conversation,"Apologised, good conversation.",teacher
+A00310,2026-12-16,P1,S1887,C0335,T026,Seating plan changed,,teacher
+A00311,2026-12-07,P1,S1310,C0155,T052,Emailed parent,,teacher
+A00312,2026-12-17,P1,S1733,C0250,T054,Emailed parent,,teacher
+A00313,2026-12-03,P3,S2101,C0454,T010,Referred to Learning Leader,,teacher
+A00314,2026-12-09,P1,S1422,C0142,T062,Detention set,,teacher
+A00315,2026-12-18,P4,S1159,C0103,T035,Referred to Learning Leader,,teacher
+A00316,2026-12-10,P3,S1293,C0085,T003,Referred to Learning Leader,,teacher
+A00317,2026-12-16,P1,S2485,C0550,T011,Emailed parent,,teacher
+A00318,2026-11-30,P5,S1684,C0298,T041,Called home,Dad will speak to them tonight.,teacher
+A00319,2026-12-15,P1,S1315,C0132,T059,Called home,Dad will speak to them tonight.,teacher
+A00320,2026-12-15,P3,S2266,C0482,T019,Restorative conversation,Agreed targets for next lesson.,teacher
+A00321,2026-12-16,P3,S1501,C0181,T027,Referred to Learning Leader,,teacher
+A00322,2026-12-10,P5,S1013,C0045,T042,Restorative conversation,"Apologised, good conversation.",teacher
+A00323,2026-12-11,P3,S1768,C0353,T006,Referred to Learning Leader,,teacher
+A00324,2026-12-15,P3,S1808,C0319,T025,Moved within room,,teacher
+A00325,2026-12-07,P1,S1556,C0227,T039,Restorative conversation,"Apologised, good conversation.",teacher
+A00326,2026-12-01,P1,S1281,C0080,T025,Moved within room,,teacher
+A00327,2026-11-30,P5,S1691,C0299,T012,Spoke to tutor,,teacher
+A00328,2026-12-01,P3,S1275,C0110,T068,Spoke to tutor,,teacher
+A00329,2026-12-15,P2,S1125,C0008,T004,Referred to Learning Leader,,teacher
+A00330,2026-12-17,P3,S2292,C0492,T083,Referred to Learning Leader,,teacher
+A00331,2026-12-09,P2,S1905,C0390,T032,Seating plan changed,Separated from friendship group.,teacher
+A00332,2026-11-30,P1,S1865,C0314,T077,Seating plan changed,Moved to front by window.,teacher
+A00333,2026-12-10,P2,S2067,C0426,T040,Referred to Learning Leader,,teacher
+A00334,2026-12-03,P4,S1967,C0378,T025,Emailed parent,,teacher
+A00335,2026-12-02,P5,S2083,C0421,T061,Restorative conversation,Agreed targets for next lesson.,teacher
+A00336,2026-12-11,P1,S2157,C0428,T013,Referred to Learning Leader,,teacher
+A00337,2026-12-02,P4,S2083,C0421,T061,Detention set,"Lunchtime, refused work.",teacher
+A00338,2026-12-01,P1,S1618,C0248,T055,Restorative conversation,Agreed targets for next lesson.,teacher
+A00339,2026-11-30,P5,S1167,C0098,T022,Spoke to tutor,,teacher
+A00340,2026-12-04,P2,S1117,C0049,T068,Restorative conversation,Agreed targets for next lesson.,teacher
+A00341,2026-12-17,P2,S1364,C0125,T008,Seating plan changed,Separated from friendship group.,teacher
+A00342,2026-12-11,P4,S1613,C0253,T059,Emailed parent,,teacher
+A00343,2026-12-02,P1,S1328,C0145,T072,Moved within room,,teacher
+A00344,2026-12-01,P2,S1763,C0343,T012,Spoke to tutor,,teacher
+A00345,2026-12-17,P3,S2141,C0452,T036,Referred to Learning Leader,,teacher
+A00346,2026-12-15,P1,S1275,C0080,T025,Detention set,,teacher
+A00347,2026-12-08,P3,S2292,C0482,T019,Restorative conversation,"Apologised, good conversation.",teacher
+A00348,2026-12-03,P4,S1848,C0337,T022,Moved within room,,teacher
+A00349,2026-11-30,P1,S1933,C0386,T005,Detention set,"Lunchtime, refused work.",teacher
+A00350,2026-12-09,P1,S1670,C0252,T020,Emailed parent,,teacher
+A00351,2026-12-03,P3,S1469,C0187,T040,Restorative conversation,Agreed targets for next lesson.,teacher
+A00352,2026-12-17,P4,S1635,C0256,T048,Emailed parent,,teacher
+A00353,2026-12-11,P2,S1566,C0192,T007,Moved within room,,teacher
+A00354,2026-12-17,P4,S2080,C0448,T005,Detention set,,teacher
+A00355,2026-12-08,P5,S1680,C0268,T032,Referred to Learning Leader,,teacher
+A00356,2026-12-15,P2,S1336,C0133,T020,Moved within room,,teacher
+A00357,2026-12-16,P1,S1275,C0064,T078,Seating plan changed,,teacher
+A00358,2026-12-03,P1,S2150,C0435,T034,Spoke to tutor,,teacher
+A00359,2026-12-17,P4,S1289,C0062,T061,Seating plan changed,,teacher
+A00360,2026-12-09,P3,S2375,C0553,T014,Restorative conversation,"Apologised, good conversation.",teacher
+A00361,2026-12-11,P5,S1125,C0017,T003,Moved within room,,teacher
+A00362,2026-12-08,P2,S1848,C0342,T042,Called home,"Left voicemail, will try again.",teacher
+A00363,2026-12-09,P5,S1206,C0084,T037,Referred to Learning Leader,,teacher
+A00364,2026-12-01,P1,S1842,C0357,T022,Referred to Learning Leader,,teacher
+A00365,2026-12-15,P3,S1293,C0110,T068,Emailed parent,,teacher
+A00366,2026-12-18,P2,S1911,C0405,T002,Called home,Dad will speak to them tonight.,teacher
+A00367,2026-12-15,P1,S1374,C0132,T059,Called home,"Left voicemail, will try again.",teacher
+A00368,2026-12-10,P4,S1795,C0339,T035,Moved within room,,teacher
+A00369,2026-12-11,P1,S1092,C0049,T068,Called home,,teacher
+A00370,2026-12-04,P2,S1239,C0086,T021,Emailed parent,,teacher
+A00371,2026-12-03,P2,S1469,C0198,T062,Referred to Learning Leader,,teacher
+A00372,2026-12-17,P5,S2455,C0548,T029,Spoke to tutor,,teacher
+A00373,2026-12-18,P4,S2421,C0556,T003,Restorative conversation,"Apologised, good conversation.",teacher
+A00374,2026-12-14,P4,S1994,C0366,T049,Called home,,teacher
+A00375,2026-12-02,P3,S2292,C0539,T022,Spoke to tutor,,teacher
+A00376,2026-12-11,P3,S1462,C0186,T004,Detention set,30 min Thursday.,teacher
+A00377,2026-12-16,P3,S2162,C0428,T013,Called home,"Left voicemail, will try again.",teacher
+A00378,2026-12-09,P1,S1691,C0255,T034,Seating plan changed,Moved to front by window.,teacher
+A00379,2026-12-07,P2,S2188,C0445,T038,Called home,"Left voicemail, will try again.",teacher
+A00380,2026-12-11,P4,S2054,C0438,T037,Called home,"Spoke to mum, supportive.",teacher
+A00381,2026-12-09,P3,S1041,C0051,T015,Seating plan changed,Separated from friendship group.,teacher
+A00382,2026-12-08,P1,S2148,C0477,T065,Referred to Learning Leader,,teacher
+A00383,2026-12-08,P3,S2277,C0481,T044,Spoke to tutor,,teacher
+A00384,2026-12-02,P3,S1556,C0184,T008,Spoke to tutor,,teacher
+A00385,2026-12-10,P1,S1795,C0329,T045,Seating plan changed,,teacher
+A00386,2026-12-08,P3,S1151,C0108,T001,Called home,,teacher
+A00387,2026-12-02,P3,S2279,C0538,T002,Moved within room,,teacher
+A00388,2026-12-16,P4,S2178,C0424,T078,Moved within room,,teacher
+A00389,2026-12-08,P3,S1224,C0106,T039,Spoke to tutor,,teacher
+A00390,2026-12-16,P3,S1521,C0182,T016,Referred to Learning Leader,,teacher
+A00391,2026-12-15,P2,S1184,C0109,T017,Emailed parent,,teacher
+A00392,2026-12-14,P2,S2410,C0574,T026,Referred to Learning Leader,,teacher
+A00393,2026-12-14,P4,S1737,C0272,T026,Called home,"Left voicemail, will try again.",teacher
+A00394,2026-12-08,P2,S1495,C0184,T008,Seating plan changed,,teacher
+A00395,2026-12-04,P5,S1503,C0239,T065,Seating plan changed,,teacher
+A00396,2026-11-30,P1,S1027,C0006,T011,Positive call home,,teacher
+A00397,2026-11-30,P1,S1054,C0006,T011,Positive call home,,teacher
+A00398,2026-11-30,P1,S1065,C0006,T011,Positive call home,,teacher
+A00399,2026-11-30,P1,S1109,C0007,T024,Positive call home,,teacher
+A00400,2026-11-30,P1,S1134,C0007,T024,Positive call home,,teacher
+A00401,2026-11-30,P1,S1051,C0008,T004,Positive call home,Huge turnaround this half term.,teacher
+A00402,2026-11-30,P1,S1067,C0008,T004,Positive call home,,teacher
+A00403,2026-11-30,P1,S1090,C0009,T018,Praise postcard,Brilliant effort all week.,teacher
+A00404,2026-11-30,P1,S1001,C0010,T029,Praise postcard,Brilliant effort all week.,teacher
+A00405,2026-11-30,P1,S1086,C0010,T029,Positive call home,,teacher
+A00406,2026-11-30,P1,S1102,C0010,T029,Praise postcard,Brilliant effort all week.,teacher
+A00407,2026-11-30,P1,S1224,C0111,T038,Positive call home,Huge turnaround this half term.,teacher
+A00408,2026-11-30,P1,S1244,C0112,T003,Praise postcard,Brilliant effort all week.,teacher
+A00409,2026-11-30,P1,S1249,C0112,T003,Positive call home,,teacher
+A00410,2026-11-30,P1,S1268,C0112,T003,Praise postcard,Brilliant effort all week.,teacher
+A00411,2026-11-30,P1,S1158,C0113,T048,Positive call home,,teacher
+A00412,2026-11-30,P1,S1163,C0113,T048,Praise postcard,Brilliant effort all week.,teacher
+A00413,2026-11-30,P1,S1167,C0113,T048,Positive call home,,teacher
+A00414,2026-11-30,P1,S1188,C0114,T051,Positive call home,Huge turnaround this half term.,teacher
+A00415,2026-11-30,P1,S1189,C0114,T051,Positive call home,,teacher
+A00416,2026-11-30,P1,S1204,C0114,T051,Positive call home,Huge turnaround this half term.,teacher
+A00417,2026-11-30,P1,S1279,C0115,T025,Positive call home,Huge turnaround this half term.,teacher
+A00418,2026-11-30,P1,S1292,C0115,T025,Positive call home,,teacher
+A00419,2026-11-30,P1,S1332,C0151,T069,Positive call home,,teacher
+A00420,2026-11-30,P1,S1333,C0151,T069,Praise postcard,,teacher
+A00421,2026-11-30,P1,S1335,C0151,T069,Positive call home,,teacher
+A00422,2026-11-30,P1,S1339,C0151,T069,Praise postcard,Brilliant effort all week.,teacher
+A00423,2026-11-30,P1,S1344,C0151,T069,Praise postcard,Brilliant effort all week.,teacher
+A00424,2026-11-30,P1,S1426,C0152,T036,Positive call home,,teacher
+A00425,2026-11-30,P1,S1429,C0152,T036,Positive call home,Huge turnaround this half term.,teacher
+A00426,2026-11-30,P1,S1430,C0152,T036,Positive call home,,teacher
+A00427,2026-11-30,P1,S1446,C0152,T036,Praise postcard,Brilliant effort all week.,teacher
+A00428,2026-11-30,P1,S1379,C0153,T010,Praise postcard,Brilliant effort all week.,teacher
+A00429,2026-11-30,P1,S1388,C0153,T010,Positive call home,Huge turnaround this half term.,teacher
+A00430,2026-11-30,P1,S1390,C0153,T010,Positive call home,Huge turnaround this half term.,teacher
+A00431,2026-11-30,P1,S1402,C0154,T026,Praise postcard,Brilliant effort all week.,teacher
+A00432,2026-11-30,P1,S1404,C0154,T026,Praise postcard,Brilliant effort all week.,teacher
+A00433,2026-11-30,P1,S1405,C0154,T026,Praise postcard,,teacher
+A00434,2026-11-30,P1,S1406,C0154,T026,Praise postcard,Brilliant effort all week.,teacher
+A00435,2026-11-30,P1,S1410,C0154,T026,Praise postcard,,teacher
+A00436,2026-11-30,P1,S1309,C0155,T052,Positive call home,,teacher
+A00437,2026-11-30,P1,S1313,C0155,T052,Positive call home,Huge turnaround this half term.,teacher
+A00438,2026-11-30,P1,S1517,C0226,T068,Positive call home,Huge turnaround this half term.,teacher
+A00439,2026-11-30,P1,S1518,C0226,T068,Praise postcard,,teacher
+A00440,2026-11-30,P1,S1547,C0227,T039,Positive call home,,teacher
+A00441,2026-11-30,P1,S1568,C0227,T039,Positive call home,Huge turnaround this half term.,teacher
+A00442,2026-11-30,P1,S1451,C0228,T017,Positive call home,Huge turnaround this half term.,teacher
+A00443,2026-11-30,P1,S1471,C0228,T017,Praise postcard,Brilliant effort all week.,teacher
+A00444,2026-11-30,P1,S1487,C0229,T001,Positive call home,,teacher
+A00445,2026-11-30,P1,S1489,C0229,T001,Positive call home,Huge turnaround this half term.,teacher
+A00446,2026-11-30,P1,S1496,C0229,T001,Praise postcard,,teacher
+A00447,2026-11-30,P1,S1572,C0230,T028,Positive call home,,teacher
+A00448,2026-11-30,P1,S1596,C0230,T028,Praise postcard,Brilliant effort all week.,teacher
+A00449,2026-11-30,P1,S1669,C0241,T058,Praise postcard,,teacher
+A00450,2026-11-30,P1,S1688,C0241,T058,Praise postcard,,teacher
+A00451,2026-11-30,P1,S1728,C0241,T058,Positive call home,,teacher
+A00452,2026-11-30,P1,S1671,C0242,T016,Positive call home,Huge turnaround this half term.,teacher
+A00453,2026-11-30,P1,S1690,C0242,T016,Praise postcard,Brilliant effort all week.,teacher
+A00454,2026-11-30,P1,S1602,C0244,T008,Positive call home,Huge turnaround this half term.,teacher
+A00455,2026-11-30,P1,S1626,C0244,T008,Praise postcard,,teacher
+A00456,2026-11-30,P1,S1714,C0244,T008,Praise postcard,Brilliant effort all week.,teacher
+A00457,2026-11-30,P1,S1720,C0244,T008,Praise postcard,,teacher
+A00458,2026-11-30,P1,S1612,C0245,T027,Praise postcard,Brilliant effort all week.,teacher
+A00459,2026-11-30,P1,S1627,C0245,T027,Positive call home,,teacher
+A00460,2026-11-30,P1,S1631,C0245,T027,Praise postcard,,teacher
+A00461,2026-11-30,P1,S1702,C0245,T027,Praise postcard,Brilliant effort all week.,teacher
+A00462,2026-11-30,P1,S1766,C0311,T031,Praise postcard,,teacher
+A00463,2026-11-30,P1,S1826,C0311,T031,Praise postcard,,teacher
+A00464,2026-11-30,P1,S1825,C0312,T073,Positive call home,,teacher
+A00465,2026-11-30,P1,S1767,C0314,T077,Praise postcard,Brilliant effort all week.,teacher
+A00466,2026-11-30,P1,S1775,C0314,T077,Positive call home,Huge turnaround this half term.,teacher
+A00467,2026-11-30,P1,S1868,C0314,T077,Praise postcard,,teacher
+A00468,2026-11-30,P1,S1874,C0314,T077,Positive call home,,teacher
+A00469,2026-11-30,P1,S1769,C0315,T007,Positive call home,Huge turnaround this half term.,teacher
+A00470,2026-11-30,P1,S1813,C0315,T007,Positive call home,,teacher
+A00471,2026-11-30,P1,S1881,C0315,T007,Praise postcard,Brilliant effort all week.,teacher
+A00472,2026-11-30,P1,S1884,C0315,T007,Positive call home,Huge turnaround this half term.,teacher
+A00473,2026-11-30,P1,S1896,C0315,T007,Positive call home,Huge turnaround this half term.,teacher
+A00474,2026-11-30,P1,S1898,C0315,T007,Praise postcard,Brilliant effort all week.,teacher
+A00475,2026-11-30,P1,S1941,C0386,T005,Positive call home,,teacher
+A00476,2026-11-30,P1,S1945,C0386,T005,Positive call home,,teacher
+A00477,2026-11-30,P1,S1948,C0386,T005,Positive call home,,teacher
+A00478,2026-11-30,P1,S1955,C0386,T005,Positive call home,,teacher
+A00479,2026-11-30,P1,S2034,C0387,T045,Positive call home,,teacher
+A00480,2026-11-30,P1,S2050,C0387,T045,Positive call home,,teacher
+A00481,2026-11-30,P1,S1968,C0388,T021,Praise postcard,,teacher
+A00482,2026-11-30,P1,S1971,C0388,T021,Praise postcard,Brilliant effort all week.,teacher
+A00483,2026-11-30,P1,S1984,C0388,T021,Praise postcard,,teacher
+A00484,2026-11-30,P1,S1986,C0388,T021,Positive call home,,teacher
+A00485,2026-11-30,P1,S1987,C0388,T021,Positive call home,Huge turnaround this half term.,teacher
+A00486,2026-11-30,P1,S2010,C0389,T056,Praise postcard,,teacher
+A00487,2026-11-30,P1,S1903,C0390,T032,Positive call home,,teacher
+A00488,2026-11-30,P1,S2063,C0426,T040,Positive call home,Huge turnaround this half term.,teacher
+A00489,2026-11-30,P1,S2139,C0426,T040,Praise postcard,,teacher
+A00490,2026-11-30,P1,S2183,C0426,T040,Positive call home,Huge turnaround this half term.,teacher
+A00491,2026-11-30,P1,S2166,C0428,T013,Positive call home,,teacher
+A00492,2026-11-30,P1,S2184,C0428,T013,Praise postcard,Brilliant effort all week.,teacher
+A00493,2026-11-30,P1,S2077,C0429,T030,Praise postcard,,teacher
+A00494,2026-11-30,P1,S2126,C0429,T030,Praise postcard,,teacher
+A00495,2026-11-30,P1,S2195,C0429,T030,Positive call home,,teacher
+A00496,2026-11-30,P1,S2052,C0430,T054,Positive call home,,teacher
+A00497,2026-11-30,P1,S2109,C0430,T054,Praise postcard,,teacher
+A00498,2026-11-30,P1,S2119,C0430,T054,Positive call home,,teacher
+A00499,2026-11-30,P1,S2122,C0430,T054,Positive call home,Huge turnaround this half term.,teacher
+A00500,2026-11-30,P1,S2150,C0430,T054,Positive call home,,teacher
+A00501,2026-11-30,P1,S2182,C0430,T054,Praise postcard,,teacher
+A00502,2026-11-30,P1,S2243,C0492,T083,Positive call home,Huge turnaround this half term.,teacher
+A00503,2026-11-30,P1,S2288,C0492,T083,Praise postcard,,teacher
+A00504,2026-11-30,P1,S2308,C0492,T083,Positive call home,,teacher
+A00505,2026-11-30,P1,S2298,C0493,T081,Positive call home,Huge turnaround this half term.,teacher
+A00506,2026-11-30,P1,S2213,C0494,T043,Praise postcard,,teacher
+A00507,2026-11-30,P1,S2230,C0494,T043,Positive call home,Huge turnaround this half term.,teacher
+A00508,2026-11-30,P1,S2237,C0494,T043,Praise postcard,,teacher
+A00509,2026-11-30,P1,S2238,C0494,T043,Praise postcard,,teacher
+A00510,2026-11-30,P1,S2241,C0494,T043,Praise postcard,Brilliant effort all week.,teacher
+A00511,2026-11-30,P1,S2249,C0494,T043,Positive call home,Huge turnaround this half term.,teacher
+A00512,2026-11-30,P1,S2252,C0494,T043,Praise postcard,,teacher
+A00513,2026-11-30,P1,S2307,C0494,T043,Praise postcard,Brilliant effort all week.,teacher
+A00514,2026-11-30,P1,S2319,C0494,T043,Positive call home,,teacher
+A00515,2026-11-30,P1,S2217,C0495,T033,Praise postcard,Brilliant effort all week.,teacher
+A00516,2026-11-30,P1,S2218,C0495,T033,Positive call home,Huge turnaround this half term.,teacher
+A00517,2026-11-30,P1,S2250,C0495,T033,Praise postcard,Brilliant effort all week.,teacher
+A00518,2026-11-30,P1,S2268,C0495,T033,Praise postcard,Brilliant effort all week.,teacher
+A00519,2026-11-30,P1,S2291,C0495,T033,Positive call home,,teacher
+A00520,2026-11-30,P1,S2417,C0561,T006,Praise postcard,Brilliant effort all week.,teacher
+A00521,2026-11-30,P1,S2437,C0561,T006,Praise postcard,Brilliant effort all week.,teacher
+A00522,2026-11-30,P1,S2440,C0561,T006,Positive call home,Huge turnaround this half term.,teacher
+A00523,2026-11-30,P1,S2449,C0562,T057,Praise postcard,,teacher
+A00524,2026-11-30,P1,S2461,C0562,T057,Praise postcard,,teacher
+A00525,2026-11-30,P1,S2465,C0562,T057,Praise postcard,,teacher
+A00526,2026-11-30,P1,S2389,C0564,T062,Positive call home,,teacher
+A00527,2026-11-30,P1,S2394,C0564,T062,Praise postcard,,teacher
+A00528,2026-11-30,P1,S2397,C0564,T062,Positive call home,Huge turnaround this half term.,teacher
+A00529,2026-11-30,P1,S2477,C0565,T037,Positive call home,Huge turnaround this half term.,teacher
+A00530,2026-11-30,P1,S2479,C0565,T037,Praise postcard,Brilliant effort all week.,teacher
+A00531,2026-11-30,P1,S2485,C0565,T037,Praise postcard,,teacher
+A00532,2026-11-30,P1,S2491,C0565,T037,Praise postcard,Brilliant effort all week.,teacher
+A00533,2026-11-30,P1,S2494,C0565,T037,Positive call home,Huge turnaround this half term.,teacher
+A00534,2026-11-30,P1,S2495,C0565,T037,Positive call home,Huge turnaround this half term.,teacher
+A00535,2026-11-30,P2,S1054,C0021,T076,Positive call home,Huge turnaround this half term.,teacher
+A00536,2026-11-30,P2,S1059,C0021,T076,Praise postcard,Brilliant effort all week.,teacher
+A00537,2026-11-30,P2,S1077,C0023,T051,Positive call home,,teacher
+A00538,2026-11-30,P2,S1103,C0024,T071,Praise postcard,,teacher
+A00539,2026-11-30,P2,S1105,C0024,T071,Praise postcard,,teacher
+A00540,2026-11-30,P2,S1029,C0025,T037,Praise postcard,,teacher
+A00541,2026-11-30,P2,S1164,C0072,T073,Praise postcard,,teacher
+A00542,2026-11-30,P2,S1287,C0072,T073,Praise postcard,,teacher
+A00543,2026-11-30,P2,S1298,C0073,T031,Positive call home,,teacher
+A00544,2026-11-30,P2,S1175,C0074,T034,Praise postcard,,teacher
+A00545,2026-11-30,P2,S1243,C0074,T034,Positive call home,Huge turnaround this half term.,teacher
+A00546,2026-11-30,P2,S1279,C0074,T034,Positive call home,Huge turnaround this half term.,teacher
+A00547,2026-11-30,P2,S1248,C0075,T081,Praise postcard,Brilliant effort all week.,teacher
+A00548,2026-11-30,P2,S1432,C0147,T045,Positive call home,,teacher
+A00549,2026-11-30,P2,S1440,C0147,T045,Praise postcard,Brilliant effort all week.,teacher
+A00550,2026-11-30,P2,S1448,C0147,T045,Positive call home,Huge turnaround this half term.,teacher
+A00551,2026-11-30,P2,S1450,C0147,T045,Praise postcard,Brilliant effort all week.,teacher
+A00552,2026-11-30,P2,S1362,C0148,T032,Praise postcard,Brilliant effort all week.,teacher
+A00553,2026-11-30,P2,S1379,C0148,T032,Praise postcard,,teacher
+A00554,2026-11-30,P2,S1387,C0148,T032,Positive call home,,teacher
+A00555,2026-11-30,P2,S1401,C0149,T005,Positive call home,Huge turnaround this half term.,teacher
+A00556,2026-11-30,P2,S1411,C0149,T005,Praise postcard,Brilliant effort all week.,teacher
+A00557,2026-11-30,P2,S1417,C0149,T005,Praise postcard,Brilliant effort all week.,teacher
+A00558,2026-11-30,P2,S1418,C0149,T005,Positive call home,,teacher
+A00559,2026-11-30,P2,S1328,C0150,T056,Positive call home,,teacher
+A00560,2026-11-30,P2,S1517,C0226,T068,Praise postcard,Brilliant effort all week.,teacher
+A00561,2026-11-30,P2,S1518,C0226,T068,Positive call home,,teacher
+A00562,2026-11-30,P2,S1547,C0227,T039,Positive call home,,teacher
+A00563,2026-11-30,P2,S1568,C0227,T039,Praise postcard,,teacher
+A00564,2026-11-30,P2,S1451,C0228,T017,Positive call home,Huge turnaround this half term.,teacher
+A00565,2026-11-30,P2,S1471,C0228,T017,Positive call home,,teacher
+A00566,2026-11-30,P2,S1487,C0229,T001,Praise postcard,,teacher
+A00567,2026-11-30,P2,S1489,C0229,T001,Positive call home,Huge turnaround this half term.,teacher
+A00568,2026-11-30,P2,S1496,C0229,T001,Positive call home,,teacher
+A00569,2026-11-30,P2,S1572,C0230,T028,Praise postcard,Brilliant effort all week.,teacher
+A00570,2026-11-30,P2,S1596,C0230,T028,Praise postcard,,teacher
+A00571,2026-11-30,P2,S1628,C0246,T018,Positive call home,,teacher
+A00572,2026-11-30,P2,S1701,C0246,T018,Positive call home,Huge turnaround this half term.,teacher
+A00573,2026-11-30,P2,S1645,C0247,T040,Praise postcard,Brilliant effort all week.,teacher
+A00574,2026-11-30,P2,S1646,C0247,T040,Praise postcard,,teacher
+A00575,2026-11-30,P2,S1671,C0247,T040,Positive call home,Huge turnaround this half term.,teacher
+A00576,2026-11-30,P2,S1680,C0247,T040,Positive call home,,teacher
+A00577,2026-11-30,P2,S1711,C0247,T040,Positive call home,,teacher
+A00578,2026-11-30,P2,S1746,C0247,T040,Praise postcard,Brilliant effort all week.,teacher
+A00579,2026-11-30,P2,S1648,C0248,T055,Praise postcard,Brilliant effort all week.,teacher
+A00580,2026-11-30,P2,S1726,C0248,T055,Praise postcard,Brilliant effort all week.,teacher
+A00581,2026-11-30,P2,S1620,C0249,T004,Praise postcard,,teacher
+A00582,2026-11-30,P2,S1659,C0249,T004,Positive call home,,teacher
+A00583,2026-11-30,P2,S1721,C0249,T004,Positive call home,,teacher
+A00584,2026-11-30,P2,S1801,C0301,T067,Praise postcard,Brilliant effort all week.,teacher
+A00585,2026-11-30,P2,S1804,C0301,T067,Praise postcard,Brilliant effort all week.,teacher
+A00586,2026-11-30,P2,S1814,C0301,T067,Positive call home,Huge turnaround this half term.,teacher
+A00587,2026-11-30,P2,S1821,C0301,T067,Positive call home,,teacher
+A00588,2026-11-30,P2,S1838,C0301,T067,Praise postcard,Brilliant effort all week.,teacher
+A00589,2026-11-30,P2,S1843,C0301,T067,Praise postcard,Brilliant effort all week.,teacher
+A00590,2026-11-30,P2,S1853,C0301,T067,Praise postcard,Brilliant effort all week.,teacher
+A00591,2026-11-30,P2,S1900,C0301,T067,Positive call home,,teacher
+A00592,2026-11-30,P2,S1759,C0302,T008,Praise postcard,Brilliant effort all week.,teacher
+A00593,2026-11-30,P2,S1802,C0302,T008,Praise postcard,,teacher
+A00594,2026-11-30,P2,S1840,C0302,T008,Positive call home,Huge turnaround this half term.,teacher
+A00595,2026-11-30,P2,S1867,C0302,T008,Positive call home,Huge turnaround this half term.,teacher
+A00596,2026-11-30,P2,S1787,C0303,T066,Praise postcard,Brilliant effort all week.,teacher
+A00597,2026-11-30,P2,S1820,C0303,T066,Positive call home,,teacher
+A00598,2026-11-30,P2,S1854,C0303,T066,Praise postcard,Brilliant effort all week.,teacher
+A00599,2026-11-30,P2,S1860,C0303,T066,Positive call home,,teacher
+A00600,2026-11-30,P2,S1775,C0304,T016,Positive call home,,teacher
+A00601,2026-11-30,P2,S1798,C0304,T016,Praise postcard,Brilliant effort all week.,teacher
+A00602,2026-11-30,P2,S1819,C0304,T016,Praise postcard,,teacher
+A00603,2026-11-30,P2,S1831,C0304,T016,Praise postcard,Brilliant effort all week.,teacher
+A00604,2026-11-30,P2,S1885,C0304,T016,Praise postcard,Brilliant effort all week.,teacher
+A00605,2026-11-30,P2,S1765,C0305,T027,Praise postcard,Brilliant effort all week.,teacher
+A00606,2026-11-30,P2,S1848,C0305,T027,Praise postcard,Brilliant effort all week.,teacher
+A00607,2026-11-30,P2,S1915,C0362,T019,Praise postcard,,teacher
+A00608,2026-11-30,P2,S1945,C0363,T009,Praise postcard,Brilliant effort all week.,teacher
+A00609,2026-11-30,P2,S1955,C0363,T009,Positive call home,Huge turnaround this half term.,teacher
+A00610,2026-11-30,P2,S2048,C0364,T070,Praise postcard,,teacher
+A00611,2026-11-30,P2,S1908,C0365,T044,Positive call home,,teacher
+A00612,2026-11-30,P2,S1999,C0365,T044,Praise postcard,,teacher
+A00613,2026-11-30,P2,S2027,C0365,T044,Praise postcard,,teacher
+A00614,2026-11-30,P2,S2112,C0441,T057,Positive call home,Huge turnaround this half term.,teacher
+A00615,2026-11-30,P2,S2123,C0441,T057,Praise postcard,Brilliant effort all week.,teacher
+A00616,2026-11-30,P2,S2137,C0441,T057,Positive call home,,teacher
+A00617,2026-11-30,P2,S2139,C0441,T057,Positive call home,,teacher
+A00618,2026-11-30,P2,S2146,C0442,T048,Praise postcard,Brilliant effort all week.,teacher
+A00619,2026-11-30,P2,S2147,C0442,T048,Praise postcard,Brilliant effort all week.,teacher
+A00620,2026-11-30,P2,S2058,C0443,T062,Positive call home,,teacher
+A00621,2026-11-30,P2,S2059,C0443,T062,Positive call home,Huge turnaround this half term.,teacher
+A00622,2026-11-30,P2,S2102,C0444,T025,Praise postcard,,teacher
+A00623,2026-11-30,P2,S2176,C0445,T038,Positive call home,Huge turnaround this half term.,teacher
+A00624,2026-11-30,P2,S2190,C0445,T038,Praise postcard,,teacher
+A00625,2026-11-30,P2,S2192,C0445,T038,Positive call home,Huge turnaround this half term.,teacher
+A00626,2026-11-30,P2,S2193,C0445,T038,Praise postcard,Brilliant effort all week.,teacher
+A00627,2026-11-30,P2,S2198,C0445,T038,Positive call home,Huge turnaround this half term.,teacher
+A00628,2026-11-30,P2,S2235,C0516,T042,Positive call home,Huge turnaround this half term.,teacher
+A00629,2026-11-30,P2,S2239,C0516,T042,Praise postcard,Brilliant effort all week.,teacher
+A00630,2026-11-30,P2,S2321,C0517,T035,Positive call home,,teacher
+A00631,2026-11-30,P2,S2327,C0517,T035,Positive call home,,teacher
+A00632,2026-11-30,P2,S2336,C0517,T035,Praise postcard,Brilliant effort all week.,teacher
+A00633,2026-11-30,P2,S2337,C0517,T035,Positive call home,,teacher
+A00634,2026-11-30,P2,S2342,C0517,T035,Positive call home,,teacher
+A00635,2026-11-30,P2,S2345,C0517,T035,Positive call home,,teacher
+A00636,2026-11-30,P2,S2301,C0519,T022,Positive call home,,teacher
+A00637,2026-11-30,P2,S2205,C0520,T002,Praise postcard,,teacher
+A00638,2026-11-30,P2,S2211,C0520,T002,Positive call home,,teacher
+A00639,2026-11-30,P2,S2219,C0520,T002,Positive call home,,teacher
+A00640,2026-11-30,P2,S2416,C0571,T010,Praise postcard,,teacher
+A00641,2026-11-30,P2,S2419,C0571,T010,Praise postcard,,teacher
+A00642,2026-11-30,P2,S2424,C0571,T010,Positive call home,Huge turnaround this half term.,teacher
+A00643,2026-11-30,P2,S2426,C0571,T010,Praise postcard,,teacher
+A00644,2026-11-30,P2,S2449,C0572,T052,Positive call home,,teacher
+A00645,2026-11-30,P2,S2451,C0572,T052,Positive call home,Huge turnaround this half term.,teacher
+A00646,2026-11-30,P2,S2458,C0572,T052,Praise postcard,Brilliant effort all week.,teacher
+A00647,2026-11-30,P2,S2470,C0572,T052,Positive call home,,teacher
+A00648,2026-11-30,P2,S2362,C0573,T069,Positive call home,Huge turnaround this half term.,teacher
+A00649,2026-11-30,P2,S2375,C0573,T069,Positive call home,Huge turnaround this half term.,teacher
+A00650,2026-11-30,P2,S2385,C0574,T026,Positive call home,Huge turnaround this half term.,teacher
+A00651,2026-11-30,P2,S2406,C0574,T026,Positive call home,,teacher
+A00652,2026-11-30,P2,S2410,C0574,T026,Positive call home,,teacher
+A00653,2026-11-30,P2,S2493,C0575,T036,Praise postcard,,teacher
+A00654,2026-11-30,P3,S1052,C0056,T022,Praise postcard,Brilliant effort all week.,teacher
+A00655,2026-11-30,P3,S1054,C0056,T022,Positive call home,,teacher
+A00656,2026-11-30,P3,S1123,C0057,T041,Praise postcard,,teacher
+A00657,2026-11-30,P3,S1127,C0057,T041,Praise postcard,,teacher
+A00658,2026-11-30,P3,S1130,C0057,T041,Positive call home,,teacher
+A00659,2026-11-30,P3,S1146,C0057,T041,Praise postcard,Brilliant effort all week.,teacher
+A00660,2026-11-30,P3,S1085,C0058,T012,Positive call home,Huge turnaround this half term.,teacher
+A00661,2026-11-30,P3,S1091,C0059,T002,Positive call home,,teacher
+A00662,2026-11-30,P3,S1093,C0059,T002,Praise postcard,Brilliant effort all week.,teacher
+A00663,2026-11-30,P3,S1097,C0059,T002,Positive call home,,teacher
+A00664,2026-11-30,P3,S1105,C0059,T002,Positive call home,,teacher
+A00665,2026-11-30,P3,S1111,C0059,T002,Praise postcard,,teacher
+A00666,2026-11-30,P3,S1004,C0060,T065,Praise postcard,,teacher
+A00667,2026-11-30,P3,S1010,C0060,T065,Praise postcard,,teacher
+A00668,2026-11-30,P3,S1013,C0060,T065,Praise postcard,Brilliant effort all week.,teacher
+A00669,2026-11-30,P3,S1016,C0060,T065,Positive call home,,teacher
+A00670,2026-11-30,P3,S1017,C0060,T065,Positive call home,Huge turnaround this half term.,teacher
+A00671,2026-11-30,P3,S1164,C0072,T073,Praise postcard,Brilliant effort all week.,teacher
+A00672,2026-11-30,P3,S1287,C0072,T073,Praise postcard,,teacher
+A00673,2026-11-30,P3,S1298,C0073,T031,Praise postcard,Brilliant effort all week.,teacher
+A00674,2026-11-30,P3,S1175,C0074,T034,Praise postcard,,teacher
+A00675,2026-11-30,P3,S1243,C0074,T034,Praise postcard,,teacher
+A00676,2026-11-30,P3,S1279,C0074,T034,Positive call home,,teacher
+A00677,2026-11-30,P3,S1248,C0075,T081,Praise postcard,,teacher
+A00678,2026-11-30,P3,S1384,C0121,T058,Positive call home,,teacher
+A00679,2026-11-30,P3,S1402,C0123,T066,Praise postcard,,teacher
+A00680,2026-11-30,P3,S1331,C0124,T070,Positive call home,,teacher
+A00681,2026-11-30,P3,S1355,C0124,T070,Praise postcard,,teacher
+A00682,2026-11-30,P3,S1405,C0124,T070,Positive call home,Huge turnaround this half term.,teacher
+A00683,2026-11-30,P3,S1360,C0125,T008,Positive call home,Huge turnaround this half term.,teacher
+A00684,2026-11-30,P3,S1537,C0206,T045,Positive call home,,teacher
+A00685,2026-11-30,P3,S1543,C0207,T032,Praise postcard,,teacher
+A00686,2026-11-30,P3,S1551,C0207,T032,Praise postcard,,teacher
+A00687,2026-11-30,P3,S1559,C0207,T032,Positive call home,,teacher
+A00688,2026-11-30,P3,S1563,C0207,T032,Positive call home,,teacher
+A00689,2026-11-30,P3,S1569,C0207,T032,Positive call home,Huge turnaround this half term.,teacher
+A00690,2026-11-30,P3,S1451,C0208,T005,Praise postcard,Brilliant effort all week.,teacher
+A00691,2026-11-30,P3,S1463,C0208,T005,Praise postcard,Brilliant effort all week.,teacher
+A00692,2026-11-30,P3,S1465,C0208,T005,Praise postcard,Brilliant effort all week.,teacher
+A00693,2026-11-30,P3,S1470,C0208,T005,Praise postcard,,teacher
+A00694,2026-11-30,P3,S1472,C0208,T005,Praise postcard,Brilliant effort all week.,teacher
+A00695,2026-11-30,P3,S1474,C0208,T005,Praise postcard,Brilliant effort all week.,teacher
+A00696,2026-11-30,P3,S1475,C0208,T005,Positive call home,Huge turnaround this half term.,teacher
+A00697,2026-11-30,P3,S1633,C0261,T025,Praise postcard,,teacher
+A00698,2026-11-30,P3,S1635,C0261,T025,Praise postcard,Brilliant effort all week.,teacher
+A00699,2026-11-30,P3,S1644,C0261,T025,Positive call home,Huge turnaround this half term.,teacher
+A00700,2026-11-30,P3,S1649,C0261,T025,Praise postcard,,teacher
+A00701,2026-11-30,P3,S1657,C0261,T025,Positive call home,,teacher
+A00702,2026-11-30,P3,S1725,C0262,T038,Positive call home,,teacher
+A00703,2026-11-30,P3,S1738,C0262,T038,Positive call home,,teacher
+A00704,2026-11-30,P3,S1742,C0262,T038,Praise postcard,,teacher
+A00705,2026-11-30,P3,S1749,C0262,T038,Positive call home,,teacher
+A00706,2026-11-30,P3,S1667,C0263,T048,Praise postcard,,teacher
+A00707,2026-11-30,P3,S1668,C0263,T048,Positive call home,Huge turnaround this half term.,teacher
+A00708,2026-11-30,P3,S1676,C0263,T048,Positive call home,,teacher
+A00709,2026-11-30,P3,S1695,C0264,T003,Praise postcard,,teacher
+A00710,2026-11-30,P3,S1698,C0264,T003,Praise postcard,,teacher
+A00711,2026-11-30,P3,S1606,C0265,T051,Praise postcard,Brilliant effort all week.,teacher
+A00712,2026-11-30,P3,S1625,C0265,T051,Praise postcard,,teacher
+A00713,2026-11-30,P3,S1630,C0265,T051,Positive call home,,teacher
+A00714,2026-11-30,P3,S1766,C0306,T054,Positive call home,Huge turnaround this half term.,teacher
+A00715,2026-11-30,P3,S1773,C0306,T054,Praise postcard,,teacher
+A00716,2026-11-30,P3,S1801,C0306,T054,Praise postcard,,teacher
+A00717,2026-11-30,P3,S1827,C0306,T054,Positive call home,Huge turnaround this half term.,teacher
+A00718,2026-11-30,P3,S1772,C0307,T018,Praise postcard,,teacher
+A00719,2026-11-30,P3,S1875,C0307,T018,Positive call home,Huge turnaround this half term.,teacher
+A00720,2026-11-30,P3,S1763,C0308,T063,Praise postcard,Brilliant effort all week.,teacher
+A00721,2026-11-30,P3,S1782,C0308,T063,Praise postcard,Brilliant effort all week.,teacher
+A00722,2026-11-30,P3,S1775,C0309,T030,Positive call home,,teacher
+A00723,2026-11-30,P3,S1824,C0309,T030,Praise postcard,Brilliant effort all week.,teacher
+A00724,2026-11-30,P3,S1760,C0310,T040,Positive call home,,teacher
+A00725,2026-11-30,P3,S1781,C0310,T040,Praise postcard,,teacher
+A00726,2026-11-30,P3,S1882,C0310,T040,Positive call home,,teacher
+A00727,2026-11-30,P3,S1937,C0416,T053,Positive call home,Huge turnaround this half term.,teacher
+A00728,2026-11-30,P3,S1940,C0416,T053,Praise postcard,Brilliant effort all week.,teacher
+A00729,2026-11-30,P3,S1957,C0416,T053,Positive call home,,teacher
+A00730,2026-11-30,P3,S2021,C0417,T035,Praise postcard,Brilliant effort all week.,teacher
+A00731,2026-11-30,P3,S2025,C0417,T035,Praise postcard,Brilliant effort all week.,teacher
+A00732,2026-11-30,P3,S2031,C0417,T035,Praise postcard,Brilliant effort all week.,teacher
+A00733,2026-11-30,P3,S2034,C0417,T035,Positive call home,Huge turnaround this half term.,teacher
+A00734,2026-11-30,P3,S2038,C0417,T035,Positive call home,,teacher
+A00735,2026-11-30,P3,S1961,C0418,T064,Praise postcard,Brilliant effort all week.,teacher
+A00736,2026-11-30,P3,S1969,C0418,T064,Positive call home,,teacher
+A00737,2026-11-30,P3,S1991,C0419,T042,Positive call home,Huge turnaround this half term.,teacher
+A00738,2026-11-30,P3,S1992,C0419,T042,Praise postcard,Brilliant effort all week.,teacher
+A00739,2026-11-30,P3,S1997,C0419,T042,Praise postcard,Brilliant effort all week.,teacher
+A00740,2026-11-30,P3,S2012,C0419,T042,Praise postcard,Brilliant effort all week.,teacher
+A00741,2026-11-30,P3,S1912,C0420,T047,Positive call home,,teacher
+A00742,2026-11-30,P3,S1915,C0420,T047,Positive call home,,teacher
+A00743,2026-11-30,P3,S1916,C0420,T047,Praise postcard,,teacher
+A00744,2026-11-30,P3,S2057,C0421,T061,Praise postcard,,teacher
+A00745,2026-11-30,P3,S2096,C0421,T061,Praise postcard,,teacher

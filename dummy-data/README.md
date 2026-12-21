@@ -12,7 +12,7 @@ Six school weeks: 9 Nov to 18 Dec 2026.
 | `forms.csv` | 50 | Each form's year, tutor and form room (form time 08:50 to 09:15) |
 | `classes.csv` | 600 | Subject, year, set, teacher, room. English/Maths/Science set by ability, other subjects taught in forms |
 | `class_students.csv` | 18,000 | Which students are in which class |
-| `timetable.csv` | 1,250 | One-week timetable: class, day, period, teacher, room. No teacher or room clashes |
+| `timetable.csv` | 1,250 | One-week timetable: class, day, period, teacher, room, `double` (first/second/blank). No teacher or room clashes |
 | `periods.csv` | 8 | Form 08:50, P1 09:15, P2 10:30, P3 11:30, P4 13:15, P5 14:15 to 15:15 |
 | `lesson_codes_raw.csv` | ~13k | **Last 3 weeks only, non-4 codes only.** One row per student per lesson, with `last_modified` (about 12% entered a day late) |
 | `lesson_summary.csv` | 7,500 | One row per taught lesson, all 6 weeks: count of each code including 4s, `all_fours` flag |
@@ -47,5 +47,14 @@ or their warnings **rose by 2 or more and at least doubled** against their avera
 Learning Leaders approve or remove each student, and can add their own, before the list goes to tutors.
 - Weeks of 30 Nov, 7 Dec and 14 Dec: decided by the LL. Most conversations logged; some in the current week are still to do.
 - Week of 4 Jan 2027 (built from w/c 14 Dec): **pending** LL approval, so the approval screen has something to show.
+
+## Double lessons
+Science and PE have one double a week in every year, and English has one in Years 10 and 11. A double is the same class in
+back-to-back periods on one day (P1+P2, P2+P3 or P4+P5, never across lunch). As in Synergy, the register is taken
+once and the same code is copied into both periods, so every warning in a double appears **twice** in the import
+(about 8% of warning rows). `lesson_summary.csv` marks these with `double_part` (1 or 2) and `double_with`
+(the partner lesson). `lesson_codes_raw.csv` has no flag, like the real import. The app should find doubles from the
+timetable (same class, same day, adjacent periods) and count each double once.
+The calibration figures above are in import terms, duplicates included, like Sam's real figures.
 
 Attendance and patrol are run by other systems, so they are not simulated.
