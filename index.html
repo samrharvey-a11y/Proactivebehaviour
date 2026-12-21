@@ -332,6 +332,9 @@ details.rl .body div{padding:2px 0}
 tr.xrow td{background:#fafbfd;padding:10px 12px 12px}
 .stat.click{cursor:pointer}.stat.click:hover{border-color:var(--line2)}
 .ptalk{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;padding:5px 8px;background:#fbf1f4;border-radius:6px;font-size:13px}.ptalk.done{opacity:.6}
+[data-tip]{cursor:help}
+#tip{position:fixed;z-index:100;max-width:260px;background:#1d2330;color:#fff;font-size:12.5px;font-weight:500;line-height:1.4;padding:6px 9px;border-radius:6px;pointer-events:none;opacity:0;transition:opacity .12s;left:0;top:0}
+#tip.on{opacity:1}
 </style>
 </head>
 <body>
@@ -1780,6 +1783,100 @@ function drawerDropReq(){
    <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn primary" data-act="senddreq">Send request</button></div></div></div>`);
   drawerDropReq.render=render; render();
 }
+
+/* =====================================================================
+   PILL EXPLANATIONS: hover on a PC, tap on a tablet
+   ===================================================================== */
+const CODE_TIP = {6:'Code 6: toilet', 5:'Code 5: amazing', 4:'Code 4: standard', 3:'Code 3: one warning', 2:'Code 2: two warnings', 1:'Code 1: three warnings and removed', 0:'Code 0: patrol called'};
+const PILL_TIPS = [
+  [/^▲ Declining/, ()=>'Warnings a lesson have been rising over the last 6 weeks'],
+  [/^▼ Improving:/, ()=>'Fewer warnings last week than their usual (average of the 2 weeks before)'],
+  [/^▼ Improving/, ()=>'Warnings a lesson have been falling over the last 6 weeks'],
+  [/^Steady$/, ()=>'No clear rise or fall over the last 6 weeks'],
+  [/removed or patrol$/, ()=>'Code 1 (removed) or code 0 (patrol called) in the last 3 weeks'],
+  [/^Mostly this lesson$/, ()=>`These students get at least ${TH('lessonClass')}× more warnings here than in their other lessons`],
+  [/^Same in other lessons$/, ()=>'These students get about as many warnings in their other lessons'],
+  [/to watch$/, ()=>'Students whose warnings have risen sharply'],
+  [/^Behind$/, ()=>`Under ${TH('tutorBehind')}% of this week's list spoken to by day ${TH('tutorBehindDay')}`],
+  [/overdue$|^Overdue$/, ()=>'Past its due date and not done'],
+  [/^Added by LL$/, ()=>'Added to the tutor list by the learning leader'],
+  [/^To approve$/, ()=>"Next week's tutor list is waiting for the learning leader to approve it"],
+  [/^On tutor list$/, ()=>"On this week's form tutor list"],
+  [/^Spoken to /, ()=>'Form tutor logged a conversation with them'],
+  [/^Follow-up open \(late\)$|late$/, ()=>'Asked to follow up, not done, and past its by date'],
+  [/^Follow-up open$|follow-ups? open/, ()=>'Someone has been asked to follow up and has not marked it done'],
+  [/^Concern$/, ()=>'A teacher or tutor has raised a concern about them'],
+  [/^Tutor concern$/, ()=>'Raised by the form tutor'],
+  [/^Teacher concern$/, ()=>'Raised by a class teacher'],
+  [/^New$/, ()=>'Not dealt with yet'],
+  [/^✓ Dealt with$|^Dealt with$/, ()=>'Marked as dealt with'],
+  [/actions? by teachers$/, ()=>'Actions logged by teachers in the last 3 weeks'],
+  [/actions? in 3 weeks$/, ()=>'Actions logged in the last 3 weeks'],
+  [/^Nothing yet$/, ()=>'No one has logged anything for them yet'],
+  [/^In plan /, ()=>'Already in your plan for this day and period'],
+  [/^Drop-in waiting/, ()=>'A drop-in has been asked for and has not happened yet'],
+  [/^Visit not recorded/, ()=>'The drop-in date has passed and no visit was logged'],
+  [/^Updated$|^✓ Updated$/, ()=>'Someone has replied to a request about this'],
+  [/^Requested$/, ()=>'Sent, waiting for someone to pick it up'],
+  [/^Accepted$/, ()=>'Picked up, not done yet'],
+  [/^Completed$|^Done$|^✓ Done/, ()=>'Done'],
+  [/^Declined$/, ()=>'Turned down'],
+  [/^Open$/, ()=>'Not done yet'],
+  [/^Expired$/, ()=>`Not picked up within ${TH('dropExpire')} school day${TH('dropExpire')==1?'':'s'}`],
+  [/^In progress$/, ()=>'Some of the list done'],
+  [/^Register reminder sent/, ()=>'The teacher has been asked to enter codes on the register'],
+  [/^Reminded /, ()=>'Reminder sent, no reply yet'],
+  [/^No one suggested$/, ()=>'No students meet the rules this week'],
+  [/^✓ Up to date$|^✓ All done$/, ()=>'Nothing outstanding'],
+  [/^✓ Reminded today$/, ()=>'Already reminded today'],
+  [/^✓ Sent to tutor$/, ()=>'Sent to the form tutor'],
+  [/open requests?$/, ()=>'Requests sent and not done yet'],
+  [/^\d+ warnings, [+-]?\d+$/, ()=>'Warnings in the last 3 weeks, and the change on the 3 weeks before'],
+  [/warnings last week$/, ()=>`At least ${Data.settings().rule?.high??3} warnings last week`],
+  [/^Up \d+ on usual$/, ()=>'Rise in warnings last week compared with the 2 weeks before'],
+  [/^Praise$/, ()=>'Positive action, such as praise or a call home with good news'],
+  [/^Sanction$/, ()=>'Sanction given'],
+  [/^Support$/, ()=>'Support put in place'],
+  [/^Follow-up$/, ()=>'Asked someone else to follow up'],
+  [/^✓ \d+$/, t=>`${t.slice(2)} action${t.slice(2)==='1'?'':'s'} logged for them this lesson`],
+  [/^✓$/, ()=>'Recorded'],
+  [/× usual warnings$/, ()=>`Warnings a lesson compared with the usual for teachers (flagged at ${TH('checkIn')}×)`],
+  [/removals or patrol$/, ()=>'Code 1 (removed) or code 0 (patrol called) in the last 3 weeks'],
+  [/^(Today|Mon|Tue|Wed|Thu|Fri) (P\d|Form)$/, ()=>'When it is planned'],
+  [/^Drop-in requested$/, ()=>'Someone has asked for a drop-in to this lesson'],
+  [/^SEN$/, ()=>'Special educational needs'],
+  [/^PP$/, ()=>'Pupil premium'],
+  [/^[0-6]$/, t=>CODE_TIP[t]],
+  [/ · due /, ()=>'Asked of you, with the date it is due by'],
+];
+function tipFor(el){
+  if(el.dataset.tip) return;
+  if(el.title){ el.dataset.tip=el.title; el.removeAttribute('title'); return; }
+  const t=el.textContent.trim(); if(!t) return;
+  for(const [re,fn] of PILL_TIPS) if(re.test(t)){ const s=fn(t); if(s) el.dataset.tip=s; return; }
+}
+let _tipQ=false;
+const applyTips = ()=>{ _tipQ=false; document.querySelectorAll('.pill:not([data-tip]),.tag:not([data-tip])').forEach(tipFor); };
+new MutationObserver(()=>{ if(!_tipQ){ _tipQ=true; requestAnimationFrame(applyTips); } }).observe(document.body,{childList:true,subtree:true});
+const tipEl = document.createElement('div'); tipEl.id='tip'; document.body.appendChild(tipEl);
+let tipFrom=null;
+function showTip(el){
+  tipFrom=el; tipEl.textContent=el.dataset.tip; tipEl.classList.add('on');
+  const r=el.getBoundingClientRect(), w=tipEl.offsetWidth, h=tipEl.offsetHeight;
+  let x=Math.max(8,Math.min(window.innerWidth-w-8, r.left+r.width/2-w/2)), y=r.top-h-8;
+  tipEl.classList.toggle('below', y<8); if(y<8) y=r.bottom+8;
+  tipEl.style.left=x+'px'; tipEl.style.top=y+'px';
+}
+const hideTip = ()=>{ tipFrom=null; tipEl.classList.remove('on'); };
+let lastPtr='mouse';
+document.addEventListener('pointerdown', e=>{ lastPtr=e.pointerType; }, true);
+document.addEventListener('mouseover', e=>{ if(lastPtr==='touch') return; const p=e.target.closest('[data-tip]'); if(p) showTip(p); else if(tipFrom) hideTip(); });
+document.addEventListener('click', e=>{
+  const p=e.target.closest('[data-tip]');
+  if(lastPtr==='touch' && p && !p.dataset.act){ e.preventDefault(); e.stopPropagation(); if(tipFrom===p) hideTip(); else showTip(p); return; }
+  if(tipFrom && lastPtr==='touch') hideTip();
+}, true);
+window.addEventListener('scroll', ()=>{ if(tipFrom) hideTip(); }, true);
 
 /* =====================================================================
    RENDER + EVENTS
