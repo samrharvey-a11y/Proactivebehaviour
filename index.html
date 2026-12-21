@@ -331,6 +331,7 @@ details.rl .body div{padding:2px 0}
 @media (max-width:900px),(orientation:portrait) and (max-width:1100px){.dlog{max-height:36vh}}
 tr.xrow td{background:#fafbfd;padding:10px 12px 12px}
 .stat.click{cursor:pointer}.stat.click:hover{border-color:var(--line2)}
+.ptalk{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;padding:5px 8px;background:#fbf1f4;border-radius:6px;font-size:13px}.ptalk.done{opacity:.6}
 </style>
 </head>
 <body>
@@ -966,6 +967,34 @@ function freeSlot(cond){ // first slot in the plan days where cond(day,p) holds 
   return null;
 }
 const classOn = (c,day,p)=>Data.slotAt(day,p).find(o=>o.cls===c);
+const dayOf = iso=>Data.DAYS[new Date(iso+'T12:00').getDay()-1];
+const planMissed = x=>{ const t=Data.todayISO(st.day); return !x.done && (x.date<t || (x.date===t && PORDER.indexOf(x.p)<PORDER.indexOf(st.period))); };
+const talkDone = t=>Data.status(t.ref)==='dealt'||(Data.concerns().find(c=>c.id===t.ref)||{}).status==='dealt';
+const inPlanRef = ref=>Data.plan().find(x=>!x.done&&(x.ref===ref||(x.talks||[]).some(t=>t.ref===ref)));
+const inPlanReq = id=>Data.plan().find(x=>x.reqId===id);
+// a drop-in style item on class c that a student could be seen during
+const hostFor = sid=>Data.plan().filter(x=>!x.done&&!planMissed(x)&&['drop','see','req'].includes(x.kind)&&x.cls&&Data.members(x.cls).includes(sid)).sort((a,b)=>(a.date+a.p).localeCompare(b.date+b.p))[0];
+function mergeTalks(host){ // standalone "speak to" items for students in the host's class join the host
+  if(!host||!host.cls) return; const mem=new Set(Data.members(host.cls));
+  Data.plan().filter(x=>x.kind==='talk'&&!x.done&&x.id!==host.id&&mem.has(x.student)).forEach(x=>{ Data.setPlan(host.id,{talks:(Data.plan().find(y=>y.id===host.id).talks||[]).concat({sid:x.student, ref:x.ref, why:x.why||''})}); Data.removePlan(x.id); }); }
+function talkSlot(sid){ return freeSlot((d,p)=>{ const o=Data.location(sid,d,p); return o&&o.cls; }); }
+function planTalk(sid, ref, why){ // put "speak to" in the plan: with a drop-in already planned in one of their classes, else the next time they are in a lesson and you are free
+  const host=hostFor(sid);
+  if(host){ Data.setPlan(host.id,{talks:(host.talks||[]).concat({sid,ref,why})}); return {host, x:host}; }
+  const sl=talkSlot(sid); if(!sl) return null; const o=Data.location(sid,sl.day,sl.p), C=Data.cls(o.cls);
+  return {x:Data.addPlan({key:'talk-'+ref, kind:'talk', student:sid, ref, why, cls:o.cls, room:o.room, title:`Speak to ${sname(sid)}`, sub:`In ${C.code} · ${tname(C.teacher)}`, ...sl})}; }
+function planReq(r){ const C=Data.cls(r.class_id); const x=Data.addPlan({key:'req-'+r.request_id, kind:'req', reqId:r.request_id, cls:r.class_id, date:r.date, day:dayOf(r.date), p:r.period, room:r.room, title:`Drop-in: ${C?C.code:''}`, sub:`${tname(r.from_staff_id)} asked · ${r.reason}`}); mergeTalks(x); Data.plan().filter(y=>y.id!==x.id&&!y.done&&y.date===x.date&&y.p===x.p&&y.kind!=='req').forEach(y=>rollOn(y)); return Data.plan().find(y=>y.id===x.id); }
+function rollOn(x){ // next sensible time for something missed
+  let sl=null;
+  if(x.kind==='meet'||x.kind==='hod') sl=freeSlot((d,p)=>!Data.staffSlot(x.with,d,p));
+  else if(x.kind==='talk') sl=talkSlot(x.student);
+  else sl=freeSlot((d,p)=>classOn(x.cls,d,p));
+  if(!sl) return false;
+  const patch={date:sl.date, day:sl.day, p:sl.p};
+  if(x.kind==='talk'){ const o=Data.location(x.student,sl.day,sl.p), C=Data.cls(o.cls); Object.assign(patch,{cls:o.cls, room:o.room, sub:`In ${C.code} · ${tname(C.teacher)}`}); const h=hostFor(x.student);
+    if(h&&(h.date+h.p)<=(sl.date+sl.p)){ Data.setPlan(h.id,{talks:(h.talks||[]).concat({sid:x.student,ref:x.ref,why:x.why||''})}); Data.removePlan(x.id); return h; } }
+  else { const o=classOn(x.cls,sl.day,sl.p); if(o) patch.room=o.room; }
+  Data.setPlan(x.id,patch); const nx=Data.plan().find(y=>y.id===x.id); if(['drop','see','req'].includes(x.kind)) mergeTalks(nx); return nx; }
 function planSuggestions(){
   const all = Data.allClasses().map(C=>({C,s:Data.classStats(C.id)})).filter(x=>x.s&&x.s.lessons);
   const avg = all.reduce((a,x)=>a+x.s.rate,0)/all.length, bar = avg*TH('planBar');
@@ -995,26 +1024,33 @@ function planSuggestions(){
   const pick=[]; ['hod','meet','see','drop'].forEach(k=>pick.push(...ok.filter(x=>x.kind===k).slice(0,k==='drop'?4:3)));
   return pick.slice(0,9);
 }
-const PKIND = {drop:['Drop-in','var(--red)'], see:['See in action','var(--gold-ink)'], meet:['Meet teacher','#2b6cb0'], hod:['Escalate','#7a3db8'], req:['Requested drop-in','var(--ok)']};
+const PKIND = {drop:['Drop-in','var(--red)'], see:['See in action','var(--gold-ink)'], meet:['Meet teacher','#2b6cb0'], hod:['Escalate','#7a3db8'], req:['Requested drop-in','var(--ok)'], talk:['Speak to student','#b4456a']};
 function planSection(){
   const days=planDays(); if(!st.pday||!days.some(d=>d.iso===st.pday)) st.pday=days[0].iso;
   const D=days.find(d=>d.iso===st.pday);
   const sug=planSuggestions();
-  const reqItems = Data.dropins().filter(r=>r.to_staff_id===st.who&&r.status==='accepted'&&!r.outcome&&r.date===D.iso).map(r=>({id:r.request_id, kind:'req', p:r.period, cls:r.class_id, title:`Drop-in: ${(Data.cls(r.class_id)||{}).code}`, sub:`${tname(r.from_staff_id)} asked`, room:r.room, why:r.reason, req:true}));
-  const items = Data.plan().filter(x=>x.date===D.iso).concat(reqItems).sort((a,b)=>a.p.localeCompare(b.p));
+  const items = Data.plan().filter(x=>x.date===D.iso&&!planMissed(x)).sort((a,b)=>a.p.localeCompare(b.p));
+  const missed = Data.plan().filter(planMissed).sort((a,b)=>(a.date+a.p).localeCompare(b.date+b.p));
   const open=items.filter(x=>!x.done), done=items.filter(x=>x.done);
-  const cnt = iso=>Data.plan().filter(x=>x.date===iso&&!x.done).length;
-  const row = x=>{ const [lab,col]=PKIND[x.kind]; return `<div class="pitem ${x.done?'done':''}" style="border-left-color:${col}">
-      ${x.req?'<span style="width:20px"></span>':`<input type="checkbox" data-act="plandone" data-id="${x.id}" ${x.done?'checked':''} title="Done">`}
-      <div class="pt"><b>${x.p}</b><small>${periodTime(x.p)||''}</small></div>
-      <div style="flex:1;min-width:0"><div class="vk" style="color:${col}">${lab}</div><b>${esc(x.title)}</b><div class="muted" style="font-size:12.5px">${esc(x.sub||'')}${x.room?' · Room '+esc(x.room):''}</div></div>
-      ${x.done?'':(x.kind==='drop'||x.kind==='see'||x.kind==='req')?`<button class="btn small" data-act="ocopen" data-k="${x.req?'dropin':'visit'}" data-id="${x.req?x.id:''}" data-c="${x.cls}" data-plan="${x.req?'':x.id}">Record visit</button>`:''}
-      ${x.req?'':`<button class="btn ghost small" data-act="planrm" data-id="${x.id}" title="Remove">✕</button>`}</div>`; };
+  const cnt = iso=>Data.plan().filter(x=>x.date===iso&&!x.done&&!planMissed(x)).length;
+  const talkLine = (t,x)=>{ const ok=talkDone(t); return `<div class="ptalk ${ok?'done':''}"><span class="vk" style="color:#b4456a">Speak to</span> <b data-act="openstu" data-s="${t.sid}" style="cursor:pointer">${esc(sname(t.sid))}</b>${t.why?` <span class="muted">· ${esc(t.why)}</span>`:''}
+      ${ok?'<span class="pill ok">✓</span>':`<button class="btn ghost small" data-act="ocopen" data-k="ref" data-id="${t.ref}" data-s="${t.sid}" data-sub="${esc(t.why||'')}">Record</button>`}</div>`; };
+  const row = (x,miss)=>{ const [lab,col]=PKIND[x.kind]; return `<div class="pitem ${x.done?'done':''}" style="border-left-color:${col}">
+      <input type="checkbox" data-act="plandone" data-id="${x.id}" ${x.done?'checked':''} title="Done">
+      <div class="pt"><b>${x.p}</b><small>${miss?esc(fmtDate(x.date)):periodTime(x.p)||''}</small></div>
+      <div style="flex:1;min-width:0"><div class="vk" style="color:${col}">${lab}</div><b>${esc(x.title)}</b><div class="muted" style="font-size:12.5px">${esc(x.sub||'')}${x.room?' · Room '+esc(x.room):''}</div>
+        ${x.kind==='talk'&&x.why?`<div style="font-size:12.5px;margin-top:2px">${esc(x.why)}</div>`:''}
+        ${(x.talks||[]).map(t=>talkLine(t,x)).join('')}</div>
+      ${x.done?'':miss?`<button class="btn small primary" data-act="rollon" data-id="${x.id}">Roll on</button>`
+        :(x.kind==='drop'||x.kind==='see'||x.kind==='req')?`<button class="btn small" data-act="ocopen" data-k="${x.kind==='req'?'dropin':'visit'}" data-id="${x.reqId||''}" data-c="${x.cls}" data-plan="${x.id}">Record visit</button>`
+        :x.kind==='talk'?`<button class="btn small" data-act="ocopen" data-k="ref" data-id="${x.ref}" data-s="${x.student}" data-sub="${esc(x.why||'')}" data-plan="${x.id}">Record</button>`:''}
+      <button class="btn ghost small" data-act="planrm" data-id="${x.id}" title="Remove">✕</button></div>`; };
   return `<div class="pdays">${days.map(d=>`<button class="${d.iso===st.pday?'on':''}" data-act="pday" data-v="${d.iso}"><b>${d.today?'Today':esc(d.day)}</b><small>${esc(fmtDate(d.iso).split(' ').slice(1).join(' '))}</small>${cnt(d.iso)?`<span class="count">${cnt(d.iso)}</span>`:''}</button>`).join('')}</div>
   <div class="plan">
+    <div>${missed.length?`<div class="panel" style="border-color:#efc2bf"><div class="ph"><h2>Missed</h2><span class="count">${missed.length}</span><span class="sp"></span>${missed.length>1?`<button class="btn small primary" data-act="rollall">Roll all on</button>`:''}</div>${missed.map(x=>row(x,true)).join('')}</div>`:''}
     <div class="panel"><div class="ph"><h2>${D.today?'Today':esc(fmtDate(D.iso))}</h2>${open.length?`<span class="count">${open.length}</span>`:''}</div>
-      ${open.map(row).join('')||`<div class="empty">${done.length?'✓ All done':'Nothing planned'}</div>`}
-      ${done.length?`<details style="margin-top:8px"><summary class="muted" style="cursor:pointer;font-size:13px">Done (${done.length})</summary>${done.map(row).join('')}</details>`:''}</div>
+      ${open.map(x=>row(x)).join('')||`<div class="empty">${done.length?'✓ All done':'Nothing planned'}</div>`}
+      ${done.length?`<details style="margin-top:8px"><summary class="muted" style="cursor:pointer;font-size:13px">Done (${done.length})</summary>${done.map(x=>row(x)).join('')}</details>`:''}</div></div>
     <div class="panel"><div class="ph"><h2>Suggested</h2>${sug.length?`<span class="count gold">${sug.length}</span>`:''}<span class="sp"></span>${Data.planHidden().length?`<button class="btn ghost small" data-act="planunhide">Show dismissed</button>`:''}${sug.length>1?`<button class="btn small primary" data-act="planall">Add all to my plan</button>`:''}</div>
       ${sug.map(x=>{ const [lab,col]=PKIND[x.kind]; return `<div class="psug" style="border-left-color:${col}"><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="vk" style="color:${col}">${lab}</span><b style="flex:1">${esc(x.title)}</b><span class="pill grey">${esc(x.date===Data.todayISO(st.day)?'Today':x.day)} ${x.p}</span></div>
         <div class="muted" style="font-size:12.5px;margin-top:3px">${esc(x.sub)}${x.room?' · Room '+esc(x.room):''}</div><div style="font-size:12.5px;margin-top:3px">${esc(x.why)}</div>
@@ -1458,14 +1494,14 @@ function viewInbox(){
     <div class="row"><b>${esc(C?C.code:'')} · ${esc(fmtDate(r.date))} ${esc(r.period)} · ${esc(r.room)}</b><span class="sp"></span>${statusPill(r.status)}</div>
     <div class="m">${esc(tname(r.from_staff_id))} asked on ${esc(fmtDate(r.requested))}: “${esc(r.reason)}”</div>${dStu(r).length?`<div class="m" style="color:var(--ink)"><b>${esc(dStuTxt(r))}</b></div>`:''}
     ${r.outcome?`<div class="m" style="color:var(--ok)">✓ ${esc(r.outcome)}</div>`:''}
-    <div class="row">${r.status==='requested'?`<button class="btn small primary" data-act="dstat" data-id="${r.request_id}" data-v="accepted">Accept</button><button class="btn small" data-act="dstat" data-id="${r.request_id}" data-v="declined">Can't make it</button>`:''}
+    <div class="row">${(r.status==='requested'||r.status==='accepted')&&!inPlanReq(r.request_id)&&r.date>=Data.todayISO(st.day)?`<button class="btn small primary" data-act="reqplan" data-id="${r.request_id}">${r.status==='requested'?'Accept and add to plan':'Add to plan'}</button>`:''}${inPlanReq(r.request_id)?(x=>`<span class="pill ok">In plan ${esc(x.done?'✓':fmtDate(x.date)+' '+x.p)}</span>`)(inPlanReq(r.request_id)):''}${r.status==='requested'?`<button class="btn small" data-act="dstat" data-id="${r.request_id}" data-v="accepted">Accept</button><button class="btn small" data-act="dstat" data-id="${r.request_id}" data-v="declined">Can't make it</button>`:''}
     ${r.status==='accepted'?`<button class="btn small primary" data-act="ocopen" data-k="dropin" data-id="${r.request_id}" data-c="${r.class_id}">Record visit and follow-ups</button>`:''}
     ${C?`<button class="btn small ghost" data-act="openclass" data-c="${C.id}">Open class</button>`:''}</div></div>`;};
   const refCard = a=>`<div class="task ${a.status==='dealt'?'done':''}" style="border-left-color:${a.form?'var(--red)':'var(--gold)'}"><div class="row"><b style="cursor:pointer" data-act="openstu" data-s="${a.student}">${esc(sname(a.student))}</b>
      <span class="pill ${a.form?'red':'gold'}">${a.form?'Tutor concern':'Teacher referral'}</span><span class="sp"></span>${a.status==='dealt'?'<span class="pill ok">✓ Dealt with</span>':''}</div>
      <div class="m">${esc(tname(a.staff))} · ${esc(a.cls?Data.cls(a.cls).code:a.form?'tutor '+Data.student(a.student).form:'')} · ${esc(fmtDate(a.date))}${a.note?' · “'+esc(a.note)+'”':''}</div>
      ${Data.outcome(a.id)?`<div class="m" style="color:var(--ok)">✓ ${esc(Data.outcome(a.id))}</div>`:''}
-     ${a.status==='dealt'?'':`<div class="row"><button class="btn small primary" data-act="ocopen" data-k="ref" data-id="${a.id}" data-s="${a.student}" data-sub="${esc((a.form?'Tutor concern from ':'Referral from ')+tname(a.staff)+(a.note?': '+a.note:''))}">Record what was done</button><button class="btn small ghost" data-act="openstu" data-s="${a.student}">Open student</button></div>`}</div>`;
+     ${a.status==='dealt'?'':`<div class="row">${(x=>x?`<span class="pill ok">In plan ${esc(fmtDate(x.date)+' '+x.p)}</span>`:`<button class="btn small primary" data-act="refplan" data-id="${a.id}" data-s="${a.student}" data-why="${esc((a.form?'Tutor concern':'Referral')+(a.note?': '+a.note:''))}">Add to plan</button>`)(inPlanRef(a.id))}<button class="btn small" data-act="ocopen" data-k="ref" data-id="${a.id}" data-s="${a.student}" data-sub="${esc((a.form?'Tutor concern from ':'Referral from ')+tname(a.staff)+(a.note?': '+a.note:''))}">Record what was done</button><button class="btn small ghost" data-act="openstu" data-s="${a.student}">Open student</button></div>`}</div>`;
   return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())}</div><h1>Plan</h1></div></div>
   ${waiting.length?`<div class="panel" style="border-color:#ead690"><div class="ph"><h2>Drop-ins waiting for you</h2><span class="count gold">${waiting.length}</span></div><div class="askgrid">${waiting.map(reqCard).join('')}</div></div>`:''}
   ${planSection()}
@@ -1475,9 +1511,9 @@ function viewInbox(){
     return `<div class="panel" style="border-color:#ead690"><div class="ph"><h2>Open drop-ins anyone can pick up</h2><span class="count gold">${pool.length}</span></div>
     ${pool.map(r=>{const C=Data.cls(r.class_id), busy=Data.staffSlot(st.who,r.day,r.period); return `<div class="task"><div class="row"><b>${esc(C.code)} · ${esc(fmtDate(r.date))} ${esc(r.period)} · ${esc(r.room)}</b><span class="sp"></span><span class="pill grey">Year ${C.year}</span></div>
       <div class="m">${esc(tname(r.from_staff_id))}: “${esc(r.reason)}”</div>${dStu(r).length?`<div class="m" style="color:var(--ink)"><b>${esc(dStuTxt(r))}</b></div>`:''}
-      <div class="row"><button class="btn small primary" data-act="pickup" data-id="${r.request_id}">I'll pick this up</button>${busy?`<span class="muted" style="font-size:12.5px">⚠ You're teaching ${esc(Data.cls(busy.cls).code)} then</span>`:'<span style="font-size:12.5px;color:var(--ok)">You\'re free then</span>'}</div></div>`;}).join('')}</div>`; })()}
+      <div class="row"><button class="btn small primary" data-act="reqplan" data-id="${r.request_id}">Pick up and add to plan</button><button class="btn small" data-act="pickup" data-id="${r.request_id}">I'll pick this up</button>${busy?`<span class="muted" style="font-size:12.5px">⚠ You're teaching ${esc(Data.cls(busy.cls).code)} then</span>`:'<span style="font-size:12.5px;color:var(--ok)">You\'re free then</span>'}</div></div>`;}).join('')}</div>`; })()}
   ${later.length||!waiting.length?`<div class="panel"><div class="ph"><h2>Drop-in requests to you</h2></div>${later.length?later.slice(0,12).map(reqCard).join(''):'<div class="empty">No drop-in requests.</div>'}</div>`:''}
-  ${refs.length?`<div class="panel"><div class="ph"><h2>Concerns and referrals</h2>${newRefs?`<span class="count">${newRefs}</span>`:''}</div>
+  ${refs.length?`<div class="panel"><div class="ph"><h2>Concerns and referrals</h2>${newRefs?`<span class="count">${newRefs}</span>`:''}<span class="sp"></span>${refs.filter(a=>a.status!=='dealt'&&!inPlanRef(a.id)).length>1?`<button class="btn small primary" data-act="refplanall">Add all to plan</button>`:''}</div>
    ${refs.filter(a=>a.status!=='dealt').map(refCard).join('')||'<div class="empty">✓ All dealt with</div>'}
    ${refs.some(a=>a.status==='dealt')?`<details style="margin-top:6px"><summary class="muted" style="cursor:pointer;font-size:13px">Dealt with (${refs.filter(a=>a.status==='dealt').length})</summary>${refs.filter(a=>a.status==='dealt').map(refCard).join('')}</details>`:''}</div>`:''}
   </div>
@@ -1594,7 +1630,7 @@ function drawerTeacher(t){
   const T=Data.staff(t), s=Data.teacherStats(t);
   const cl = Data.allClasses().filter(C=>C.teacher===t).map(C=>({C,s:Data.classStats(C.id)})).sort((a,b)=>b.s.rate-a.s.rate);
   openDrawer(`<div class="dh"><div class="eyebrow">${esc(T.dept)} · ${esc(T.subject)}</div><h2>${esc(T.name)}</h2>
-    <div class="row" style="margin-top:10px"><button class="btn small primary" data-act="msgteacher" data-t="${t}">Offer support</button>${(r=>r?`<span class="pill grey">Register reminder sent ${esc(fmtDate(r.created))}</span>`:`<button class="btn small" data-act="remind" data-t="${t}">Send a register reminder</button>`)(reminded(t))}</div></div>
+    <div class="row" style="margin-top:10px">${(r=>r?`<span class="pill grey">Register reminder sent ${esc(fmtDate(r.created))}</span>`:`<button class="btn small" data-act="remind" data-t="${t}">Send a register reminder</button>`)(reminded(t))}</div></div>
     <div class="db"><div class="stats" style="grid-template-columns:repeat(4,1fr)">
       <div class="stat"><div class="k">Warnings a lesson</div><div class="v">${fmt1(s.rate)}</div><div class="d ${s.rate>s.prate?'up':'down'}">was ${fmt1(s.prate)}</div></div>
       <div class="stat"><div class="k">5s a lesson</div><div class="v">${fmt1(s.fives)}</div></div>
@@ -1711,10 +1747,15 @@ document.addEventListener('click', e=>{
       $('#printArea').innerHTML=`<div class="pt"><h1>${esc(S.first)} ${esc(S.last)}</h1><h2>Year ${S.year} · ${esc(S.form)} · ${x.neg} warnings in 3 weeks (${x.change>0?'+':''}${x.change}) · printed ${esc(fmtDate(Data.todayISO(st.day)))} by ${esc(me().name)}</h2>
         <table><thead><tr><th>Date</th><th>Type</th><th>What</th><th>Staff</th><th>Details</th><th>Status</th></tr></thead><tbody>${E.flatMap(rowsOf).map(r=>`<tr><td>${esc(fmtDate(r[0]))} ${esc(r[1])}</td><td>${esc(r[2])}</td><td><b>${esc(r[3])}</b>${r[6]?'<br>'+esc(r[6]):''}${r[8]?'<br>↳ '+esc(r[8]):''}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td>${esc(r[7])}</td></tr>`).join('')}</tbody></table></div>`;
       window.print(); return; }
-    case 'planadd': { const x=planSuggestions().find(y=>y.key===el.dataset.key); if(!x) break; const r=Data.addPlan({key:x.key,kind:x.kind,date:x.date,p:x.p,cls:x.cls,student:x.student||'',with:x.with||'',title:x.title,sub:x.sub,room:x.room}); st.pday=x.date; toast(`Added to ${x.date===Data.todayISO(st.day)?'today':x.day} ${x.p}`, ()=>Data.removePlan(r.id)); break; }
+    case 'planadd': { const x=planSuggestions().find(y=>y.key===el.dataset.key); if(!x) break; const r=Data.addPlan({key:x.key,kind:x.kind,date:x.date,p:x.p,cls:x.cls,student:x.student||'',with:x.with||'',title:x.title,sub:x.sub,room:x.room}); mergeTalks(r); st.pday=x.date; toast(`Added to ${x.date===Data.todayISO(st.day)?'today':x.day} ${x.p}`, ()=>Data.removePlan(r.id)); break; }
     case 'planall': { const keys=planSuggestions().map(x=>x.key), added=[];
-      keys.forEach(k=>{ const x=planSuggestions().find(y=>y.key===k); if(x) added.push(Data.addPlan({key:x.key,kind:x.kind,date:x.date,p:x.p,cls:x.cls,student:x.student||'',with:x.with||'',title:x.title,sub:x.sub,room:x.room})); });
+      keys.forEach(k=>{ const x=planSuggestions().find(y=>y.key===k); if(x){ const r=Data.addPlan({key:x.key,kind:x.kind,date:x.date,p:x.p,cls:x.cls,student:x.student||'',with:x.with||'',title:x.title,sub:x.sub,room:x.room}); mergeTalks(r); added.push(r); } });
       toast(`${added.length} added to your plan`, ()=>added.forEach(r=>Data.removePlan(r.id))); break; }
+    case 'rollon': { const x=Data.plan().find(y=>y.id===el.dataset.id), n=rollOn(x); toast(n?`Moved to ${n.date===Data.todayISO(st.day)?'today':fmtDate(n.date)} ${n.p}${n.id!==x.id?', with '+n.title:''}`:'No free time in the next six school days'); if(n) st.pday=n.date; break; }
+    case 'rollall': { let k=0; Data.plan().filter(planMissed).sort((a,b)=>(a.date+a.p).localeCompare(b.date+b.p)).forEach(x=>{ const y=Data.plan().find(z=>z.id===x.id); if(y&&planMissed(y)&&rollOn(y)) k++; }); toast(`${k} moved on`); break; }
+    case 'reqplan': { const r=Data.dropins().find(x=>x.request_id===el.dataset.id); if(r.status==='requested'||isPool(r)) Data.pickUpDropin(r.request_id, st.who); const x=planReq(Data.dropins().find(y=>y.request_id===r.request_id)); st.pday=x.date; toast(`Added to your plan: ${fmtDate(x.date)} ${x.p}${(Data.plan().find(y=>y.id===x.id).talks||[]).length?', with students to speak to':''}`, ()=>Data.removePlan(x.id)); break; }
+    case 'refplanall': { let k=0, w=0; [...document.querySelectorAll('[data-act=refplan]')].map(b=>({...b.dataset})).forEach(d=>{ const r=planTalk(d.s,d.id,d.why||''); if(r){ k++; if(r.host) w++; } }); toast(`${k} added to your plan${w?`, ${w} with a drop-in already planned`:''}`); break; }
+    case 'refplan': { const r=planTalk(el.dataset.s, el.dataset.id, el.dataset.why||''); if(!r){ toast('No free time in the next six school days'); break; } st.pday=r.x.date; toast(r.host?`Added to your ${r.host.title.toLowerCase()} on ${fmtDate(r.host.date)} ${r.host.p}`:`Added: ${fmtDate(r.x.date)} ${r.x.p}, in ${Data.cls(r.x.cls).code}`); break; }
     case 'planhide': { const k=el.dataset.key; Data.hidePlan(k); toast('Dismissed', ()=>Data.unhidePlan(k)); break; }
     case 'planunhide': Data.planHidden().forEach(k=>Data.unhidePlan(k)); break;
     case 'plandone': { const r=Data.plan().find(x=>x.id===el.dataset.id); Data.setPlan(r.id,{done:!r.done}); if(!r.done) toast('Done', ()=>Data.setPlan(r.id,{done:false})); break; }
@@ -1777,7 +1818,6 @@ document.addEventListener('click', e=>{
     case 'senddlg': Data.addDelegation({created:Data.todayISO(st.day),from_staff_id:st.who,to_staff_id:dlg.to,student_id:dlg.s,class_id:dlg.c,task:dlg.task,linked_action:'',due:dlg.due,note:dlg.note||'',ref:dlg.ref||''});
       closeDrawer(); toast(`Sent to ${tname(dlg.to)}. It's in their Asked of you list.`); break;
     case 'visit': Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:null,cls:el.dataset.c,staff:st.who,action:'Drop-in visit',note:''}); toast(`Drop-in visit to ${Data.cls(el.dataset.c).code} logged`); return;
-    case 'msgteacher': toast(`In the real tool this opens an email to ${tname(el.dataset.t)}`); return;
     case 'remind': { const t=el.dataset.t;
       Data.addDelegation({created:Data.todayISO(st.day),from_staff_id:st.who,to_staff_id:t,student_id:'',class_id:'',task:REG_TASK,linked_action:'',due:dueIn(TH('regDays')),
         note:`${Math.round(Data.teacherStats(t).all4*100)}% of your lessons in the last 3 weeks have every student on 4. Please update the codes so they show what happened.`});
@@ -1820,7 +1860,7 @@ document.addEventListener('click', e=>{
     case 'ocsave': { const what=[oc.done.join(', '), oc.note].filter(Boolean).join('. ');
       if(oc.kind==='dropin'){ Data.setStatus(oc.id,'completed'); Data.setOutcome(oc.id, what); }
       if(oc.kind==='ref'){ Data.setStatus(oc.id,'dealt'); Data.setOutcome(oc.id, what); }
-      if(oc.plan) Data.setPlan(oc.plan,{done:true});
+      if(oc.plan&&!(oc.kind==='ref'&&(Data.plan().find(x=>x.id===oc.plan)||{}).kind!=='talk')) Data.setPlan(oc.plan,{done:true});
       if(oc.kind!=='ref') Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:null,cls:oc.cls,staff:st.who,action:'Drop-in visit',note:what});
       else Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:oc.student,cls:null,staff:st.who,action:`${st.role==='hod'?'Head of department':st.role==='slt'?'SLT':'Learning Leader'} follow-up`,note:what});
       oc.fups.forEach(f=>{ const k=Data.classesOf(f.student).find(x=>Data.cls(x).teacher===f.to)||oc.cls||'';
