@@ -315,10 +315,12 @@ const Data = (() => {
   // per student: weeks x CODES (no 4s); and per student per class over the window
   const stu = {}, stuCls = {}, rawByStu = {};
   const S = s=>stu[s]=stu[s]||Array.from({length:WEEKS},()=>zeros(6));
-  D.weekly.forEach(([w,s,c,code,n])=>{ S(sid(s))[w][CODES.indexOf(code)]+=n; });
+  const stuClsW = {}; // per student per class, weeks x CODES
+  D.weekly.forEach(([w,s,c,code,n])=>{ S(sid(s))[w][CODES.indexOf(code)]+=n; const m=stuClsW[sid(s)]=stuClsW[sid(s)]||{}; (m[cid(c)]=m[cid(c)]||Array.from({length:WEEKS},()=>zeros(6)))[w][CODES.indexOf(code)]+=n; });
   D.raw.forEach(([d,p,c,s,code])=>{ const k=sid(s), ck=cid(c);
     S(k)[wk(d)][CODES.indexOf(code)]++;
     const m = stuCls[k]=stuCls[k]||{}; (m[ck]=m[ck]||zeros(6))[CODES.indexOf(code)]++;
+    const mw=stuClsW[k]=stuClsW[k]||{}; (mw[ck]=mw[ck]||Array.from({length:WEEKS},()=>zeros(6)))[wk(d)][CODES.indexOf(code)]++;
     (rawByStu[k]=rawByStu[k]||[]).push({d,p:PERIODS[p],cls:ck,code}); });
 
   const slope = v=>{ const n=v.length, mx=(n-1)/2, my=v.reduce((a,b)=>a+b,0)/n; let a=0,b=0; v.forEach((y,i)=>{a+=(i-mx)*(y-my); b+=(i-mx)**2;}); return a/b; };
@@ -371,6 +373,7 @@ const Data = (() => {
               weeklyNeg:w.map(x=>NEGI6.reduce((a,i)=>a+x[i],0))};
     },
     studentInClass: (s,c)=>((stuCls[s]||{})[c])||zeros(6),
+    studentClassChange(s,c){ const w=(stuClsW[s]||{})[c]; if(!w) return 0; return sumW(w,WIN,NEGI6)-sumW(w,PREV,NEGI6); },
     studentRaw: s=>(rawByStu[s]||[]).slice().sort((a,b)=>b.d-a.d||b.p.localeCompare(a.p)),
     teacherStats(t){
       const o = tch[t]; if(!o) return null;
@@ -1202,9 +1205,9 @@ function drawerClass(c){
     <div class="panel"><div class="ph"><h2>Lesson by lesson</h2></div>
      <div class="lstrip">${lessons.map(l=>`<div title="${esc(Data.dateLabel(l.d))} ${l.p}${l.all4?' (all 4s)':''}">${[[1,5],[0,6],[3,3],[4,2],[5,1],[6,0]].map(([i,code])=>l.n[i]?`<i style="height:${l.n[i]/lm*56}px;background:${cvar(code)};display:block"></i>`:'').join('')}</div>`).join('')}</div></div>
     <div class="panel"><div class="ph"><h2>Students in this class</h2></div>
-     <div class="scroll"><table><thead><tr><th style="width:28px"><input type="checkbox" data-ch="dselall" ${dsel.size&&dsel.size===studs.length?'checked':''} title="Select all" style="accent-color:var(--red)"></th><th>Student</th>${Data.CODES.map(x=>`<th class="n" style="color:${cvar(x)}">${x===6?'T':x}</th>`).join('')}<th class="n">Trend</th><th></th></tr></thead><tbody>
-     ${studs.map(({S,n,t})=>`<tr><td><input type="checkbox" data-ch="dsel" data-s="${S.id}" ${dsel.has(S.id)?'checked':''} style="accent-color:var(--red);width:16px;height:16px"></td><td class="click" data-act="openstu" data-s="${S.id}" style="cursor:pointer"><b>${esc(S.first)} ${esc(S.last)}</b> ${tags(S)}</td>${n.map(v=>`<td class="n ${v?'':'muted'}">${v||'·'}</td>`).join('')}
-       <td class="n ${t.change>0?'up':t.change<0?'down':''}">${t.change>0?'+':''}${t.change}</td><td><button class="btn small" data-act="delegate" data-s="${S.id}" data-c="${c}">Follow up</button></td></tr>`).join('')}</tbody></table></div></div>
+     <div class="scroll"><table><thead><tr><th style="width:28px"><input type="checkbox" data-ch="dselall" ${dsel.size&&dsel.size===studs.length?'checked':''} title="Select all" style="accent-color:var(--red)"></th><th>Student</th>${Data.CODES.map(x=>`<th class="n" style="color:${cvar(x)}">${x===6?'T':x}</th>`).join('')}<th class="n" title="Warnings in this class: last 3 weeks against the 3 before">Change</th><th></th></tr></thead><tbody>
+     ${studs.map(({S,n})=>{ const ch=Data.studentClassChange(S.id,c); return `<tr><td><input type="checkbox" data-ch="dsel" data-s="${S.id}" ${dsel.has(S.id)?'checked':''} style="accent-color:var(--red);width:16px;height:16px"></td><td class="click" data-act="openstu" data-s="${S.id}" style="cursor:pointer"><b>${esc(S.first)} ${esc(S.last)}</b> ${tags(S)}</td>${n.map(v=>`<td class="n ${v?'':'muted'}">${v||'·'}</td>`).join('')}
+       <td class="n ${ch>0?'up':ch<0?'down':''}">${ch>0?'+':''}${ch}</td><td><button class="btn small" data-act="delegate" data-s="${S.id}" data-c="${c}">Follow up</button></td></tr>`;}).join('')}</tbody></table></div></div>
     ${dsel.size?`<div class="panel" style="position:sticky;bottom:0;margin:0;border-color:var(--red)"><b style="font-size:13.5px">Log for ${dsel.size} selected</b>
       <div class="actrow"><span class="lab pos">Praise</span><div class="acts">${Data.settings().praise.map(a=>`<button class="act pos" data-act="dlog" data-c="${c}" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div></div>
       <div class="actrow"><span class="lab neg">Sanctions</span><div class="acts">${Data.settings().sanctions.map(a=>`<button class="act" data-act="dlog" data-c="${c}" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div></div></div>`:''}
