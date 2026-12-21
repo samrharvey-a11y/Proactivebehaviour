@@ -11,10 +11,12 @@ const SETUP = {
   adminEmails: 'PASTE YOUR SCHOOL EMAIL HERE'
 };
 
-/* Who may open the app at all: staff accounts are initial.lastname@rainford.org.uk (a number may follow
-   the surname for two people with the same name). Student accounts (R-number@…) never match. The email
-   must ALSO be in Synergy's staff list, or the person gets a "not set up" page and no data. */
-const STAFF_EMAIL = /^[a-z]\.[a-z][a-z'-]*\d*@rainford\.org\.uk$/i;
+/* Who may open the app at all: a school account (STAFF_DOMAIN) that is in the staff list, with the emails matched
+   from the staff emails file or set by an admin in Settings → Staff. Student accounts (R-number@…) are always
+   refused, even if someone adds one by mistake. Shared mailboxes aren't in the staff list, so they get nothing. */
+const STAFF_DOMAIN = /@rainford\.org\.uk$/i;
+const STUDENT_EMAIL = /^r\d+@/i;
+const isStaffEmail_ = e => STAFF_DOMAIN.test(e || '') && !STUDENT_EMAIL.test(e || '');
 
 const TZ = 'Europe/London';
 const IMPORT_TIME = '22:00';            // nightly import (the flow runs at 21:30)
@@ -54,35 +56,37 @@ const META = {
   shortlistRule: { high_negatives: 3, rising_by: 2, rising_ratio: 2.0 }
 };
 
-/* The nightly files. Each is saved by the flow as behaviour-<key>-<yyyy-MM-dd-HHmm>.csv.
-   Columns are found by heading (lower case, letters and digits only), so order doesn't matter. */
+/* The nightly files from Power BI (attendance data). Each is saved by the flow as behaviour-<key>-<yyyy-MM-dd-HHmm>.csv.
+   Columns are found by heading (lower case, letters and digits only), so order doesn't matter and extra columns are ignored. */
+const NIGHTLY_NEED = ['codes', 'students'];          // lessons is optional: worked out from codes and the timetable if missing
+const ID_COL = /^(studentid|pupilid|adno|admissionno|admissionnumber|id|upn|synergyid)$/;
+const CLASS_COL = /^(classid|class|classcode|group|groupcode|teachinggroup)$/;
 const FILES = {
   codes: { tab: 'Codes', need: ['date', 'period', 'class_id', 'student_id', 'code'],
-    cols: { date: /^(date|lessondate)$/, period: /^(period|lesson|periodname)$/, class_id: /^(classid|class|classcode|group|groupcode)$/,
-      student_id: /^(studentid|pupilid|adno|admissionno|id)$/, staff_id: /^(staffid|staffcode|teacherid|teacher|takenby)$/,
-      code: /^(code|mark|behaviourcode|lessoncode)$/, last_modified: /^(lastmodified|modified|updated|changed)$/ } },
+    cols: { date: /^(date|lessondate)$/, period: /^(period|lesson|periodname)$/, class_id: CLASS_COL, student_id: ID_COL,
+      staff_id: /^(staffid|staffcode|teacherid|teacher|takenby)$/, code: /^(code|mark|behaviourcode|lessoncode)$/,
+      last_modified: /^(lastmodified|modified|updated|changed)$/, subject: /^(subject|subjectname)$/ } },
   lessons: { tab: 'Lessons', need: ['date', 'period', 'class_id'],
-    cols: { date: /^(date|lessondate)$/, period: /^(period|lesson|periodname)$/, class_id: /^(classid|class|classcode|group|groupcode)$/,
+    cols: { date: /^(date|lessondate)$/, period: /^(period|lesson|periodname)$/, class_id: CLASS_COL,
       staff_id: /^(staffid|staffcode|teacherid|teacher|takenby)$/, room: /^room$/, students: /^(students|onroll|pupils|count)$/,
       n6: /^n6$/, n5: /^n5$/, n4: /^n4$/, n3: /^n3$/, n2: /^n2$/, n1: /^n1$/, n0: /^n0$/, nL: /^nl$/, nN: /^nn$/ } },
-  timetable: { tab: 'Timetable', need: ['class_id', 'day', 'period'],
-    cols: { class_id: /^(classid|class|classcode|group|groupcode)$/, day: /^(day|dayname|weekday)$/, period: /^(period|lesson|periodname)$/,
-      staff_id: /^(staffid|staffcode|teacherid|teacher)$/, room: /^room$/ } },
-  classes: { tab: 'Classes', need: ['class_id', 'subject', 'year'],
-    cols: { class_id: /^(classid|class|classcode|group|groupcode)$/, subject: /^subject/, department: /^(department|dept|faculty)$/,
-      year: /^(year|yeargroup|ncyear)$/, set: /^(set|band)$/, teacher_id: /^(teacherid|teacher|staffid|staffcode|mainteacher)$/, room: /^room$/ } },
-  classstudents: { tab: 'ClassStudents', need: ['class_id', 'student_id'],
-    cols: { class_id: /^(classid|class|classcode|group|groupcode)$/, student_id: /^(studentid|pupilid|adno|admissionno|id)$/ } },
   students: { tab: 'Students', need: ['student_id', 'first_name', 'last_name', 'year', 'form'],
-    cols: { student_id: /^(studentid|pupilid|adno|admissionno|id)$/, first_name: /^(firstname|forename|preferredforename|legalforename)$/,
-      last_name: /^(lastname|surname|familyname|preferredsurname)$/, year: /^(year|yeargroup|ncyear)$/, form: /^(form|reggroup|regroup|tutorgroup|reg)$/,
-      sen: /^(sen|send|senstatus|senneed)$/, pupil_premium: /^(pupilpremium|pp|disadvantaged|da)$/ } },
-  staff: { tab: 'Staff', need: ['staff_id', 'last_name', 'email'],
-    cols: { staff_id: /^(staffid|staffcode|code|id|initials)$/, title: /^title$/, first_name: /^(firstname|forename|preferredforename)$/,
-      last_name: /^(lastname|surname)$/, email: /^(email|schoolemail|workemail|emailaddress)$/, department: /^(department|dept|faculty)$/ } },
-  forms: { tab: 'Forms', need: ['form', 'tutor_id'],
-    cols: { form: /^(form|reggroup|tutorgroup|reg)$/, year: /^(year|yeargroup|ncyear)$/, tutor_id: /^(tutorid|tutor|staffid|staffcode)$/, room: /^room$/ } }
+    cols: { student_id: ID_COL, first_name: /^(firstname|forename|preferredforename|legalforename)$/,
+      last_name: /^(lastname|surname|familyname|preferredsurname)$/, year: /^(year|yeargroup|ncyear)$/, form: /^(tutorgroup|reggroup|regroup|form|reg)$/,
+      sen: /^(sen|send|senstatus|senneed)$/, pupil_premium: /^(pupilpremium|pp|disadvantaged|da)$/ } }
 };
+
+/* Files dropped into the same folder whenever they change, exactly as exported from Synergy (.xlsx, .csv or a Google Sheet,
+   any name). The app recognises each by what's in it. */
+const STAFF_COLS = { staff_id: /^(staffid|staffcode|code|initials|abbreviation|teachercode|shortname)$/, title: /^title$/,
+  full_name: /^(fullname|name|staffname|displayname)$/,
+  first_name: /^(firstname|forename|preferredforename)$/, last_name: /^(lastname|surname)$/,
+  email: /^(email|schoolemail|workemail|emailaddress)$/, department: /^(department|dept|faculty)$/ };
+const YEARS_IN_APP = [7, 8, 9, 10, 11];               // sixth form classes in the timetable are left out
+/* Subject from the class code (9h/Ma1 → Ma). The attendance data's subject column wins when it has one. */
+const SUBJECTS = { En: 'English', Ma: 'Maths', Sc: 'Science', Bi: 'Biology', Ch: 'Chemistry', Ph: 'Physics', Hi: 'History', Gg: 'Geography',
+  Mf: 'French', Fr: 'French', Sp: 'Spanish', Mu: 'Music', Dr: 'Drama', Ar: 'Art', Dt: 'Design and Technology', Pe: 'PE', Cp: 'Computing',
+  Rs: 'Religious Studies', Re: 'Religious Education', Pr: 'PSHE', Bs: 'Business', Cl: 'Childcare', Co: 'Computer Science', Fd: 'Food' };
 const HISTORY_COLS = { week_start: /^(weekstart|week|weekbeginning)$/, student_id: /^(studentid|pupilid|adno|id)$/,
-  class_id: /^(classid|class|classcode|group)$/, code: /^(code|mark)$/, count: /^(count|n|total)$/ };
+  class_id: /^(classid|class|classcode|group)$/, code: /^(code|mark|lessoncode)$/, count: /^(count|n|total)$/ };
 const WEEKLY_HEAD = ['week_start', 'student_id', 'class_id', 'code', 'count'];

@@ -1,11 +1,11 @@
 /* ---------- The web app ---------- */
 
-/** Nothing is read or sent until the email is a staff address AND in Synergy's staff list. */
+/** Nothing is read or sent until the email is a school staff address AND in the staff list. */
 function doGet() {
   const email = (Session.getActiveUser().getEmail() || '').toLowerCase();
-  if (!STAFF_EMAIL.test(email)) return message_('Staff only', 'This app is for Rainford High staff. Sign in with your staff Google account.');
+  if (!isStaffEmail_(email)) return message_('Staff only', 'This app is for Rainford High staff. Sign in with your staff Google account.');
   const me = staffByEmail_(email);
-  if (!me) return message_('You are not set up yet', email + ' is not in the staff list from Synergy. Ask the admin to check your school email in Synergy.');
+  if (!me) return message_('You are not set up yet', email + ' is not in the staff list. Ask the admin to add you in Settings → Staff.');
   let payload = null;
   try { payload = payloadForToday_(); } catch (e) { return message_('The behaviour app is not ready yet', e.message); }
   if (!payload) return message_('No data yet', 'Ask the admin to run the first import.');
@@ -42,7 +42,8 @@ function bootScript_(payloadJson, staffId, email) {
     store: mine, storeAt: Date.now(),
     contacts: scope.contacts ? readContacts_(scope) : null,
     banner: banner_(),
-    importStatus: isAdmin ? importStatus_() : null
+    importStatus: isAdmin ? importStatus_() : null,
+    staffEmails: isAdmin ? staffAll_().map(r => [r.staff_id, r.email || '', r.title || '', r.first_name || '', r.last_name || '', r.department || '']) : null
   };
   const js = s => s.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   return '<script>window.PBM_DATA=' + js(JSON.stringify(trimmed)) + ';window.PBM_LIVE=' + js(JSON.stringify(live)) + ';</script>';
@@ -85,11 +86,20 @@ function adminIds_() {
   staffEmails_().forEach(([id, e]) => { if (em.includes(e)) ids.push(id); });
   return ids;
 }
+/** Admin changes to the staff list (Settings → Staff): Store rows "staffEdit | <code> | {title, first_name, last_name,
+    email, department, off}". They win over the imported list, so new or missing staff need no new file. */
+function applyStaffEdits_(staff, rows) {
+  const ed = {}; (rows || readStoreRows_()).forEach(r => { if (r[0] === 'staffEdit') try { ed[r[1]] = JSON.parse(r[2]); } catch (e) {} });
+  const out = [], seen = {};
+  staff.forEach(s => { const e = ed[s.staff_id]; seen[s.staff_id] = 1; out.push(e ? Object.assign({}, s, e, { staff_id: s.staff_id }) : s); });
+  Object.keys(ed).forEach(k => { if (!seen[k]) out.push(Object.assign({ title: '', first_name: '', last_name: '', email: '', department: '' }, ed[k], { staff_id: k })); });
+  return out.filter(s => !s.off).map(s => Object.assign(s, { email: String(s.email || '').toLowerCase().trim() }));
+}
+function staffAll_() { return applyStaffEdits_(readObjs_('Staff')); }
 function staffEmails_() {
   const c = CacheService.getScriptCache(), hit = c.get('staffEmails');
   if (hit) return JSON.parse(hit);
-  const t = readTab_('Staff'), iE = t.head.indexOf('email'), iD = t.head.indexOf('staff_id');
-  const out = iE < 0 ? [] : t.rows.map(r => [r[iD], String(r[iE]).toLowerCase().trim()]).filter(x => x[1]);
+  const out = staffAll_().filter(s => s.email && isStaffEmail_(s.email)).map(s => [s.staff_id, s.email]);
   c.put('staffEmails', JSON.stringify(out), 21600);
   return out;
 }
@@ -100,7 +110,7 @@ function staffByEmail_(email) {
 }
 function signedIn_() {
   const email = (Session.getActiveUser().getEmail() || '').toLowerCase();
-  const id = STAFF_EMAIL.test(email) ? staffByEmail_(email) : null;
+  const id = isStaffEmail_(email) ? staffByEmail_(email) : null;
   if (!id) throw new Error('Staff only.');
   const s = readSettings_();
   return { id: id, email: email, admin: adminEmails_().includes(email) || (s.admins || []).includes(id) };
@@ -143,7 +153,7 @@ function saveOps(ops) {
   (ops || []).forEach(op => {
     let [c, k, j] = op.map(x => x == null ? '' : String(x));
     if (!c || !k) return;
-    if ((c === 'settings' || c === 'contactsInfo') && !u.admin) { rejected.push('only admins can change Settings'); return; }
+    if ((c === 'settings' || c === 'contactsInfo' || c === 'staffEdit') && !u.admin) { rejected.push('only admins can change Settings'); return; }
     if (c === 'profiles' && k !== u.id && !u.admin) { rejected.push('you can only change your own roles'); return; }
     if (j.length > 49000) { rejected.push(c + ' record too big to save'); return; }
     if (PERSONAL.includes(c)) k = u.id + '|' + k;
@@ -151,6 +161,7 @@ function saveOps(ops) {
   });
   if (ok.length) withLock_(() => writeStore_(ok, u.id));
   if (ok.some(o => o[0] === 'settings' || o[0] === 'profiles')) { CacheService.getScriptCache().remove('settings'); dropScopes_(); }
+  if (ok.some(o => o[0] === 'staffEdit')) { CacheService.getScriptCache().remove('staffEmails'); try { buildPayload_(); } catch (e) { console.warn(e); } }
   return { saved: ok.length, rejected: rejected };
 }
 
@@ -254,6 +265,31 @@ function setImportFolder(link) {
   props_().setProperty('DRIVE_FOLDER', id);
   return { ok: true, msg: 'Saved: ' + name, status: importStatus_() };
 }
+/** Settings → Data import: upload an export (timetable, student timetable, staff list, staff emails) into the folder. */
+function uploadReference(f) {
+  requireAdmin_();
+  if (!f || !f.name || !f.data) return { ok: false, msg: 'No file.', status: importStatus_() };
+  if (!/\.(xlsx|csv|txt)$/i.test(f.name)) return { ok: false, msg: 'Upload the export as .xlsx, .csv or .txt.', status: importStatus_() };
+  const blob = Utilities.newBlob(Utilities.base64Decode(f.data), f.type || MimeType.PLAIN_TEXT, f.name);
+  const file = folder_().createFile(blob);
+  let kind = ''; try { kind = refKind_(readAnyRows_(file)); } catch (e) {}
+  if (!kind) { file.setTrashed(true); return { ok: false, msg: f.name + ' doesn\'t look like a timetable, student timetable, staff list or staff emails export, so it wasn\'t kept. Check it has its headings (for example Staff Code and Full Name).', status: importStatus_() }; }
+  return checkReference(REF_LABELS[kind] + ' uploaded.');
+}
+/** What applying the newest exports would change. Nothing is written. */
+function checkReference(first) {
+  requireAdmin_();
+  try { return { ok: true, check: true, msg: (first ? first + '\n\n' : '') + previewReference_(), status: importStatus_() }; }
+  catch (e) { return { ok: false, msg: e.message, status: importStatus_() }; }
+}
+/** Applies the newest exports now, rather than waiting for tonight. */
+function applyReference() {
+  requireAdmin_();
+  try {
+    const r = withLock_(() => { const x = buildReference_(readObjs_('Students'), readObjs_('Codes')); buildPayload_(); return x; });
+    return { ok: true, msg: 'Applied: ' + Object.keys(r.counts).map(k => k + ' ' + r.counts[k]).join(', ') + '.' + (r.warnings.length ? '\n' + r.warnings.join('\n') : '') + '\nReload the page to see it.', status: importStatus_() };
+  } catch (e) { return { ok: false, msg: e.message, status: importStatus_() }; }
+}
 function setTimers(on) { requireAdmin_(); setTimers_(on); return { ok: true, msg: on ? 'Timers on.' : 'Timers off.', status: importStatus_() }; }
 
 function importStatus_() {
@@ -264,8 +300,16 @@ function importStatus_() {
     last: JSON.parse(p.getProperty('LAST_IMPORT') || '{}'),
     today: p.getProperty('TODAY_IMPORT') || '',
     error: p.getProperty('LAST_IMPORT_ERROR') || '',
-    triggers: ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction())
+    triggers: ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction()),
+    refs: refStatus_()
   };
+}
+
+/** The file in use for each export, for Settings → Data import. */
+function refStatus_() {
+  try { const r = referenceFiles_(true), out = {};
+    Object.keys(REF_LABELS).forEach(k => out[k] = r[k] ? r[k].file.getName() + ' · ' + Utilities.formatDate(r[k].file.getLastUpdated(), TZ, 'd MMM yyyy') : '');
+    return out; } catch (e) { return {}; }
 }
 
 function withLock_(fn) {

@@ -86,7 +86,7 @@ function buildPayload_() {
   const ids = idMap_();
 
   // reference tables
-  const S = readObjs_('Students'), C = readObjs_('Classes'), ST = readObjs_('Staff'), TT = readObjs_('Timetable'), CS = readObjs_('ClassStudents'), F = readObjs_('Forms');
+  const S = readObjs_('Students'), C = readObjs_('Classes'), ST = staffAll_(), TT = readObjs_('Timetable'), CS = readObjs_('ClassStudents'), F = readObjs_('Forms');
   const sNum = {}; S.forEach(r => sNum[r.student_id] = ids.get('s', r.student_id));
   const cNum = {}; C.forEach(r => cNum[r.class_id] = ids.get('c', r.class_id));
   const staffIds = new Set(ST.map(r => r.staff_id));

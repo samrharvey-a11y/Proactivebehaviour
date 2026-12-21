@@ -555,6 +555,23 @@ const Data = (() => {
   // data recalibrated to real November figures: drop rule values saved under the old scale
   if(!LIVE && local.settings && local.settings.calib!==2){ delete local.settings.th; delete local.settings.rule; local.settings.calib=2; save(); }
 
+  /* Settings → Staff: the admin's fixes and additions over the imported staff list (local.staffEdit, by staff code) */
+  const TITLE_RE = /^(Mr|Mrs|Miss|Ms|Mx|Dr|Prof|Rev)\.?$/;
+  const staffBase = {}; Object.values(staff).forEach(t=>{ const w=t.name.split(' '); staffBase[t.id]={name:t.name,title:TITLE_RE.test(w[0])?w[0]:'',first:t.first,last:t.last,dept:t.dept,subject:t.subject}; });
+  const liveEmail = {}; ((LIVE&&LIVE.staffEmails)||[]).forEach(r=>liveEmail[r[0]]=r[1]);
+  const applyStaffEdits = ()=>{ const E=local.staffEdit||{};
+    Object.keys(staff).forEach(id=>{ if(!staffBase[id]&&!E[id]) delete staff[id]; });
+    Object.entries(staffBase).forEach(([id,b])=>{ const t=staff[id]; Object.assign(t,{name:b.name,title:b.title,first:b.first,last:b.last,subject:b.subject,off:false,added:false});
+      if(t.orig){ if(t.dept===t.orig.dept) t.dept=b.dept; t.orig.dept=b.dept; } else t.dept=b.dept; });
+    Object.entries(E).forEach(([id,e])=>{ let t=staff[id];
+      if(!t){ t=staff[id]={id,name:'',title:'',first:'',last:'',dept:'',subject:'',roles:['Teacher'],year:null,slt:'',room:'',tutorForm:null,tutorForms:[],orig:{roles:['Teacher'],tutorForms:[],year:null,dept:''}}; }
+      t.added=!staffBase[id];
+      if(e.title!=null) t.title=e.title; if(e.first_name!=null) t.first=e.first_name; if(e.last_name!=null) t.last=e.last_name;
+      t.name=(t.title?t.title+' ':(t.first?t.first+' ':''))+t.last;
+      if(e.department){ if(t.orig){ if(t.dept===t.orig.dept) t.dept=e.department; t.orig.dept=e.department; } else t.dept=e.department; if(!t.subject||t.added) t.subject=e.department; }
+      t.off=!!e.off; }); };
+  applyStaffEdits();
+
   const forms = {}; (D.forms||[]).forEach(f=>forms[f.form]={form:f.form,year:+f.year,tutor:f.tutor_id,room:f.room});
   const formMembers = {}; Object.values(students).forEach(x=>(formMembers[x.form]=formMembers[x.form]||[]).push(x.id));
   /* tutors can have several forms (any years); first sign-in lets staff say what they do */
@@ -584,7 +601,11 @@ const Data = (() => {
     CODES, NEG, DAYS, PERIODS, dates, WIN, PREV,
     meta: D.meta,
     codeLabel: c=>(D.meta.codes.find(x=>x.code===c)||{}).label,
-    staff: id=>staff[id], allStaff: ()=>Object.values(staff),
+    staff: id=>staff[id], allStaff: ()=>Object.values(staff).filter(t=>!t.off), everyStaff: ()=>Object.values(staff),
+    staffEdits: ()=>local.staffEdit||{},
+    staffEmail(id){ const e=(local.staffEdit||{})[id]; if(e&&e.email!=null) return e.email; if(LIVE) return liveEmail[id]||'';
+      const t=staff[id]; return t&&staffBase[id]&&t.first&&t.last?(t.first[0]+'.'+t.last).toLowerCase().replace(/[^a-z.'-]/g,'')+'@rainford.org.uk':''; },
+    saveStaff(id,rec){ local.staffEdit=local.staffEdit||{}; if(rec) local.staffEdit[id]=rec; else delete local.staffEdit[id]; save(); applyStaffEdits(); applyProfiles(); },
     student: id=>students[id], allStudents: ()=>Object.values(students),
     cls: id=>classes[id], allClasses: ()=>Object.values(classes),
     members: c=>members[c]||[], classesOf: s=>stuClasses[s]||[],
@@ -709,7 +730,7 @@ const Data = (() => {
         holidays:[{from:'2026-10-26',to:'2026-10-30',label:'October half term'},{from:'2026-12-19',to:'2027-01-03',label:'Christmas holiday'},{from:'2027-01-04',to:'2027-01-04',label:'INSET day'},{from:'2027-02-15',to:'2027-02-19',label:'February half term'}], dropReasons:['Group not settling','Specific student','Support with seating plan','Second pair of eyes','Other'], llYear:{}, hodDept:{}, subjectDept:{}, extraDepts:[], taskOutcomes:['Asked to call home'], incidentsPos:['Great work','Helping others','Excellent effort','Great answer'], incidentsNeg:['Low-level disruption','Off task','Talking over others','Defiance','Rudeness','Phone out','Unkind to peers','Refusal to work'], teacherTasks:TASKS_DEF.slice(), hodTasks:HOD_TASKS_DEF.slice(), followDays:4, leaderActions:['Spoke to the class','Spoke to students individually','Removed a student','Changed seating','Supported the teacher','Called home','Detention set','Restorative conversation','Put on report','No action needed']}, local.settings||{}, {th:Object.assign({}, TH_DEF, (local.settings||{}).th||{})}, {rule:Object.assign({high:3, risingBy:2, risingRatio:2, improving:true, improvingBy:2, codes:[3,2,1,0], lates:3, skips:1}, (local.settings||{}).rule||{})}); },
     saveSettings(x){ local.settings=Object.assign(api.settings(), x); save(); if('subjectDept' in x) api.applyDepts(); if('llYear' in x||'slt' in x) applyProfiles(); },
     applyDepts(){ const m=api.settings().subjectDept||{}; Object.values(classes).forEach(C=>C.dept=m[C.subject]||C.importDept); },
-    refresh(){ applyProfiles(); api.applyDepts(); },
+    refresh(){ applyStaffEdits(); applyProfiles(); api.applyDepts(); },
     /* concerns a tutor passes to the Learning Leader */
     concerns(){ local.concerns=local.concerns||[];
       const fromData = (D.conversations||[]).filter(c=>c.follow_up==='Learning Leader').map(c=>({id:'CC-'+c.conversation_id, date:c.date, student_id:c.student_id, from:c.tutor_id, note:c.topic+(c.note?'. '+c.note:''), source:'Form time'}));
@@ -1568,7 +1589,7 @@ function rulePanel(r){
     ${nw?`<div class="msg info" style="margin:12px 0 0;padding:10px 12px;border-radius:6px;background:var(--red-soft);color:var(--red-deep);font-size:13.5px">With these settings, <b>${picks.length}</b> students are suggested across the school for the week of ${esc(fmtDate(nw))}: ${by(['high_negatives','both'])} high, ${by(['rising_negatives','both'])} rising${r.improving?`, ${by(['improving'])} improving`:''}.</div>`:''}
   </div>`;
 }
-const SETSEC = [['lessons','Lessons'],['follow','Follow-ups'],['form','Form time'],['rules','Rules'],['calendar','Term dates'],['people','People'],['depts','Departments'],['contacts','Contacts']].concat(LIVE?[['import','Data import']]:[]);
+const SETSEC = [['lessons','Lessons'],['follow','Follow-ups'],['form','Form time'],['rules','Rules'],['calendar','Term dates'],['people','People'],['staff','Staff'],['depts','Departments'],['contacts','Contacts']].concat(LIVE?[['import','Data import']]:[],[['year','New school year']]);
 function viewSettings(){
   const set = Data.settings(), sec = SETSEC.some(x=>x[0]===st.setSec)?st.setSec:'lessons';
   const years=[7,8,9,10,11], depts=[...new Set(Data.allClasses().map(C=>C.dept))].sort();
@@ -1597,6 +1618,8 @@ function viewSettings(){
       <input type="date" value="${h.from}" data-ch="hol" data-i="${i}" data-k="from"><span class="muted">to</span><input type="date" value="${h.to||h.from}" data-ch="hol" data-i="${i}" data-k="to">
       <button class="btn small" style="color:var(--bad)" data-act="holdel" data-i="${i}" title="Delete">✕</button></div>`).join('')||'<div class="empty">No holidays set</div>'}</div>`;
   if(sec==='contacts') body = contactsSection();
+  if(sec==='staff') body = staffSection();
+  if(sec==='year') body = yearSection();
   if(sec==='import') body = importSection();
   if(sec==='people') body = `<div class="grid2"><div>
     <div class="panel"><div class="ph"><h2>Learning Leaders</h2></div>${years.map(y=>{const t=llOf(y);return `<div class="row" style="padding:6px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><b style="width:70px">Year ${y}</b><select data-ch="llset" data-k="${y}" style="flex:1">${staffOpts(t&&t.id)}</select></div>`;}).join('')}</div>
@@ -2126,6 +2149,65 @@ function importContactsFile(file){
     render(); };
   rd.readAsText(file);
 }
+/* Settings → Staff: anyone missing from the imported list, wrong emails, leavers */
+let staffQ='', staffF='all';
+const STAFF_OK = e=>/@rainford\.org\.uk$/i.test(e)&&!/^r\d+@/i.test(e);
+function staffSection(){
+  const all=Data.everyStaff().slice().sort((a,b)=>(a.last||'').localeCompare(b.last||'')||a.id.localeCompare(b.id)), em=t=>Data.staffEmail(t.id);
+  const G={all:all.filter(t=>!t.off), none:all.filter(t=>!t.off&&!em(t)), added:all.filter(t=>t.added&&!t.off), off:all.filter(t=>t.off)};
+  let rows=G[staffF]||G.all; const q=staffQ.trim().toLowerCase();
+  if(q) rows=rows.filter(t=>[t.id,t.name,t.first,t.last,em(t),t.dept].join(' ').toLowerCase().includes(q));
+  return `<div class="panel"><div class="ph"><h2>Staff</h2><span class="sp"></span><button class="btn small primary" data-act="staffedit" data-v="">Add staff</button></div>
+    <div class="row" style="gap:10px;margin-bottom:10px"><div class="seg">${[['all','All'],['none','No email'],['added','Added'],['off','Removed']].map(([k,l])=>`<button class="${staffF===k?'on':''}" data-act="stafff" data-v="${k}">${l} ${G[k].length}</button>`).join('')}</div>
+      <input type="text" data-ch="staffq" value="${esc(staffQ)}" placeholder="Search" style="flex:1;min-width:160px"></div>
+    <table><thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Email</th><th></th></tr></thead><tbody>
+    ${rows.map(t=>`<tr><td><b>${esc(t.id)}</b></td><td>${esc(t.name)}${t.added?' <span class="tag">Added</span>':''}</td><td>${esc(t.dept||'')}</td>
+      <td>${em(t)?esc(em(t)):'<span style="color:var(--bad)">None</span>'}</td>
+      <td style="text-align:right;white-space:nowrap">${t.off?`<button class="btn small" data-act="staffon" data-v="${esc(t.id)}">Restore</button>`:`<button class="btn small" data-act="staffedit" data-v="${esc(t.id)}">Edit</button> <button class="btn small" style="color:var(--bad)" data-act="staffoff" data-v="${esc(t.id)}" title="Remove">✕</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No staff</td></tr>'}
+    </tbody></table></div>`;
+}
+function openStaffEdit(id, msg){
+  const t=id?Data.staff(id):null, depts=[...new Set(Data.allClasses().map(C=>C.dept).concat(Data.settings().extraDepts||[]))].sort();
+  const f=(k,l,v,x='')=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:13px" class="muted">${l}<input type="text" id="sf-${k}" value="${esc(v||'')}" ${x}></label>`;
+  openModal(`<h3>${t?esc(t.name):'Add staff'}</h3>
+    <div class="grid2" style="gap:10px">${f('code','Code',id,id?'disabled':'maxlength="6"')}${f('title','Title',t&&t.title)}${f('first','First name',t&&t.first)}${f('last','Surname',t&&t.last)}
+      ${f('email','Email',id?Data.staffEmail(id):'','type="email"')}${f('dept','Department',t&&t.dept,'list="sf-depts"')}</div><datalist id="sf-depts">${depts.map(d=>`<option value="${esc(d)}">`).join('')}</datalist>
+    ${msg?`<div class="msg bad" style="margin-top:10px">${esc(msg)}</div>`:''}
+    <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" data-act="modalclose">Cancel</button><button class="btn primary" data-act="staffsave" data-v="${esc(id||'')}">Save</button></div>`);
+}
+function saveStaffForm(id){
+  const g=k=>(($('#sf-'+k)||{}).value||'').trim(), code=id||g('code').toUpperCase(), email=g('email').toLowerCase();
+  const again=m=>{ const keep={title:g('title'),first:g('first'),last:g('last'),email,dept:g('dept'),code}; openStaffEdit(id,m); Object.entries(keep).forEach(([k,v])=>{ const i=$('#sf-'+k); if(i&&!i.disabled) i.value=v; }); };
+  if(!code) return again('Give them a staff code (the three letters on the timetable).');
+  if(!id&&Data.staff(code)&&!Data.staff(code).off) return again(code+' is already used by '+Data.staff(code).name+'.');
+  if(!g('last')) return again('Add a surname.');
+  if(email&&!STAFF_OK(email)) return again('Use their school email (…@rainford.org.uk). Student accounts can\'t be staff.');
+  if(email&&Data.everyStaff().some(t=>t.id!==code&&Data.staffEmail(t.id)===email)) return again('Someone else already has that email.');
+  const old=Data.staffEdits()[code]||{};
+  Data.saveStaff(code, Object.assign({}, old, {title:g('title'), first_name:g('first'), last_name:g('last'), email, department:g('dept')}, old.off?{off:0}:{}));
+  closeModal(); toast(id?'Saved':'Added '+code); render();
+}
+/* Settings → New school year: the routine for September, all from Settings */
+const YEAR_STEPS = [
+  ['calendar','Term dates','Add the new year\'s holidays and INSET days'],
+  ['import','Data import','Upload the new whole-school timetable, then Check and Apply'],
+  ['import','Data import','Upload the new student timetable once classes are set, then Check and Apply'],
+  ['import','Data import','Upload the staff list and staff emails, then Check and Apply'],
+  ['staff','Staff','Fix anyone under No email, add new starters, remove leavers'],
+  ['people','People','Set a Learning Leader for each year, SLT and admins'],
+  ['depts','Departments','Check each subject is in the right department'],
+  ['contacts','Contacts','Import the new contacts file'],
+  ['import','Data import','Test connection: the attendance data has the new Year 7 and no Year 11 leavers'],
+  ['rules','Rules','Check the thresholds still suit'] ];
+function yearSection(){
+  const done=Data.settings().yearDone||[];
+  return `<div class="panel" style="max-width:760px"><div class="ph"><h2>New school year</h2><span class="sp"></span><span class="muted" style="font-size:13px">${done.length} of ${YEAR_STEPS.length}</span>
+      <button class="btn small" data-act="yearclear" ${done.length?'':'disabled'}>Clear ticks</button></div>
+    ${YEAR_STEPS.map(([sec,l,t],i)=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line);flex-wrap:nowrap;gap:10px">
+      <input type="checkbox" data-ch="yeartick" data-i="${i}" ${done.includes(i)?'checked':''} style="accent-color:var(--red)">
+      <span style="flex:1;${done.includes(i)?'color:var(--muted);text-decoration:line-through':''}">${esc(t)}</span>
+      ${sec!=='import'||LIVE?`<button class="btn small" data-act="setsec" data-v="${sec}">${esc(l)}</button>`:''}</div>`).join('')}</div>`;
+}
 function contactsSection(){
   const src=Data.contactSource(), n=Data.contactCount(), all=Data.allStudents(), missing=all.filter(S=>{ const c=Data.contact(S.id); return !c||!(c.parent1_email||c.parent2_email); });
   return `<div class="grid2"><div class="panel"><div class="ph"><h2>Student and parent contacts</h2></div>
@@ -2419,6 +2501,12 @@ document.addEventListener('click', e=>{
     case 'deptadd': { const i=$('[data-ch="optnew-dept"]'), val=(i.value||'').trim(); if(!val) return; const ex=Data.settings().extraDepts||[]; if(!ex.includes(val)) Data.saveSettings({extraDepts:ex.concat(val)}); toast(`Added ${val}`); break; }
     case 'deptdel': Data.saveSettings({extraDepts:(Data.settings().extraDepts||[]).filter(x=>x!==v)}); break;
     case 'setsec': st.setSec=v; break;
+    case 'stafff': staffF=v; break;
+    case 'staffedit': openStaffEdit(v); return;
+    case 'staffsave': saveStaffForm(v); return;
+    case 'staffoff': { const t=Data.staff(v); if(!confirm(`Remove ${t.name} (${v})? They won't be able to sign in.`)) return; Data.saveStaff(v, Object.assign({}, Data.staffEdits()[v], {off:1})); toast('Removed '+v); break; }
+    case 'staffon': { const r=Object.assign({}, Data.staffEdits()[v]); delete r.off; Data.saveStaff(v, Object.keys(r).length?r:null); toast('Restored '+v); break; }
+    case 'yearclear': if(!confirm('Clear all the ticks?')) return; Data.saveSettings({yearDone:[]}); break;
     case 'taskout': { const t=Data.settings().taskOutcomes||[]; Data.saveSettings({taskOutcomes:t.includes(v)?t.filter(x=>x!==v):t.concat(v)}); break; }
     case 'holadd': { const h=(Data.settings().holidays||[]).slice(), d=Data.todayISO(st.day); h.push({from:d,to:d,label:''}); Data.saveSettings({holidays:h}); break; }
     case 'holdel': { const h=(Data.settings().holidays||[]).slice(), [g]=h.splice(+el.dataset.i,1); if(!confirm(`Delete “${g.label||g.from}”?`)) return; Data.saveSettings({holidays:h}); break; }
@@ -2450,6 +2538,9 @@ document.addEventListener('change', e=>{
   else if(k==='subdept'){ const sb=e.target.dataset.k, imp=(Data.allClasses().find(C=>C.subject===sb)||{}).importDept, m=Object.assign({},Data.settings().subjectDept); if(e.target.value===imp) delete m[sb]; else m[sb]=e.target.value; Data.saveSettings({subjectDept:m}); _hv={}; toast(`${sb} is now in ${e.target.value}`); }
   else if(k==='minneg'){ st.minNeg=parseInt(e.target.value)||0; }
   else if(k==='min5'){ st.min5=parseInt(e.target.value)||0; }
+  else if(k==='staffq'){ staffQ=e.target.value; }
+  else if(k==='yeartick'){ const i=+e.target.dataset.i, d=(Data.settings().yearDone||[]).filter(x=>x!==i); if(e.target.checked) d.push(i); Data.saveSettings({yearDone:d}); }
+  else if(k==='refupload'){ const f=e.target.files&&e.target.files[0]; if(f) uploadRef(f); return; }
   else if(k==='contactsfile'){ const f=e.target.files&&e.target.files[0]; if(f) importContactsFile(f); return; }
   else if(k==='minL'){ st.minL=parseInt(e.target.value)||0; }
   else if(k==='minN'){ st.minN=parseInt(e.target.value)||0; }
@@ -2497,10 +2588,23 @@ function importSection(){
       ${last.warnings&&last.warnings.length?`<div class="msg warn">${last.warnings.map(esc).join('<br>')}</div>`:''}
       <div class="row" style="gap:8px;margin-top:14px"><button class="btn" data-live="imptest" ${impBusy?'disabled':''}>Test connection</button><button class="btn primary" data-live="impnow" ${impBusy?'disabled':''}>Import now</button></div>
       ${impMsg?`<div class="msg ${impMsg[0]}" style="white-space:pre-wrap">${esc(impMsg[1])}</div>`:''}</div>
+    <div class="panel"><div class="ph"><h2>Timetables and staff</h2></div>
+      ${[['wholett','Whole-school timetable'],['studenttt','Student timetable'],['stafflist','Staff list'],['staffemails','Staff emails']].map(([k,l])=>row(l,(S.refs||{})[k]?esc(S.refs[k]):'<span style="color:var(--bad)">None</span>')).join('')}
+      <div class="row" style="gap:8px;margin-top:14px"><label class="btn ${impBusy?'disabled':''}">Upload a file<input type="file" accept=".xlsx,.csv,.txt" data-ch="refupload" style="display:none" ${impBusy?'disabled':''}></label>
+        <button class="btn" data-live="refcheck" ${impBusy?'disabled':''}>Check for changes</button><button class="btn primary" data-live="refapply" ${impBusy||!refChecked?'disabled':''}>Apply</button></div>
+      ${refMsg?`<div class="msg ${refMsg[0]}" style="white-space:pre-wrap">${esc(refMsg[1])}</div>`:''}</div>
     <div class="panel"><div class="ph"><h2>Folder</h2></div>
       <div class="row" style="flex-wrap:nowrap;gap:8px"><input type="text" id="impfolder" placeholder="Paste the Drive folder link" style="flex:1"><button class="btn primary" data-live="impfolder" ${impBusy?'disabled':''}>Save</button></div>
       <div class="row" style="gap:8px;margin-top:14px"><button class="btn" data-live="imptimers" data-v="on" ${impBusy?'disabled':''}>Turn timers on</button><button class="btn" data-live="imptimers" data-v="off" ${impBusy?'disabled':''}>Turn timers off</button></div></div></div>`;
 }
+let refMsg=null, refChecked=false;
+function refCall(fn, arg){
+  impBusy=true; refMsg=['info','Working…']; render();
+  google.script.run.withSuccessHandler(res=>{ impBusy=false; if(res&&res.status) LIVE.importStatus=res.status; refChecked=!!(res&&res.ok&&res.check); refMsg=res&&res.msg?[res.ok===false?'bad':(res.check?'info':'ok'),res.msg]:null; render(); })
+    .withFailureHandler(err=>{ impBusy=false; refChecked=false; refMsg=['bad',(err&&err.message)||String(err)]; render(); })[fn](arg); }
+function uploadRef(f){
+  if(f.size>20*1024*1024){ refMsg=['bad','That file is over 20 MB.']; render(); return; }
+  const rd=new FileReader(); rd.onload=()=>refCall('uploadReference',{name:f.name,type:f.type||'',data:String(rd.result).split(',')[1]||''}); rd.readAsDataURL(f); }
 function liveCall(fn, arg, done){
   impBusy=true; impMsg=['info','Working…']; render();
   google.script.run.withSuccessHandler(res=>{ impBusy=false; if(res&&res.status) LIVE.importStatus=res.status; impMsg=res&&res.msg?[res.ok===false?'bad':'ok',res.msg]:null; render(); if(done) done(res); })
@@ -2511,6 +2615,8 @@ document.addEventListener('click', e=>{
   if(a==='impnow') liveCall('importNow', null, res=>{ if(res&&res.ok) impMsg=['ok',res.msg+' Reload the page to see the new data.']; render(); });
   if(a==='impfolder'){ const v=($('#impfolder')||{}).value||''; if(v.trim()) liveCall('setImportFolder', v.trim()); }
   if(a==='imptimers') liveCall('setTimers', el.dataset.v==='on');
+  if(a==='refcheck') refCall('checkReference');
+  if(a==='refapply'){ if(confirm('Apply these files now?')) refCall('applyReference'); }
 });
 function initLive(){
   document.body.classList.add('live');
