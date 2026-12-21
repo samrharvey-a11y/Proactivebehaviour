@@ -17,7 +17,7 @@ function scopeFor_(me, isAdmin, data, settings, store) {
   if (isAdmin || (settings.slt || []).includes(me)) return { all: true, me: me, contacts: true };
   const profRow = store.find(r => r[0] === 'profiles' && r[1] === me);
   let prof = null; try { prof = profRow ? JSON.parse(profRow[2]) : null; } catch (e) {}
-  const sub = settings.subjectDept || {}, deptOf = c => sub[c[2]] || c[3];
+  const sub = settings.subjectDept || {}, names = settings.subjectNames || {}, deptOf = c => sub[c[2]] || (c[3] === c[2] ? (names[c[2]] || c[2]) : c[3]);
   const llYears = Object.keys(settings.llYear || {}).filter(y => settings.llYear[y] === me).map(Number);
   const depts = Object.keys(settings.hodDept || {}).filter(d => settings.hodDept[d] === me);
   if (prof && prof.hod && prof.dept && !depts.includes(prof.dept)) depts.push(prof.dept);
