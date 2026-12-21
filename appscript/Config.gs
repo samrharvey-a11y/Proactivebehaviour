@@ -11,6 +11,11 @@ const SETUP = {
   adminEmails: 'PASTE YOUR SCHOOL EMAIL HERE'
 };
 
+/* Who may open the app at all: staff accounts are initial.lastname@rainford.org.uk (a number may follow
+   the surname for two people with the same name). Student accounts (R-number@…) never match. The email
+   must ALSO be in Synergy's staff list, or the person gets a "not set up" page and no data. */
+const STAFF_EMAIL = /^[a-z]\.[a-z][a-z'-]*\d*@rainford\.org\.uk$/i;
+
 const TZ = 'Europe/London';
 const IMPORT_TIME = '22:00';            // nightly import (the flow runs at 21:30)
 const TODAY_FROM = '09:00', TODAY_TO = '16:45';   // when the daytime check looks for new codes

@@ -1,13 +1,14 @@
 /* ---------- The web app ---------- */
 
+/** Nothing is read or sent until the email is a staff address AND in Synergy's staff list. */
 function doGet() {
   const email = (Session.getActiveUser().getEmail() || '').toLowerCase();
+  if (!STAFF_EMAIL.test(email)) return message_('Staff only', 'This app is for Rainford High staff. Sign in with your staff Google account.');
   const me = staffByEmail_(email);
-  const admin = adminEmails_().includes(email);
+  if (!me) return message_('You are not set up yet', email + ' is not in the staff list from Synergy. Ask the admin to check your school email in Synergy.');
   let payload = null;
-  try { payload = payloadForToday_(); } catch (e) { if (!admin) return message_('The behaviour app is not ready yet', e.message); }
-  if (!payload) return message_('No data yet', admin ? 'Run setup() in the Apps Script editor, then importNow().' : 'Ask the admin to run the first import.');
-  if (!me) return message_('You are not set up yet', (email || 'Your account') + ' is not in the staff list from Synergy. Ask the admin to check your school email in Synergy.');
+  try { payload = payloadForToday_(); } catch (e) { return message_('The behaviour app is not ready yet', e.message); }
+  if (!payload) return message_('No data yet', 'Ask the admin to run the first import.');
 
   const t = HtmlService.createTemplateFromFile('Index');
   t.boot = bootScript_(payload, me, email);
@@ -25,24 +26,26 @@ function message_(title, text) {
     .setTitle('Rainford High · Behaviour');
 }
 
-/** The data, who is signed in, what time it is and their shared records, as one script tag. */
+/** This person's data (trimmed to their roles), who they are, the time, and the records they may see, as one script tag. */
 function bootScript_(payloadJson, staffId, email) {
-  const settings = readSettings_();
-  const admins = adminIds_();
+  const settings = readSettings_(), admins = adminIds_();
   const isAdmin = admins.includes(staffId) || (settings.admins || []).includes(staffId);
   const data = JSON.parse(payloadJson);
-  const sltLL = (settings.slt || []).includes(staffId) || Object.values(settings.llYear || {}).includes(staffId);
+  const store = readStoreRows_();
+  const scope = scopeFor_(staffId, isAdmin, data, settings, store);
+  const mine = store.filter(r => visible_(r, scope)).map(r => personal_(r, staffId)).filter(Boolean);
+  const trimmed = trimData_(data, scope, mine);
   const now = whenNow_(data.meta.days);
   const live = {
     me: staffId, admin: isAdmin, admins: admins.length ? admins : [staffId],
     today: todayISO_(), day: now.day, period: now.period,
-    store: readStore_(staffId), storeAt: Date.now(),
-    contacts: (isAdmin || sltLL) ? readContacts_() : null,
-    banner: banner_(data),
+    store: mine, storeAt: Date.now(),
+    contacts: scope.contacts ? readContacts_(scope) : null,
+    banner: banner_(),
     importStatus: isAdmin ? importStatus_() : null
   };
   const js = s => s.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-  return '<script>window.PBM_DATA=' + js(payloadJson) + ';window.PBM_LIVE=' + js(JSON.stringify(live)) + ';</script>';
+  return '<script>window.PBM_DATA=' + js(JSON.stringify(trimmed)) + ';window.PBM_LIVE=' + js(JSON.stringify(live)) + ';</script>';
 }
 
 /** Which day of the app's current week, and which period, it is right now. */
@@ -58,7 +61,7 @@ function whenNow_(days) {
   return { day: DAYS[i], period: period };
 }
 
-function banner_(data) {
+function banner_() {
   const p = props_(), err = p.getProperty('LAST_IMPORT_ERROR');
   if (err) return 'The last import failed, so codes may be out of date. ' + err;
   const last = JSON.parse(p.getProperty('LAST_IMPORT') || '{}');
@@ -97,8 +100,8 @@ function staffByEmail_(email) {
 }
 function signedIn_() {
   const email = (Session.getActiveUser().getEmail() || '').toLowerCase();
-  const id = staffByEmail_(email);
-  if (!id) throw new Error('You are not in the staff list.');
+  const id = STAFF_EMAIL.test(email) ? staffByEmail_(email) : null;
+  if (!id) throw new Error('Staff only.');
   const s = readSettings_();
   return { id: id, email: email, admin: adminEmails_().includes(email) || (s.admins || []).includes(id) };
 }
@@ -106,18 +109,21 @@ function requireAdmin_() { const u = signedIn_(); if (!u.admin) throw new Error(
 
 /* ---------- Shared records (what the mock-up kept in the browser) ----------
    Store tab: coll | key | json | updated | by. One row per record. An empty json is a deletion.
-   coll is the mock-up's local store key (actions, delegations, dropins, status, profiles, settings, …). */
+   coll is the mock-up's local store key (actions, delegations, dropins, status, profiles, settings, …).
+   seen and planHide are personal: their key is "<staff id>|<item>" and only that person gets them. */
 
 const STORE_HEAD = ['coll', 'key', 'json', 'updated', 'by'];
+const PERSONAL = ['seen', 'planHide'];
 
-function readStore_(me) {
-  const out = [];
-  readTab_('Store').rows.forEach(r => {
-    if (r[2] === '') return;
-    if (r[0] === 'seen') { const i = r[1].indexOf('|'); if (r[1].slice(0, i) !== me) return; out.push(['seen', r[1].slice(i + 1), '1']); return; }
-    out.push([r[0], r[1], r[2]]);
-  });
-  return out;
+/** All live rows as [coll, key, json]. */
+function readStoreRows_() {
+  return readTab_('Store').rows.filter(r => r[2] !== '').map(r => [r[0], r[1], r[2]]);
+}
+/** Personal rows: keep only this person's, with the "<id>|" taken off. */
+function personal_(r, me) {
+  if (!PERSONAL.includes(r[0])) return r;
+  const i = r[1].indexOf('|');
+  return r[1].slice(0, i) === me ? [r[0], r[1].slice(i + 1), r[2] === '' ? '' : '1'] : null;
 }
 
 function holidays_() { const h = readSettings_().holidays; return Array.isArray(h) ? h : DEFAULT_HOLIDAYS; }
@@ -140,51 +146,75 @@ function saveOps(ops) {
     if ((c === 'settings' || c === 'contactsInfo') && !u.admin) { rejected.push('only admins can change Settings'); return; }
     if (c === 'profiles' && k !== u.id && !u.admin) { rejected.push('you can only change your own roles'); return; }
     if (j.length > 49000) { rejected.push(c + ' record too big to save'); return; }
-    if (c === 'seen') k = u.id + '|' + k;
+    if (PERSONAL.includes(c)) k = u.id + '|' + k;
     ok.push([c, k, j]);
   });
   if (ok.length) withLock_(() => writeStore_(ok, u.id));
-  if (ok.some(o => o[0] === 'settings')) CacheService.getScriptCache().remove('settings');
+  if (ok.some(o => o[0] === 'settings' || o[0] === 'profiles')) { CacheService.getScriptCache().remove('settings'); dropScopes_(); }
   return { saved: ok.length, rejected: rejected };
 }
 
+/** Writes in one go: reads only the coll and key columns, updates changed rows, appends new ones.
+    Also keeps the last 15 minutes of changes in the cache, so the pages' minute-by-minute check
+    doesn't have to read the sheet. */
 function writeStore_(ops, by) {
   const sh = tab_('Store', STORE_HEAD), n = sh.getLastRow() - 1, now = Date.now();
-  const keys = n > 0 ? sh.getRange(2, 1, n, 2).getDisplayValues() : [];
+  const keys = n > 0 ? sh.getRange(2, 1, n, 2).getValues().map(r => [String(r[0]), String(r[1])]) : [];
   const at = {}; keys.forEach((r, i) => at[r[0] + '\u0001' + r[1]] = i);
   const add = [], upd = [];
   ops.forEach(([c, k, j]) => {
-    const i = at[c + '\u0001' + k];
-    if (i == null) { if (j !== '') { at[c + '\u0001' + k] = n + add.length; add.push([c, k, j, now, by]); } }
+    const key = c + '\u0001' + k, i = at[key];
+    if (i == null) { if (j !== '') { at[key] = n + add.length; add.push([c, k, j, now, by]); } }
     else upd.push([i, [j, now, by]]);
   });
-  if (upd.length > 25) {
-    const cur = sh.getRange(2, 3, n, 3).getDisplayValues();
-    upd.forEach(([i, v]) => cur[i] = v);
-    writeRows_(sh, 2, cur.map((v, i) => keys[i].concat(v)), 5);
-  } else upd.forEach(([i, v]) => sh.getRange(i + 2, 3, 1, 3).setNumberFormat('@').setValues([v.map(String)]));
-  if (add.length) writeRows_(sh, sh.getLastRow() + 1, add, 5);
-  CacheService.getScriptCache().put('storeAt', String(now), 21600);
+  if (upd.length) {
+    // contiguous block covering every changed row: one read and one write however many rows changed
+    const lo = Math.min(...upd.map(u => u[0])), hi = Math.max(...upd.map(u => u[0]));
+    if (hi - lo < 2000) {
+      const blk = sh.getRange(lo + 2, 3, hi - lo + 1, 3).getValues().map(r => r.map(String));
+      upd.forEach(([i, v]) => blk[i - lo] = v.map(String));
+      sh.getRange(lo + 2, 3, blk.length, 3).setNumberFormat('@').setValues(blk);
+    } else upd.forEach(([i, v]) => sh.getRange(i + 2, 3, 1, 3).setNumberFormat('@').setValues([v.map(String)]));
+  }
+  if (add.length) writeRows_(sh, n + 2, add, 5);
+  recentAdd_(ops, now);
 }
 
-/** Changes other staff made since the page last asked (the page asks every minute). */
+/* The recent-changes list in the cache: {from: ms, rows: [[coll, key, json, ms]]}. */
+function recentAdd_(ops, now) {
+  const c = CacheService.getScriptCache();
+  let r = null; try { r = JSON.parse(c.get('recent') || 'null'); } catch (e) {}
+  if (!r) r = { from: now, rows: [] };
+  ops.forEach(([cl, k, j]) => r.rows.push([cl, k, j, now]));
+  const cut = now - 15 * 60000;
+  r.rows = r.rows.filter(x => x[3] >= cut);
+  let txt = JSON.stringify(r);
+  while (txt.length > 90000 && r.rows.length) { r.from = r.rows[0][3] + 1; r.rows.shift(); txt = JSON.stringify(r); }
+  r.from = Math.max(r.from, cut);
+  c.putAll({ recent: JSON.stringify(r), lastWrite: String(now) }, 1800);
+  c.put('lastWrite', String(now), 21600);
+}
+
+/** Changes since the page last asked (the page asks every minute), filtered to what this person may see. */
 function pullChanges(since) {
-  const u = signedIn_(), from = Number(since || 0) - 5000, rows = [];
-  let banner; try { banner = banner_({}); } catch (e) {}
-  const last = Number(CacheService.getScriptCache().get('storeAt') || 0);
-  if (last && last < from) return { at: Date.now(), rows: rows, banner: banner };   // nothing saved since: skip reading the sheet
-  readTab_('Store').rows.forEach(r => {
-    if (Number(r[3]) < from) return;
-    if (r[0] === 'seen') { const i = r[1].indexOf('|'); if (r[1].slice(0, i) === u.id) rows.push(['seen', r[1].slice(i + 1), r[2] === '' ? '' : '1']); return; }
-    rows.push([r[0], r[1], r[2]]);
-  });
+  const u = signedIn_(), from = Number(since || 0) - 5000;
+  let banner; try { banner = banner_(); } catch (e) {}
+  let rows, r = null;
+  const cache = CacheService.getScriptCache(), last = Number(cache.get('lastWrite') || 0);
+  if (last && last < from) return { at: Date.now(), rows: [], banner: banner };   // nothing saved since
+  try { r = JSON.parse(cache.get('recent') || 'null'); } catch (e) {}
+  if (r && r.from <= from) rows = r.rows.filter(x => x[3] >= from).map(x => [x[0], x[1], x[2]]);
+  else rows = readTab_('Store').rows.filter(x => Number(x[3]) >= from).map(x => [x[0], x[1], x[2]]);
+  if (!rows.length) return { at: Date.now(), rows: [], banner: banner };
+  const scope = cachedScope_(u);
+  rows = rows.filter(x => x[2] === '' || visible_(x, scope)).map(x => personal_(x, u.id)).filter(Boolean);
   return { at: Date.now(), rows: rows, banner: banner };
 }
 
 /** Deleted records leave an empty row for a week so other open pages hear about it, then go. */
 function compactStore_() {
   const sh = book_().getSheetByName('Store'); if (!sh || sh.getLastRow() < 2) return;
-  const week = Date.now() - 7 * 864e5, v = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getDisplayValues();
+  const week = Date.now() - 7 * 864e5, v = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues().map(r => r.map(String));
   const keep = v.filter(r => !(r[2] === '' && Number(r[3]) < week));
   if (keep.length === v.length) return;
   sh.getRange(2, 1, v.length, 5).clearContent();
@@ -199,9 +229,12 @@ function saveContacts(map) {
   withLock_(() => writeTab_('Contacts', ['student_id', 'json'], rows));
   return { ok: true, n: rows.length };
 }
-function readContacts_() {
+/** Contacts for the students in this person's scope only (Learning Leaders: their year). */
+function readContacts_(scope) {
   const out = {};
-  readTab_('Contacts').rows.forEach(r => { try { out[r[0]] = JSON.parse(r[1]); } catch (e) {} });
+  readTab_('Contacts').rows.forEach(r => {
+    if (!scope.all && !scope.students[Number(String(r[0]).replace(/\D/g, ''))]) return;
+    try { out[r[0]] = JSON.parse(r[1]); } catch (e) {} });
   return out;
 }
 

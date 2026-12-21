@@ -20,7 +20,9 @@ function tab_(name, head) {
 function readTab_(name) {
   const sh = book_().getSheetByName(name);
   if (!sh || sh.getLastRow() < 1) return { head: [], rows: [] };
-  const v = sh.getRange(1, 1, sh.getLastRow(), Math.max(1, sh.getLastColumn())).getDisplayValues();
+  // getValues is quicker than getDisplayValues; everything is stored as text, so only a hand-typed date needs turning back
+  const v = sh.getRange(1, 1, sh.getLastRow(), Math.max(1, sh.getLastColumn())).getValues()
+    .map(r => r.map(x => x instanceof Date ? Utilities.formatDate(x, TZ, 'yyyy-MM-dd') : String(x)));
   return { head: v[0], rows: v.slice(1).filter(r => r.some(x => x !== '')) };
 }
 

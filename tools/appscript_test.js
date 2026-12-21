@@ -28,6 +28,7 @@ const readDD = n => { const r = parseCsv(fs.readFileSync(path.join(DD, n), 'utf8
 let idn = 0; const newId = p => p + (++idn).toString().padStart(24, '0');
 class Range {
   constructor(sh, r, c, nr, nc) { Object.assign(this, { sh, r, c, nr, nc }); }
+  getValues() { return this.getDisplayValues(); }
   getDisplayValues() { const out = []; for (let i = 0; i < this.nr; i++) { const row = this.sh.data[this.r - 1 + i] || []; out.push(Array.from({ length: this.nc }, (_, j) => row[this.c - 1 + j] == null ? '' : String(row[this.c - 1 + j]))); } return out; }
   setValues(v) { v.forEach((row, i) => { const R = this.sh.data[this.r - 1 + i] = this.sh.data[this.r - 1 + i] || []; row.forEach((x, j) => R[this.c - 1 + j] = x); }); return this; }
   setNumberFormat() { return this; }
@@ -74,7 +75,7 @@ const G = {
   DriveApp: { getFolderById: id => { if (!drive.folders[id]) throw new Error('no folder'); return drive.folders[id]; }, getFileById: id => { if (!drive.files[id]) throw new Error('no file'); return drive.files[id]; }, getRootFolder: () => drive.root },
   MimeType: { PLAIN_TEXT: 'text/plain' },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => store[k] == null ? null : store[k], setProperty: (k, v) => { store[k] = String(v); }, setProperties: o => Object.entries(o).forEach(([k, v]) => store[k] = String(v)), deleteProperty: k => delete store[k] }) },
-  CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: k => delete cache[k] }) },
+  CacheService: { getScriptCache: () => ({ get: k => cache[k] == null ? null : cache[k], put: (k, v) => { if (String(v).length > 100000) throw new Error('too big'); cache[k] = v; }, putAll: o => Object.entries(o).forEach(([k, v]) => { if (String(v).length > 100000) throw new Error('too big'); cache[k] = v; }), getAll: ks => Object.fromEntries(ks.filter(k => cache[k] != null).map(k => [k, cache[k]])), remove: k => delete cache[k] }) },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
   Session: { getActiveUser: () => ({ getEmail: () => ACTIVE }), getEffectiveUser: () => ({ getEmail: () => 'owner@example.org' }) },
   ScriptApp: { getProjectTriggers: () => [], deleteTrigger() {}, newTrigger: () => { const o = { timeBased: () => o, everyDays: () => o, atHour: () => o, nearMinute: () => o, inTimezone: () => o, everyMinutes: () => o, create: () => o }; return o; } },
@@ -93,7 +94,9 @@ const A = G.__api;
 const schoolDays = JSON.parse(fs.readFileSync(path.join(DD, 'meta.json'))).school_days;
 const classes = readDD('classes.csv'), code_ = {}; classes.forEach(c => code_[c.class_id] = c.class_code);
 const sid = s => s.replace(/^S/, '');
-const STAFF = readDD('staff.csv'), emailOf = id => { const r = STAFF.find(x => x.staff_id === id); return (r.first_name + '.' + r.last_name + '.' + id + '@example.org').toLowerCase(); };
+const STAFF = readDD('staff.csv'), EM = {}, used = {};
+STAFF.forEach(r => { let e = (r.first_name[0] + '.' + r.last_name).toLowerCase().replace(/[^a-z.'-]/g, ''); const n = used[e] = (used[e] || 0) + 1; EM[r.staff_id] = e + (n > 1 ? n : '') + '@rainford.org.uk'; });
+const emailOf = id => EM[id];
 function flowRun(stamp, lastDay, opts = {}) {
   const end = schoolDays.indexOf(lastDay), win = schoolDays.slice(Math.max(0, end - 14) + (opts.skip || 0), end + 1);
   const T = (t, h, rows) => [h.map(x => t + '[' + x + ']')].concat(rows);
@@ -157,8 +160,34 @@ ACTIVE = emailOf('T057');
 const page = A.doGet().getContent();
 check(/window\.PBM_LIVE=/.test(page) && /"me":"T057"/.test(page) && /"period":"P3"/.test(page), 'page signs Ms Unsworth in as T057, Fri P3');
 fs.writeFileSync('/tmp/live.html', page);
+const boot = h => { const m = h.match(/window\.PBM_DATA=(.*?);window\.PBM_LIVE=(.*?);<\/script>/s); return m ? { data: JSON.parse(m[1]), live: JSON.parse(m[2]) } : null; };
+for (const [em, want] of [['r12345@rainford.org.uk', 'Staff only'], ['someone@gmail.com', 'Staff only'], ['z.nobody@rainford.org.uk', 'not set up yet'], ['', 'Staff only']]) {
+  ACTIVE = em; const h = A.doGet().getContent();
+  check(h.includes(want) && !/PBM_DATA/.test(h), (em || 'no email') + ': "' + want + '" page, no data');
+}
+ACTIVE = 'r12345@rainford.org.uk';
+let refused = 0; [() => A.saveOps([['actions', 'x', '{}']]), () => A.pullChanges(0)].forEach(f => { try { f(); } catch (e) { if (/Staff only/.test(e.message)) refused++; } });
+check(refused === 2, 'a student account can\'t save or read records either');
+
+console.log('Per-role data');
+ACTIVE = emailOf('T057');
+A.saveOps([['settings', '_', JSON.stringify({ llYear: { 9: 'T031' }, slt: ['T057'] })], ['profiles', 'T080', JSON.stringify({ teacher: true, tutor: false, forms: [], hod: true, dept: 'Maths' })]]);
+store.PAYLOAD_FOR = '';
+const full = boot(page).data, sz = {};
+for (const id of ['T012', 'T044', 'T031', 'T080']) {
+  ACTIVE = emailOf(id); const hp = A.doGet().getContent(); fs.writeFileSync('/tmp/live-' + id + '.html', hp); const b = boot(hp); if (id === 'T031') check(b.data.students.filter(x => x[3] === 9).length === full.students.filter(x => x[3] === 9).length, 'T031 (LL Year 9) gets the whole of Year 9'); if (id === 'T080') check(Object.keys(b.data.members).length > 50, 'T080 (HoD Maths) gets the Maths classes (' + Object.keys(b.data.members).length + ' classes with students)'); sz[id] = Math.round(JSON.stringify(b.data).length / 1024);
+  const studs = new Set(b.data.students.filter(x => x[5] || x[6] || b.data.raw.some(r => r[3] === x[0])).map(x => x[0]));
+  const rawStu = new Set(b.data.raw.map(r => r[3]).concat(b.data.weekly.map(r => r[1])));
+  const mine = new Set(Object.values(b.data.members).flat());
+  check([...rawStu].every(s => mine.has(s) || b.data.students.find(x => x[0] === s)), id + ': codes only for students in scope (' + rawStu.size + ' of ' + new Set(full.raw.map(r => r[3])).size + ' students with codes; page data ' + sz[id] + ' KB vs ' + Math.round(JSON.stringify(full).length / 1024) + ' KB)');
+}
+ACTIVE = emailOf('T012'); { const b = boot(A.doGet().getContent());
+  const taught = new Set(full.classes.filter(c => c[5] === 'T012').map(c => c[0]).concat(full.timetable.filter(t => t[3] === 'T012').map(t => t[0])));
+  const forms = full.forms.filter(f => f.tutor_id === 'T012').map(f => f.form);
+  const allowed = new Set([...taught].flatMap(c => full.members[c] || []).concat(full.students.filter(x => forms.includes(x[4])).map(x => x[0])));
+  check(b.data.raw.every(r => allowed.has(r[3])) && b.data.lessons.every(l => taught.has(l[2]) || b.data.members[l[2]]), 'T012 (teacher) gets codes only for students they teach, lessons only for classes their students are in'); }
+
 ACTIVE = 'nobody@example.org';
-check(/not set up yet/.test(A.doGet().getContent()), 'unknown email gets the "not set up" page');
 let blocked = false; try { A.runFirstImport(); } catch (e) { blocked = /owns the app/.test(e.message); }
 check(blocked, 'staff can\'t run the editor-only functions from the page');
 ACTIVE = 'owner@example.org';
@@ -196,5 +225,15 @@ check(pc.rows.some(x => x[0] === 'actions') && !pc.rows.some(x => x[0] === 'seen
 A.saveOps([['actions', 'LA1', '']]);
 check(A.pullChanges(NOW.getTime() - 1000).rows.some(x => x[0] === 'actions' && x[2] === ''), 'a deletion reaches other pages');
 fs.writeFileSync('/tmp/live_store.json', JSON.stringify(store));
+ACTIVE = emailOf('T057');
+const outsider = readDD('students.csv').find(x => x.year === '11').student_id;   // not taught by T012 (Maths, checked below)
+A.saveOps([['concerns', 'CC9', JSON.stringify({ id: 'CC9', student_id: outsider, from: 'T057', to: 'T031', note: 'private' })], ['plan', 'PL9', JSON.stringify({ id: 'PL9', owner: 'T057', title: 'x' })], ['planHide', 'k1', '1']]);
+ACTIVE = emailOf('T012');
+const p2 = A.pullChanges(NOW.getTime() - 60000);
+const t012classes = new Set(full.classes.filter(c => c[5] === 'T012').map(c => c[0]));
+const teaches = [...t012classes].some(c => (full.members[c] || []).includes(Number(outsider.slice(1))));
+check(!teaches && !p2.rows.some(x => x[1] === 'CC9' || x[1] === 'PL9' || x[0] === 'planHide'), 'another teacher\'s pull leaves out a concern about a student they don\'t teach, someone else\'s plan and plan dismissals');
+ACTIVE = emailOf('T057');
+check(A.pullChanges(NOW.getTime() - 60000).rows.some(x => x[1] === 'CC9'), 'the admin still gets it');
 console.log(fails ? fails + ' FAILED' : 'All checks passed');
 process.exit(fails ? 1 : 0);

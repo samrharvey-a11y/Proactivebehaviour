@@ -22,6 +22,7 @@ Google Sheet "Behaviour app data (private)"  ──▶  web app (staff sign in a
 | `Config.gs` | The two set-up values, times, code list, and which column headings mean what |
 | `Code.gs` | The web app: sign-in by school email, the page, saving and sharing what staff log, contacts, Settings → Data import buttons |
 | `Import.gs` | Reads the Drive files: nightly import, daytime import, one-off history, set-up and timers |
+| `Scope.gs` | Who sees what: cuts the page data and shared records down to each person's roles |
 | `Payload.gs` | Turns the Sheet into the data the page reads (same shape as the mock-up's `data.js`), merges double lessons |
 | `Sheet.gs` | Sheet helpers, dates, and `cleanRows_` / `normYear_` from the Attendance app |
 | `Index.html` | The mock-up page. Made by `python3 tools/build_appscript.py`; don't edit it by hand |
@@ -31,7 +32,9 @@ Google Sheet "Behaviour app data (private)"  ──▶  web app (staff sign in a
 
 ## What changed from the mock-up
 
-- **Who you are**: Apps Script gives the signed-in school email; the app matches it to `staff.csv`. Unknown emails get a "You are not set up yet" page. First visit shows the "What do you do?" screen. Learning Leaders and SLT are set by an admin in Settings → People.
+- **Who can open it**: the web app is deployed for Rainford accounts only, and the server then sends nothing (no data, not even the app) unless the email looks like a staff address, `initial.lastname@rainford.org.uk` (`STAFF_EMAIL` in `Config.gs`), **and** is in Synergy's staff list. Student accounts (`R…@rainford.org.uk`) get a "Staff only" page. Every server call (saving, the minute-by-minute check, imports, contacts) checks the same thing.
+- **Who sees what** (`Scope.gs`): teachers get the students they teach; tutors their forms; Learning Leaders their year; Heads of department the students in their department's classes; SLT and admins everything. Leaders also get classes with an open drop-in request they could pick up. Shared records (actions, follow-ups, concerns, comments, drop-ins, tutor notes) only go to people who can see that student or are named on the record. Plans and dismissed suggestions are personal. A student named on a record you can see comes with their name and form only, never codes, SEN or PP. Contacts go to Learning Leaders (their year), SLT and admins. In the dummy data a teacher's page data is about 140 KB instead of 930 KB.
+- **Who you are**: the app matches the email to `staff.csv`. First visit shows the "What do you do?" screen. Learning Leaders and SLT are set by an admin in Settings → People.
 - **What staff log** (actions, follow-ups, drop-ins, plans, comments, concerns, tutor conversations, roles, Settings) is saved to the Store tab instead of the browser. Each save sends only what changed; other people's changes reach open pages within a minute. "Seen" marks on the bell are per person.
 - **Permissions on the server**: only admins can change Settings or upload contacts; people can only change their own roles; set-up and import functions only run for the owning account.
 - **Contacts** go only to Learning Leaders, SLT and admins.
@@ -138,8 +141,15 @@ Power BI tenant setting *Dataset Execute Queries REST API* on; Google Workspace 
 6. Tidies files over 14 days old into the Drive bin, records the time and row counts, and rebuilds the page data.
 Errors show in Settings → Data import and as a yellow line for everyone.
 
+## Speed
+- The page arrives with its data inside it: one request, no loading spinner. The data comes from the cache (in 90 KB pieces), not Drive, and is rebuilt after each import and at 06:00, never while someone waits (unless the 06:00 timer failed).
+- Saving is instant on screen; the record goes to the server in the background (only what changed, batched), and is retried if the network drops.
+- The minute-by-minute check reads a cached list of the last 15 minutes of changes, and returns straight away when nothing has been saved, so it doesn't read the Sheet.
+- Saves touch only the Sheet rows that changed, in one block. Sheet reads use `getValues`. Settings, the staff email list and each person's scope are cached.
+- `node tools/appscript_test.js` and a browser check: pages load in under 0.25 s once the HTML arrives; the slowest tab (Students for a Learning Leader) draws in about 0.1 s.
+
 ## Things to know
-- **Every signed-in member of staff's browser receives the whole school's codes**, as the mock-up does. Pages only show what each role should see, but someone could read the rest with the browser's developer tools. Fine for a pilot; before a full launch, ask for the page data to be cut down per role (teachers: their classes and students; LLs: their year; HoDs: their department).
+- A Head of a core subject (Maths, English, Science) covers nearly every student, and gets their codes in other subjects too, so "Same in other lessons" works.
 - Staff who change roles at first sign-in aren't checked by an admin yet (still an open question).
 - CSV downloads (parent mail merge, student file export) run inside Google's sandboxed frame: test them in the pilot.
 - Students who leave drop out of the data the night after Synergy drops them.

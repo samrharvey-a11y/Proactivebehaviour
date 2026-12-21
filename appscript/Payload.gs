@@ -4,14 +4,27 @@
    again first thing each morning, and saved as a private JSON file in Drive. */
 
 function payloadForToday_() {
-  const p = props_(), id = p.getProperty('PAYLOAD_FILE');
-  if (!id) return null;
-  let json = DriveApp.getFileById(id).getBlob().getDataAsString('UTF-8');
+  const p = props_();
+  if (!p.getProperty('PAYLOAD_FILE')) return null;
   if (p.getProperty('PAYLOAD_FOR') !== todayISO_()) {
     const lock = LockService.getScriptLock();
-    if (lock.tryLock(1000)) { try { if (props_().getProperty('PAYLOAD_FOR') !== todayISO_()) json = buildPayload_(); } finally { lock.releaseLock(); } }
+    if (lock.tryLock(1000)) { try { if (props_().getProperty('PAYLOAD_FOR') !== todayISO_()) return buildPayload_(); } finally { lock.releaseLock(); } }
   }
-  return json;
+  return cachedPayload_() || DriveApp.getFileById(p.getProperty('PAYLOAD_FILE')).getBlob().getDataAsString('UTF-8');
+}
+
+/* The page data also lives in the cache in 90 KB pieces, so a page load doesn't wait for Drive. */
+function cachePayload_(json) {
+  const c = CacheService.getScriptCache(), n = Math.ceil(json.length / 90000), o = {}, ver = String(Date.now());
+  for (let i = 0; i < n; i++) o['pl:' + ver + ':' + i] = json.slice(i * 90000, (i + 1) * 90000);
+  try { c.putAll(o, 21600); c.put('pl', ver + ':' + n, 21600); } catch (e) { console.warn('payload not cached: ' + e.message); }
+}
+function cachedPayload_() {
+  const c = CacheService.getScriptCache(), head = c.get('pl'); if (!head) return null;
+  const [ver, n] = head.split(':'), keys = [];
+  for (let i = 0; i < Number(n); i++) keys.push('pl:' + ver + ':' + i);
+  const got = c.getAll(keys); if (keys.some(k => got[k] == null)) return null;
+  return keys.map(k => got[k]).join('');
 }
 
 /** Morning timer: the "current week" moves on even when nothing was imported. */
@@ -157,6 +170,7 @@ function buildPayload_() {
 }
 
 function savePayload_(json) {
+  cachePayload_(json); dropScopes_();
   const p = props_(), id = p.getProperty('PAYLOAD_FILE');
   if (id) { try { DriveApp.getFileById(id).setContent(json); return; } catch (e) {} }
   const parent = DriveApp.getFileById(p.getProperty('SHEET_ID')).getParents();
