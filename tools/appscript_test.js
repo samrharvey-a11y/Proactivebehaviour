@@ -277,7 +277,7 @@ const dotted = STAFF[3].staff_id, firstL = STAFF[5].staff_id, odd = staffNow.fin
 check(staffNow.find(s => s.staff_id === dotted).email === emailOf(dotted), 'first.last address matched too');
 check(staffNow.find(s => s.staff_id === firstL).email === emailOf(firstL), 'an address like GaynorW matched by its display name');
 check(!A.readTab_('Students').rows.some(r => r[0] === '999999') && !A.readTab_('Codes').rows.some(r => r[3] === '999999'), 'Year 12 student and their codes left out');
-for (const em of ['housepoints@rainford.org.uk', emailOf(odd)]) { ACTIVE = em; check(A.doGet().getContent().includes('not set up yet'), em.replace(/@.*/, '@…') + ': not set up (shared mailbox / unmatched)'); }
+for (const em of ['zz.sharedinbox@rainford.org.uk', emailOf(odd)]) { ACTIVE = em; check(A.doGet().getContent().includes('not set up yet'), em.replace(/@.*/, '@…') + ': not set up (shared mailbox / unmatched)'); }
 ACTIVE = emailOf('T012'); r = A.saveOps([['staffEdit', odd, JSON.stringify({ email: emailOf(odd) })]]);
 check(r.saved === 0 && r.rejected.length === 1, 'a teacher can\'t edit staff');
 ACTIVE = emailOf('T057');

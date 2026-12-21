@@ -63,7 +63,7 @@ for i, s in enumerate(rows('staff.csv')):
     emails[s['staff_id']] = e + '@rainford.org.uk'
     book.append(f'"{s["first_name"]} {s["last_name"]}" <{emails[s["staff_id"]]}>')
 wb.save(os.path.join(out, 'staff list.xlsx'))
-book[10:10] = ['"House Points" <housepoints@rainford.org.uk>', '"Staff test" <stafftest@rainford.org.uk>']
+book[10:10] = ['"Shared Inbox" <zz.sharedinbox@rainford.org.uk>', '"Demo Account" <zz.demoaccount@rainford.org.uk>']
 open(os.path.join(out, 'Staff emails.txt'), 'w').write('; '.join(book))
 json.dump(emails, open(os.path.join(out, 'emails.json'), 'w'))
 print('wrote 4 files to', out)
