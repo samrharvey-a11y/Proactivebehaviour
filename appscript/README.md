@@ -114,14 +114,16 @@ let
     Renamed = Table.RenameColumns(Kept, {{"StudentId", "id"}, {"Admission Number", "adno"}, {"FirstName", "first name"}, {"LastName", "last name"},
         {"YearGroup", "year"}, {"RegGroup", "tutor group"}, {"SEND", "sen"}, {"PP", "pp"}}),
     Typed = Table.TransformColumns(Renamed, {{"id", each Text.From(_), type text}, {"adno", each Text.From(_), type text},
-        {"year", each Text.From(_), type text}, {"sen", each Text.From(_), type text}, {"pp", each Text.From(_), type text}}),
+        {"year", each Text.From(_), type text},
+        {"sen", each if List.Contains({"E", "K"}, Text.Upper(Text.Trim(Text.From(_ ?? "")))) then "Y" else "", type text},
+        {"pp", each if Text.Upper(Text.Trim(Text.From(_ ?? ""))) = "Y" then "Y" else "", type text}}),
     Years7to11 = Table.SelectRows(Typed, each List.Contains({"7", "8", "9", "10", "11"}, Text.Select([year] ?? "", {"0".."9"}))),
     Current = List.Buffer(List.Distinct(BehaviourBase[id])),
     OnRoll = Table.SelectRows(Years7to11, each List.Contains(Current, [id]))
 in
     OnRoll
 ```
-The app reads SEND and PP values such as Y, Yes, True, K, E or EHCP as yes, and blank, N, No, False or None as no. With the admission number in this table, an **Adno** column in the student timetable export matches every student exactly.
+SEND codes E and K count as SEN; blank, (N) and M don't. PP is Y or blank. With the admission number in this table, an **Adno** column in the student timetable export matches every student exactly.
 
 5. **Create a semantic model only**, name **Behaviour**, in the Attendance workspace. Then the model's **⋯ → Settings**: Data source credentials (the Basic connection) and **Scheduled refresh** daily at **20:30**. You need Build permission for Power Automate. To change a query later: open the model → **Open data model** → **Transform data**.
 6. **If the web editor refuses**: workspace **New → Dataflow (Gen1) → Add new tables → OData**, same steps and blocks (on Pro, the helper queries must have load off, or they count as Premium-only computed tables), save as **Behaviour data**, refresh 20:00. Then **Create → Get data → Dataflows**, pick Codes, Lessons and Students → **Create a semantic model only** named **Behaviour**, refresh 20:30.
