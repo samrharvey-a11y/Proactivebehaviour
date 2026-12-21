@@ -426,7 +426,7 @@ const Sync = (()=>{
   const ARR = {actions:'id', delegations:'delegation_id', dropins:'request_id', shortlist:'shortlist_id', convos:'conversation_id', concerns:'id', comments:'id', plan:'id'};
   const SETS = ['planHide','seen'], ONE = ['settings','contactsInfo'], SKIP = ['contacts'];
   const K = (c,k)=>c+'\u0001'+k;
-  let L = null, synced = new Map(), since = LIVE.storeAt||0, queue = [], busy = false, fails = 0;
+  let L = null, synced = new Map(), since = LIVE.storeAt||0, queue = [], sending = [], busy = false, fails = 0;
   function flat(o){ const m=new Map();
     Object.entries(o).forEach(([c,v])=>{ if(SKIP.includes(c)||v==null) return;
       if(ARR[c]) v.forEach(r=>m.set(K(c,String(r[ARR[c]])), JSON.stringify(r)));
@@ -441,11 +441,11 @@ const Sync = (()=>{
     else { L[c]=L[c]||{}; if(del) delete L[c][k]; else L[c][k]=JSON.parse(json); } }
   function banner(t){ LIVE.saveBanner=t; if(typeof renderMock==='function') renderMock(); }
   function flush(){
-    if(busy||!queue.length) return; busy=true; const ops=queue.splice(0, 400);
-    google.script.run.withSuccessHandler(res=>{ busy=false; fails=0;
+    if(busy||!queue.length) return; busy=true; const ops=sending=queue.splice(0, 400);
+    google.script.run.withSuccessHandler(res=>{ busy=false; fails=0; sending=[];
         if(res&&res.rejected&&res.rejected.length) banner('Some changes were not saved: '+res.rejected[0]); else if(LIVE.saveBanner) banner('');
         flush(); })
-      .withFailureHandler(err=>{ busy=false; fails++; queue=ops.concat(queue);
+      .withFailureHandler(err=>{ busy=false; sending=[]; fails++; queue=ops.concat(queue);
         banner('Not saved yet, retrying… ('+((err&&err.message)||err)+')'); setTimeout(flush, Math.min(60000, 3000*fails)); })
       .saveOps(ops); }
   const api = {
@@ -455,7 +455,8 @@ const Sync = (()=>{
       synced.forEach((v,k)=>{ if(!now.has(k)){ const [c,key]=k.split('\u0001'); ops.push([c,key,'']); } });
       synced=now; if(ops.length){ queue.push(...ops); flush(); } },
     pull(after){ google.script.run.withSuccessHandler(res=>{ if(!res) return; since=res.at;
-        (res.rows||[]).forEach(([c,k,j])=>{ put(c,k,j); if(j==='') synced.delete(K(c,k)); else synced.set(K(c,k), c==='seen'?'1':j); });
+        const mine=new Set(queue.concat(sending).map(o=>K(o[0],o[1])));
+        (res.rows||[]).forEach(([c,k,j])=>{ if(mine.has(K(c,k))) return; put(c,k,j); if(j==='') synced.delete(K(c,k)); else synced.set(K(c,k), c==='seen'?'1':j); });
         if(res.banner!==undefined) LIVE.banner=res.banner;
         if((res.rows||[]).length&&after) after(); }).pullChanges(since); }
   };
@@ -1619,7 +1620,7 @@ function viewSettings(){
   if(sec==='depts'){ const subs=[...new Set(Data.allClasses().map(C=>C.importSubject))].sort((x,y)=>Data.subjectName(x).localeCompare(Data.subjectName(y))), imp=Object.fromEntries(subs.map(sb=>[sb,Data.defaultDept(sb)])), cur=Object.fromEntries(Data.allClasses().map(C=>[C.importSubject,C.dept])), names=set.subjectNames||{};
     const all=[...new Set(Data.allClasses().map(C=>C.dept).concat(Object.values(imp), set.extraDepts||[], Object.values(set.subjectDept||{})))].sort(), used=new Set(Object.values(cur));
     body = `<div class="grid2"><div class="panel"><div class="ph"><h2>Subjects</h2></div>${subs.map(sb=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line);flex-wrap:nowrap;gap:8px"><input type="text" data-ch="subname" data-k="${esc(sb)}" value="${esc(names[sb]||sb)}" style="width:190px;font-weight:600">${names[sb]?`<span class="muted" style="font-size:12px;white-space:nowrap">${esc(sb)}</span>`:''}<select data-ch="subdept" data-k="${esc(sb)}" style="flex:1">${all.map(d=>`<option ${cur[sb]===d?'selected':''}>${esc(d)}</option>`).join('')}</select>${cur[sb]!==imp[sb]?`<span class="muted" style="font-size:12px;white-space:nowrap">was ${esc(imp[sb])}</span>`:''}</div>`).join('')}</div>
-    <div class="panel"><div class="ph"><h2>Departments</h2><span class="sp"></span><span class="muted" style="font-size:13px">${all.length}</span></div>${all.map(d=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><span style="flex:1">${esc(d)}</span><span class="muted" style="font-size:12.5px">${subs.filter(sb=>cur[sb]===d).map(sb=>esc(Data.subjectName(sb))).join(', ')||'No subjects'}</span>${(set.extraDepts||[]).includes(d)&&!used.has(d)?`<button class="btn small" style="color:var(--bad)" data-act="deptdel" data-v="${esc(d)}" title="Delete">✕</button>`:''}</div>`).join('')}
+    <div class="panel"><div class="ph"><h2>Departments</h2><span class="sp"></span><span class="muted" style="font-size:13px">${all.length}</span></div>${all.map(d=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><span style="flex:1">${esc(d)}</span><span class="muted" style="font-size:12.5px">${subs.filter(sb=>cur[sb]===d).map(sb=>esc(Data.subjectName(sb))).join(', ')}</span><select data-ch="deptsub" data-k="${esc(d)}" style="width:150px;margin-left:8px"><option value="">Add a subject</option>${subs.filter(sb=>cur[sb]!==d).map(sb=>`<option value="${esc(sb)}">${esc(Data.subjectName(sb))}</option>`).join('')}</select>${(set.extraDepts||[]).includes(d)&&!used.has(d)?`<button class="btn small" style="color:var(--bad)" data-act="deptdel" data-v="${esc(d)}" title="Delete">✕</button>`:''}</div>`).join('')}
       <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" data-ch="optnew-dept" data-enter="deptadd" data-k="dept" placeholder="Add a department" style="flex:1"><button class="btn primary" data-act="deptadd" data-k="dept">Add</button></div></div></div>`; }
   if(sec==='calendar') body = `<div class="panel" style="max-width:760px"><div class="ph"><h2>Holidays and INSET days</h2><span class="sp"></span><button class="btn small primary" data-act="holadd">Add dates</button></div>
     ${(set.holidays||[]).map((h,i)=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line);flex-wrap:nowrap;gap:8px">
@@ -2063,7 +2064,10 @@ function viewWelcome(){
   const m=me(); if(!wp) wp=JSON.parse(JSON.stringify(Data.profile(st.who)));
   const tog=(k,label)=>`<button class="wrole ${wp[k]?'on':''}" data-act="wtog" data-v="${k}"><span class="wtick">${wp[k]?'✓':''}</span>${label}</button>`;
   const years=[7,8,9,10,11], forms=Data.allForms().slice().sort((a,b)=>a.year-b.year||a.form.localeCompare(b.form));
-  const depts=allDepts();
+  const depts=allDepts(), cnt={}; Data.allClasses().filter(C=>C.teacher===st.who).forEach(C=>cnt[C.dept]=(cnt[C.dept]||0)+1);
+  const mine=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]); if(wp.dept&&!mine.includes(wp.dept)) mine.push(wp.dept);
+  const shown=(wDeptAll||!mine.length)?depts:mine;
+  if(wp.hod&&!wp.dept&&mine.length) wp.dept=mine[0];
   const ok = wp.teacher||wp.tutor&&wp.forms.length||wp.hod||m.roles.includes('Learning Leader')||m.roles.includes('SLT');
   return `<div class="welcome"><div class="panel">
     <div class="row" style="gap:12px;margin-bottom:18px"><div><div class="eyebrow">Signed in as ${esc(m.first||'')} ${esc(m.last||m.name)}</div><h1 style="margin:2px 0 0">Welcome, ${esc(m.name)}</h1></div></div>
@@ -2074,17 +2078,18 @@ function viewWelcome(){
       ${wp.tutor?`<div class="wsub">${years.map(y=>`<div class="row" style="gap:6px;margin:4px 0"><span class="wy">Y${y}</span><div class="chipsel">${forms.filter(f=>f.year===y).map(f=>`<button class="${wp.forms.includes(f.form)?'on':''}" data-act="wform" data-v="${f.form}">${esc(f.form)}</button>`).join('')}</div></div>`).join('')}</div>`:''}
       ${m.roles.includes('Learning Leader')?`<div class="wrole locked"><span class="wtick">🔒</span>Learning Leader, Year ${m.year}</div>`:''}
       ${tog('hod','Head of department or TLR holder')}
-      ${wp.hod?`<div class="wsub"><div class="chipsel">${depts.map(d=>`<button class="${wp.dept===d?'on':''}" data-act="wdept" data-v="${esc(d)}">${esc(d)}</button>`).join('')}</div></div>`:''}
+      ${wp.hod?`<div class="wsub"><div class="chipsel">${shown.map(d=>`<button class="${wp.dept===d?'on':''}" data-act="wdept" data-v="${esc(d)}">${esc(d)}</button>`).join('')}${shown.length<depts.length?`<button data-act="wdeptall">Other…</button>`:''}</div></div>`:''}
       ${m.roles.includes('SLT')?`<div class="wrole locked"><span class="wtick">🔒</span>${esc(m.slt||'Senior leadership')}</div>`:''}
     </div>
     <div class="row" style="margin-top:20px"><span class="sp"></span>${Data.hasProfile(st.who)&&!st.firstRun?'<button class="btn" data-act="wcancel">Cancel</button>':''}<button class="btn primary" data-act="wsave" ${ok?'':'disabled'}>${st.firstRun?'Start':'Save'}</button></div>
   </div></div>`;
 }
+let wDeptAll=false;
 const allDepts = ()=>[...new Set(Data.allClasses().map(C=>C.dept).concat(Data.settings().extraDepts||[]))].sort();
 function welcomeSave(){
   const p={...wp, forms:wp.tutor?wp.forms:[]}; Data.saveProfile(st.who,p);
   const r=me().roles; st.role = r.includes('SLT')?'slt':r.includes('Learning Leader')?'ll':p.hod?'hod':p.tutor&&p.forms.length?'tutor':'teacher';
-  st.lead=true; st.tab=null; st.welcome=false; st.firstRun=false; wp=null; st.formSel=null;
+  st.lead=true; st.tab=null; st.welcome=false; st.firstRun=false; wp=null; wDeptAll=false; st.formSel=null;
   if(st.role==='tutor') st.period='Form';
 }
 
@@ -2355,8 +2360,9 @@ document.addEventListener('click', e=>{
     case 'wform': wp.forms=wp.forms.includes(v)?wp.forms.filter(f=>f!==v):wp.forms.concat(v); break;
     case 'wyear': wp.year=+v; break;
     case 'wdept': wp.dept=v; break;
+    case 'wdeptall': wDeptAll=true; break;
     case 'wsave': welcomeSave(); toast('Saved'); break;
-    case 'wcancel': st.welcome=false; wp=null; break;
+    case 'wcancel': st.welcome=false; wp=null; wDeptAll=false; break;
     case 'formsel': st.formSel=v; break;
     case 'mockmin': st.mockMin=v==='1'; break;
     case 'vexport': { const sid=st.vs, S=Data.student(sid), E=vaultEntries(sid), cms=Data.comments().filter(c=>c.student===sid&&c.ref);
@@ -2544,6 +2550,7 @@ document.addEventListener('change', e=>{
   else if(k==='th'){ const v=parseFloat(e.target.value); if(!(v>=0)) return; const key=e.target.dataset.k; if(key==='followDays') return Data.saveSettings({followDays:v}); Data.saveSettings({th:Object.assign({},Data.settings().th,{[key]:v})}); }
   else if(k==='optren'){ const key=e.target.dataset.k, list=Data.settings()[key].slice(), i=+e.target.dataset.i, val=e.target.value.trim(); if(!val){ e.target.value=list[i]; return; } const old=list[i]; list[i]=val; const up={[key]:list}; if(key==='outcomes') up.taskOutcomes=(Data.settings().taskOutcomes||[]).map(x=>x===old?val:x); Data.saveSettings(up); toast('Renamed'); }
   else if(k==='hol'){ const h=(Data.settings().holidays||[]).slice(), i=+e.target.dataset.i; h[i]=Object.assign({},h[i],{[e.target.dataset.k]:e.target.value}); if(h[i].to<h[i].from) h[i].to=h[i].from; Data.saveSettings({holidays:h}); }
+  else if(k==='deptsub'){ const sb=e.target.value, d=e.target.dataset.k; if(!sb) return; const m=Object.assign({},Data.settings().subjectDept); if(d===Data.defaultDept(sb)) delete m[sb]; else m[sb]=d; Data.saveSettings({subjectDept:m}); _hv={}; toast(`${Data.subjectName(sb)} is now in ${d}`); }
   else if(k==='subdept'){ const sb=e.target.dataset.k, m=Object.assign({},Data.settings().subjectDept); if(e.target.value===Data.defaultDept(sb)) delete m[sb]; else m[sb]=e.target.value; Data.saveSettings({subjectDept:m}); _hv={}; toast(`${Data.subjectName(sb)} is now in ${e.target.value}`); }
   else if(k==='subname'){ const sb=e.target.dataset.k, v=e.target.value.trim(), n=Object.assign({},Data.settings().subjectNames); if(!v||v===sb) delete n[sb]; else n[sb]=v; Data.saveSettings({subjectNames:n}); _hv={}; toast(`${sb} is now called ${v||sb}`); }
   else if(k==='minneg'){ st.minNeg=parseInt(e.target.value)||0; }
