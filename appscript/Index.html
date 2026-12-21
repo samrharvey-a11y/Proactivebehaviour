@@ -328,6 +328,12 @@ details.rl .body div{padding:2px 0}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
 .logjump{display:none}
+.nrow{display:flex;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid var(--line);cursor:pointer;font-size:14px;flex-wrap:wrap} .nrow:hover{background:#fafbfd}
+.restfold>summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.ygrp td{background:#f0f2f6;font-weight:700;font-size:12.5px;color:var(--muted)}
+.morefilt>summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.anastack{display:flex;flex-direction:column;gap:0}
+.grid2>*,.grid3>*{min-width:0}
 #toast button{background:none;border:0;color:var(--gold);font-weight:600;cursor:pointer;padding:0}
 .optin{flex:1;font:inherit;font-size:14px;padding:5px 8px;border:1px solid transparent;border-radius:6px;background:transparent;min-width:0}
 .optin:hover{border-color:var(--line)}.optin:focus{border-color:var(--line2);background:#fff;outline:none}
@@ -748,9 +754,10 @@ const ROLES = {
   hod:{label:'Head of Department', pick:s=>s.roles.includes('Head of Department'), def:'T080', mode:'Head of Department'},
   slt:{label:'SLT', pick:s=>s.roles.includes('SLT'), def:'T057', mode:'SLT'}
 };
-let st = {role:'teacher', who:'T013', lead:true, tab:null, wk:0, day:'Fri', period:'P3',
+let st = {role:'teacher', who:'T012', lead:true, tab:null, wk:0, day:'Fri', period:'P3',
           sel:new Set(), lesson:null, sort:'rise', yr:'all', dept:'all', q:'', filt:'all', anaT:'decl', anaS:'decl', note:''};
 try{ Object.assign(st, JSON.parse(localStorage.getItem('pbm.ui.v1'))||{}); st.sel=new Set(); }catch(e){}
+if(!st.ui2){ st.filt='watch'; st.sort='rise'; st.ui2=1; }   // leaner defaults after the information-load review
 const persist=()=>{ try{ const {sel,...rest}=st; localStorage.setItem('pbm.ui.v1',JSON.stringify(rest)); }catch(e){} };
 if(LIVE){ /* signed in by Apps Script: real person, real day and period */
   Object.assign(st, {who:LIVE.me, day:LIVE.day, period:LIVE.period, welcome:false, firstRun:false, menu:false, bell:false, lesson:null});
@@ -803,7 +810,7 @@ const cvar = c=>`var(--c${c})`;
 const CODE_SHORT = {6:'Toilet',5:'Amazing',3:'1 warning',2:'2 warnings',1:'Removed',0:'Patrol'};
 const periodTime = p=>(Data.meta.periods.find(x=>x.period===p)||{}).start;
 const periodTimeX = p=>p==='Form'?'08:50':periodTime(p);
-const tags = S=>(S.sen?'<span class="tag sen">SEN</span> ':'')+(S.pp?'<span class="tag pp">PP</span>':'');
+const tags = S=>!S?'':(S.sen?'<span class="tag sen">SEN</span> ':'')+(S.pp&&st.showPP?'<span class="tag pp">PP</span>':'');   // PP only when the user turns it on
 /* trend = slope of warnings per lesson across the 6 weeks, so one bad week doesn't flag a class */
 const relSlope = s=>s.slope/Math.max(0.05,(s.prate+s.rate)/2);
 const enough = s=>Math.max(s.neg, Math.round(s.prate*(s.plessons||s.lessons)))>=TH('minCount');
@@ -820,7 +827,7 @@ function trendPill(s){
   if(flat4(s)) return `<span class="pill warn" title="Most lessons have every student on 4">Codes not entered</span>`;
   if(isDeclining(s)) return `<span class="pill bad">▲ Declining</span>`;
   if(isImproving(s)) return `<span class="pill ok">▼ Improving</span>`;
-  return `<span class="pill grey">Steady</span>`;
+  return '';
 }
 function codeBars(win, max, smax){ // codes 1 and 0 get their own scale so a few removals still show
   return `<div class="cbars">${Data.CODES.map((c,i)=>{ const m=i>=4&&smax?smax:max; return `${i===4&&smax?'<div class="cdiv"></div>':''}<div class="cbar" title="${Data.codeLabel(c)}: ${win[i]}">
@@ -867,7 +874,8 @@ function renderHeader(){
     if(k==='lessons'){ const n=Data.delegations().filter(d=>d.to_staff_id===st.who&&d.status!=='done').length; return n?`<span class="count">${n}</span>`:''; }
     if(k==='todo'){ const n=Data.delegations().filter(d=>d.to_staff_id===st.who&&d.status!=='done').length; return n?`<span class="count">${n}</span>`:''; }
     if(k==='tutor'){ const n=new Set(Data.shortlist().filter(x=>x.status==='pending'&&tutorScope(x)).map(x=>x.form)).size; return n?`<span class="count gold">${n}</span>`:''; }
-    if(k==='inbox'){ const n=Data.dropins().filter(d=>(d.to_staff_id===st.who||isPool(d))&&d.status==='requested').length + (st.role==='ll'?Data.concerns().filter(c=>c.status==='new'&&Data.student(c.student_id).year===me().year&&c.date>=thisWeek()).length:0); return n?`<span class="count gold">${n}</span>`:''; }
+    if(k==='inbox'){ // only what needs action: requests to answer, concerns not yet dealt with or planned, missed plan items
+      const n=Data.dropins().filter(d=>(d.to_staff_id===st.who||isPool(d))&&d.status==='requested').length + myRefs().filter(c=>c.status!=='dealt'&&!inPlanRef(c.id)).length + Data.plan().filter(planMissed).length; return n?`<span class="count gold">${n}</span>`:''; }
     return '';
   };
   const roleLine = st.role==='tutor'?`${m.subject} teacher, tutor ${m.tutorForms.join(', ')}`:st.role==='teacher'?`${m.subject} teacher`:st.role==='ll'?`Learning Leader, Year ${m.year}`:st.role==='hod'?`Head of ${m.dept}`:m.slt;
@@ -879,6 +887,7 @@ function renderHeader(){
       ${st.menu?`<div class="menu"><div class="mh"><b>${esc(m.name)}</b><div>${esc(roleLine)}</div></div>
         ${leader?`<div class="mrow"><span>View</span><div class="mode"><button class="${!st.lead?'on':''}" data-act="lead" data-v="0">Teacher</button><button class="${st.lead?'on':''}" data-act="lead" data-v="1">${ROLES[st.role].mode}</button></div></div>`:''}
         <button class="mi" data-act="myroles">${icon('form')}My roles</button>
+        <button class="mi" data-act="pptog"><span class="wtick" style="width:18px;height:18px;${st.showPP?'background:var(--red);border-color:var(--red);color:#fff':''}">${st.showPP?'✓':''}</span>Show PP tags</button>
         ${isAdmin()?`<button class="mi ${st.tab==='settings'?'on':''}" data-act="tab" data-v="settings">${icon('settings')}Settings</button>`:''}</div>`:''}</div>`;
 }
 
@@ -951,15 +960,15 @@ function viewLessons(){
         ${isToday&&[PORDER.indexOf(st.period),PORDER.indexOf(st.period)+1].includes(PORDER.indexOf(L.p))?'<button class="btn small gold" data-act="dropreq">Request a drop-in</button>':''}</div>
       <div class="stu">${tiles}</div>
       ${n?`<button class="logjump" data-act="logjump">Log for ${n} ↓</button>`:''}
-      <div class="actbar" id="actbar">
-        <div class="row" style="margin-bottom:4px"><b style="font-size:13.5px">${n?`${n} selected:`:'No students selected'}</b>
+      <div class="actbar ${n?'':'idle'}" id="actbar">${!n?'<div class="muted" style="text-align:center;padding:6px 0;font-size:14px">Tap students to log</div>':`
+        <div class="row" style="margin-bottom:4px"><b style="font-size:13.5px">${n} selected:</b>
           <span class="muted" style="font-size:13px">${n?[...st.sel].slice(0,4).map(sname).join(', ')+(n>4?` and ${n-4} more`:''):''}</span></div>
         ${incRow('lesson')}
         ${row('Praise','pos',set.praise,true)}
         ${row('Sanctions','neg',set.sanctions,false)}
         <textarea data-ch="note" rows="2" style="margin-top:8px" placeholder="Note (optional)">${esc(st.note)}</textarea>
         ${raiseRow([...st.sel],'lesson')}
-        ${recordBtn('log', n)}
+        ${recordBtn('log', n)}`}
       </div></div>`;
   }
   return `<div class="pagehead"><div><div class="eyebrow">${esc(nowLabel())}</div><h1>Good ${(st.period==='Form'||st.period<'P4')?'morning':'afternoon'}, ${esc(me().name)}</h1></div></div>
@@ -986,7 +995,7 @@ function askedStrip(){
   const list = Data.delegations().filter(d=>d.to_staff_id===st.who).sort((a,b)=>(a.status==='done')-(b.status==='done')||(b.status==='overdue')-(a.status==='overdue')||a.due.localeCompare(b.due));
   const open = list.filter(d=>d.status!=='done'), late=open.filter(d=>d.status==='overdue').length, show = (st.showDone?list:open).slice(0, st.askAll?99:4);
   if(!list.length) return '';
-  return `<div class="panel asked ${open.length?'':'quiet'}"><div class="ph"><h2>Asked of you</h2>${open.length?`<span class="count">${open.length}</span>`:'<span class="pill ok">✓ All done</span>'}${late?`<span class="pill bad">${late} overdue</span>`:''}${(st.showDone?list:open).length>4?`<button class="btn ghost small" data-act="askall">${st.askAll?'Show fewer':'Show all '+(st.showDone?list:open).length}</button>`:''}<span class="sp"></span>${list.length>open.length?`<button class="btn ghost small" data-act="showdone">${st.showDone?'Hide done':'Show done'}</button>`:''}</div>
+  return `<div class="panel asked ${open.length?'':'quiet'}"><div class="ph"><h2>Asked of you</h2>${open.length?'':'<span class="pill ok">✓ All done</span>'}${(st.showDone?list:open).length>4?`<button class="btn ghost small" data-act="askall">${st.askAll?'Show fewer':'Show all '+(st.showDone?list:open).length}</button>`:''}<span class="sp"></span>${list.length>open.length?`<button class="btn ghost small" data-act="showdone">${st.showDone?'Hide done':'Show done'}</button>`:''}</div>
     ${show.length?`<div class="askgrid">${show.map(taskCard).join('')}</div>`:''}</div>`;
 }
 function todoPanel(compact){
@@ -1009,7 +1018,7 @@ function taskCard(d){
 const fmtDate = iso=>iso?new Date(iso+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'';
 function myRecentPanel(){
   const loggedAt = a=>a.at||(Data.dates[a.d]+'T'+(periodTimeX(a.period||'P1')||'00:00'));
-  const all = Data.actions().filter(a=>a.staff===st.who), mine = all.slice().sort((a,b)=>(!!b.at-!!a.at)||loggedAt(b).localeCompare(loggedAt(a))||String(b.id).localeCompare(String(a.id))).slice(0,st.recentAll?40:8);
+  const all = Data.actions().filter(a=>a.staff===st.who), mine = all.slice().sort((a,b)=>(!!b.at-!!a.at)||loggedAt(b).localeCompare(loggedAt(a))||String(b.id).localeCompare(String(a.id))).slice(0,st.recentAll?40:3);
   const local = a=>String(a.id).startsWith('LA');
   return `<div class="panel"><div class="ph"><h2>Recently logged</h2></div>${mine.length?mine.map(a=>{
     const C=a.cls&&Data.cls(a.cls), S=a.student&&Data.student(a.student), slot=C&&Data.staffSlot(st.who,Data.DAYS[a.d%5],a.period);
@@ -1023,7 +1032,7 @@ function myRecentPanel(){
         <div><b>Note:</b> ${a.note?esc(a.note):'<span class="muted">None added</span>'}</div>
         ${others.length?`<div><b>Also logged for:</b> ${esc(others.join(', '))}</div>`:''}
         ${local(a)?`<div style="margin-top:6px"><button class="btn small" style="color:var(--bad)" data-act="delaction" data-id="${a.id}">Delete this</button></div>`:''}</div></details>`;}).join('')
-    +(all.length>8?`<button class="btn ghost small" style="margin-top:6px" data-act="recentall">${st.recentAll?'Show fewer':'Show more'}</button>`:''):'<div class="empty" style="padding:12px">Nothing logged yet.</div>'}</div>`;
+    +(all.length>3?`<button class="btn ghost small" style="margin-top:6px" data-act="recentall">${st.recentAll?'Show fewer':'Show more'}</button>`:''):'<div class="empty" style="padding:12px">Nothing logged yet.</div>'}</div>`;
 }
 function viewTodo(){
   const mine = Data.dropins().filter(r=>r.from_staff_id===st.who);
@@ -1117,30 +1126,25 @@ function viewForm(){
 
 const nextWeekPending = f=>Data.shortlist().some(x=>x.form===f&&x.for_week===nextWeek()&&x.status==='pending');
 function viewTutorLists(){
-  const nw = nextWeek(), wk = thisWeek(), rule = Data.settings().rule;
+  const nw = nextWeek();
   const sl = Data.shortlist().filter(tutorScope);
-  const forms = Data.allForms().filter(f=>st.role==='ll'?f.year===me().year:(st.yr==='all'||f.year===+st.yr)).sort((a,b)=>a.year-b.year||a.form.localeCompare(b.form));
-  const pending = sl.filter(x=>x.for_week===nw && x.status==='pending').length;
-  const convs = Data.conversations();
-  const panels = forms.map(F=>{
-    const rows = sl.filter(x=>x.form===F.form && x.for_week===nw).sort((a,b)=>(a.status==='removed')-(b.status==='removed')||b.negatives_last_week-a.negatives_last_week);
-    const cur = sl.filter(x=>x.form===F.form && x.for_week===wk && x.status==='approved');
-    const done = cur.filter(x=>convs.find(c=>c.shortlist_id===x.shortlist_id)).length;
-    const listed = new Set(rows.map(x=>x.student_id));
-    const others = Data.formMembers(F.form).filter(s=>!listed.has(s)).map(s=>({s,t:Data.studentStats(s)})).sort((a,b)=>b.t.neg-a.t.neg);
-    const isPending = rows.some(x=>x.status==='pending');
-    return `<div class="panel" style="margin:0">
-      <div class="ph"><div><h2 style="font-weight:700;font-size:18px">${esc(F.form)}</h2><div class="muted" style="font-size:12.5px">${esc(tname(F.tutor))} · ${esc(F.room)}</div></div><span class="sp"></span>
-        ${rows.length?(isPending?'<span class="pill gold">To approve</span>':'<span class="pill ok">✓ Sent to tutor</span>'):'<span class="pill grey">No one suggested</span>'}</div>
-      ${(()=>{ const main=rows.filter(x=>!(x.extra&&x.status==='removed')), extra=rows.filter(x=>x.extra&&x.status==='removed'); const one=x=>{const S=Data.student(x.student_id), off=x.status==='removed'; return `<div class="row" style="padding:6px 0;border-top:1px solid var(--line);gap:8px;flex-wrap:nowrap;${off?'opacity:.5':''}">
-        <input type="checkbox" ${off?'':'checked'} data-act="slt" data-id="${x.shortlist_id}" title="${off?'Put back on the list':'Take off the list'}" style="accent-color:var(--red);width:16px;height:16px;flex:none">
-        <div style="flex:1;min-width:0"><b style="font-size:13.5px;cursor:pointer;${off?'text-decoration:line-through':''}" data-act="openstu" data-s="${S.id}">${esc(S.first)} ${esc(S.last)}</b> ${tags(S)}<div style="margin-top:2px">${reasonPill(x)}</div></div></div>`;}; return main.map(one).join('')+(extra.length?`<details style="margin-top:6px"><summary class="muted" style="cursor:pointer;font-size:13px">Also suggested (${extra.length})</summary>${extra.map(one).join('')}</details>`:''); })()}
-      <div class="row" style="margin-top:8px;gap:6px"><select data-ch="tladd" data-f="${F.form}" style="flex:1;min-width:0"><option value="">Add a student…</option>${others.map(({s,t})=>`<option value="${s}">${esc(sname(s))} (${t.neg} warnings)</option>`).join('')}</select></div>
-      ${cur.length?`<div class="muted" style="font-size:12px;margin-top:10px">This week: ${done} of ${cur.length} conversations done</div><div class="meter" style="margin-top:4px"><i style="width:${done/cur.length*100}%;background:var(--ok)"></i></div>`:''}
-    </div>`; }).join('');
-  return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())} · for the week of ${esc(fmtDate(nw))}</div><h1>Tutor lists</h1></div>
-    <span class="sp"></span><div class="row">${st.role==='slt'?scopeFilters():''}<button class="btn primary" data-act="slapprove" ${pending?'':'disabled'}>${pending?`Approve and send to tutors (${forms.length} forms)`:'✓ All lists sent'}</button></div></div>
-    <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-items:start">${panels}</div>`;
+  const forms = Data.allForms().filter(f=>st.role==='ll'?f.year===me().year:(st.yr==='all'||f.year===+st.yr));
+  const fset = new Set(forms.map(f=>f.form));
+  const rows = sl.filter(x=>x.for_week===nw&&fset.has(x.form)&&Data.student(x.student_id));
+  const main = rows.filter(x=>!(x.extra&&x.status==='removed')).sort((a,b)=>(+a.year)-(+b.year)||a.form.localeCompare(b.form)||(a.status==='removed')-(b.status==='removed')||b.negatives_last_week-a.negatives_last_week);
+  const extra = rows.filter(x=>x.extra&&x.status==='removed');
+  const pending = rows.filter(x=>x.status==='pending').length, on = rows.filter(x=>x.status!=='removed').length;
+  const listed = new Set(rows.map(x=>x.student_id));
+  const others = Data.allStudents().filter(S=>fset.has(S.form)&&!listed.has(S.id)).map(S=>({S,t:Data.studentStats(S.id)})).sort((a,b)=>b.t.neg-a.t.neg).slice(0,300);
+  const one = x=>{ const S=Data.student(x.student_id), off=x.status==='removed', F=Data.form(x.form)||{};
+    return `<tr style="${off?'opacity:.5':''}"><td style="width:34px"><input type="checkbox" ${off?'':'checked'} data-act="slt" data-id="${x.shortlist_id}" style="accent-color:var(--red);width:16px;height:16px"></td>
+      <td><b class="click" data-act="openstu" data-s="${S.id}" style="${off?'text-decoration:line-through':''}">${esc(S.first)} ${esc(S.last)}</b> ${tags(S)}</td><td>${esc(x.form)}</td><td>${esc(tname(F.tutor))}</td><td>${reasonPill(x)}</td></tr>`; };
+  return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())} · week of ${esc(fmtDate(nw))}</div><h1>Tutor lists</h1></div>
+    <span class="sp"></span><div class="row">${st.role==='slt'?scopeFilters():''}<button class="btn primary" data-act="slapprove" ${pending?'':'disabled'}>${pending?`Approve ${on} student${on===1?'':'s'}`:'✓ Sent to tutors'}</button></div></div>
+    <div class="panel" style="padding:0"><div class="scroll" style="border:0"><table><thead><tr><th></th><th>Student</th><th>Form</th><th>Tutor</th><th>Why</th></tr></thead>
+      <tbody>${main.map(one).join('')||'<tr><td colspan="5" class="muted" style="padding:16px">No one suggested</td></tr>'}</tbody></table></div>
+      <div class="row" style="padding:12px 14px;gap:10px;border-top:1px solid var(--line)"><select data-ch="tladd" style="flex:1;max-width:420px"><option value="">Add a student…</option>${others.map(({S,t})=>`<option value="${S.id}">${esc(S.first)} ${esc(S.last)} · ${esc(S.form)} (${t.neg} warnings)</option>`).join('')}</select>
+      ${extra.length?`<details><summary class="muted" style="cursor:pointer;font-size:13px">Over the form limit (${extra.length})</summary><table style="margin-top:6px"><tbody>${extra.map(one).join('')}</tbody></table></details>`:''}</div></div>`;
 }
 
 
@@ -1173,8 +1177,8 @@ function planDays(){
   return out;
 }
 const PORDER = ['P1','P2','P3','P4','P5'];
-function freeSlot(cond){ // first slot in the plan days where cond(day,p) holds and nothing is planned yet
-  const taken=new Set(Data.plan().filter(x=>!x.done).map(x=>x.date+'|'+x.p));
+function freeSlot(cond, extra){ // first slot in the plan days where cond(day,p) holds and nothing is planned yet (extra: slots already promised to earlier suggestions)
+  const taken=new Set(Data.plan().filter(x=>!x.done).map(x=>x.date+'|'+x.p)); if(extra) extra.forEach(k=>taken.add(k));
   for(const D of planDays()) for(const p of PORDER){ if(D.today && PORDER.indexOf(p)<=PORDER.indexOf(st.period)) continue; if(taken.has(D.iso+'|'+p)) continue; if(Data.staffSlot(st.who,D.day,p)) continue; if(cond(D.day,p)) return {date:D.iso, day:D.day, p}; }
   return null;
 }
@@ -1220,25 +1224,28 @@ function planSuggestions(){
     // escalate only when earlier steps have been tried and it is still going on
     const v=visits(C.id); let level = 1; if(v>=1&&run>=TH('planMeet')) level=2; if(level===2&&(met(C.id)||(v>=2&&run>=TH('planHod')))) level=3;
     const e=elsewhere(C.id), why = `${s.neg} warnings in ${s.lessons} lessons (usually ${Math.round(avg*s.lessons)}), ${run} week${run>1?'s':''} running. Same students elsewhere: about ${e.eq}`+(v?`. ${v} drop-in${v>1?'s':''} already`:'');
-    if(level===1){ const sl=freeSlot((d,p)=>classOn(C.id,d,p)); if(sl) out.push({key:'drop-'+C.id, kind:'drop', cls:C.id, title:`Drop in on ${C.code}`, sub:`${tname(C.teacher)} · ${C.subject}`, why, room:classOn(C.id,sl.day,sl.p).room, ...sl, score:s.rate/avg}); }
-    else if(level===2){ const sl=freeSlot((d,p)=>!Data.staffSlot(C.teacher,d,p)); if(sl) out.push({key:'meet-'+C.id, kind:'meet', cls:C.id, with:C.teacher, title:`Meet ${tname(C.teacher)} about ${C.code}`, sub:'Persistent issue', why, room:'', ...sl, score:2+s.rate/avg}); }
+    if(level===1){ const sl=freeSlot((d,p)=>classOn(C.id,d,p)); if(sl) out.push({cond:(d,p)=>classOn(C.id,d,p), roomAt:(d,p)=>classOn(C.id,d,p).room, key:'drop-'+C.id, kind:'drop', cls:C.id, title:`Drop in on ${C.code}`, sub:`${tname(C.teacher)} · ${C.subject}`, why, room:classOn(C.id,sl.day,sl.p).room, ...sl, score:s.rate/avg}); }
+    else if(level===2){ const sl=freeSlot((d,p)=>!Data.staffSlot(C.teacher,d,p)); if(sl) out.push({cond:(d,p)=>!Data.staffSlot(C.teacher,d,p), key:'meet-'+C.id, kind:'meet', cls:C.id, with:C.teacher, title:`Meet ${tname(C.teacher)} about ${C.code}`, sub:'Persistent issue', why, room:'', ...sl, score:2+s.rate/avg}); }
     else { const esc2 = st.role==='hod' ? llOf(C.year) : hodOf(C.dept);
       if(!esc2||esc2.id===st.who) return; const sl=freeSlot((d,p)=>!Data.staffSlot(esc2.id,d,p));
-      if(sl) out.push({key:'hod-'+C.id, kind:'hod', cls:C.id, with:esc2.id, title:`Meet ${esc2.name} about ${C.code}`, sub:st.role==='hod'?'Learning Leader, still not improving':`Head of ${esc2.dept}, still not improving`, why, room:'', ...sl, score:4+s.rate/avg}); }
+      if(sl) out.push({cond:(d,p)=>!Data.staffSlot(esc2.id,d,p), key:'hod-'+C.id, kind:'hod', cls:C.id, with:esc2.id, title:`Meet ${esc2.name} about ${C.code}`, sub:st.role==='hod'?'Learning Leader, still not improving':`Head of ${esc2.dept}, still not improving`, why, room:'', ...sl, score:4+s.rate/avg}); }
   });
   if(st.role!=='hod'){
     Data.allStudents().filter(S=>inScopeStudent(S.id)).map(S=>({S,x:Data.studentStats(S.id)})).filter(o=>o.x.change>0).sort((a,b)=>(b.x.neg+b.x.change)-(a.x.neg+a.x.change)).slice(0,4).forEach(({S,x})=>{
       const worst=Data.classesOf(S.id).map(k=>({k,n:Data.studentInClass(S.id,k)})).map(o=>({...o,neg:o.n[2]+o.n[3]+o.n[4]+o.n[5]})).sort((a,b)=>b.neg-a.neg)[0]; if(!worst||!worst.neg) return;
       const C=Data.cls(worst.k), sl=freeSlot((d,p)=>classOn(C.id,d,p)); if(!sl) return;
-      out.push({key:'see-'+S.id, kind:'see', cls:C.id, student:S.id, title:`See ${S.first} ${S.last} in ${C.code}`, sub:`${S.form} · ${tname(C.teacher)}`, why:`${x.neg} warnings in 3 weeks (+${x.change}), ${worst.neg} of them in ${C.subject}`, room:classOn(C.id,sl.day,sl.p).room, ...sl, score:1.5+x.change/10}); });
+      out.push({cond:(d,p)=>classOn(C.id,d,p), roomAt:(d,p)=>classOn(C.id,d,p).room, key:'see-'+S.id, kind:'see', cls:C.id, student:S.id, title:`See ${S.first} ${S.last} in ${C.code}`, sub:`${S.form} · ${tname(C.teacher)}`, why:`${x.neg} warnings in 3 weeks (+${x.change}), ${worst.neg} of them in ${C.subject}`, room:classOn(C.id,sl.day,sl.p).room, ...sl, score:1.5+x.change/10}); });
   }
   // skipping (N) is urgent: speak to them at the next lesson you're free
   if(st.role!=='hod') Data.allStudents().filter(S=>inScopeStudent(S.id)).map(S=>({S,a:Data.studentAtt(S.id)})).filter(o=>o.a.skipWk>0).sort((a,b)=>b.a.skipWk-a.a.skipWk).forEach(({S,a})=>{
     const r=Data.attRows(S.id).find(x=>x.code==='N'), C=r&&Data.cls(r.cls), sl=freeSlot((d,p)=>Data.location(S.id,d,p)&&p!=='Form'); if(!sl) return; const o=Data.location(S.id,sl.day,sl.p);
-    out.push({key:'skip-'+S.id+'-'+thisWeek(), kind:'skip', student:S.id, cls:o.cls||'', title:`Speak to ${S.first} ${S.last}`, sub:`${S.form} · skipped ${a.skipWk} this week`, why:C?`Not in ${C.code} ${Data.dateLabel(r.d)} ${r.label}`:'', room:o.room, ...sl, score:10+a.skipWk}); });
+    out.push({cond:(d,p)=>Data.location(S.id,d,p)&&p!=='Form', roomAt:(d,p)=>Data.location(S.id,d,p).room, clsAt:(d,p)=>Data.location(S.id,d,p).cls||'', key:'skip-'+S.id+'-'+thisWeek(), kind:'skip', student:S.id, cls:o.cls||'', title:`Speak to ${S.first} ${S.last}`, sub:`${S.form} · skipped ${a.skipWk} this week`, why:C?`Not in ${C.code} ${Data.dateLabel(r.d)} ${r.label}`:'', room:o.room, ...sl, score:10+a.skipWk}); });
   const ok=out.filter(x=>!hidden.has(x.key)&&!have.has(x.key)).sort((a,b)=>b.score-a.score);
   const pick=[...ok.filter(x=>x.kind==='skip').slice(0,4)]; ['hod','meet','see','drop'].forEach(k=>pick.push(...ok.filter(x=>x.kind===k).slice(0,k==='drop'?4:3)));
-  return pick.slice(0,9+Math.min(4,pick.filter(x=>x.kind==='skip').length));
+  // give each suggestion the slot it would really get if they were added in this order (as "Add all" does)
+  const tk=new Set(), res=[];
+  pick.slice(0,9+Math.min(4,pick.filter(x=>x.kind==='skip').length)).forEach(x=>{ const sl=freeSlot(x.cond,tk); if(!sl) return; Object.assign(x,sl); if(x.roomAt) x.room=x.roomAt(sl.day,sl.p)||''; if(x.clsAt) x.cls=x.clsAt(sl.day,sl.p); tk.add(sl.date+'|'+sl.p); res.push(x); });
+  return res;
 }
 const PKIND = {drop:['Drop-in','var(--red)'], see:['See in action','var(--gold-ink)'], meet:['Meet teacher','#2b6cb0'], hod:['Escalate','#7a3db8'], req:['Requested drop-in','var(--ok)'], talk:['Speak to student','#b4456a'], skip:['Skipped lesson','var(--bad)']};
 function planSection(){
@@ -1261,17 +1268,17 @@ function planSection(){
         :(x.kind==='drop'||x.kind==='see'||x.kind==='req')?`<button class="btn small" data-act="ocopen" data-k="${x.kind==='req'?'dropin':'visit'}" data-id="${x.reqId||''}" data-c="${x.cls}" data-plan="${x.id}">Record visit</button>`
         :x.kind==='talk'?`<button class="btn small" data-act="ocopen" data-k="ref" data-id="${x.ref}" data-s="${x.student}" data-sub="${esc(x.why||'')}" data-plan="${x.id}">Record</button>`:''}
       <button class="btn ghost small" data-act="planrm" data-id="${x.id}" title="Remove">✕</button></div>`; };
+  const fo=k=>st.fold&&st.fold[k];
   return `<div class="pdays">${days.map(d=>`<button class="${d.iso===st.pday?'on':''}" data-act="pday" data-v="${d.iso}"><b>${d.today?'Today':esc(d.day)}</b><small>${esc(fmtDate(d.iso).split(' ').slice(1).join(' '))}</small>${cnt(d.iso)?`<span class="count">${cnt(d.iso)}</span>`:''}</button>`).join('')}</div>
-  <div class="plan">
-    <div>${missed.length?`<div class="panel" style="border-color:#efc2bf"><div class="ph"><h2>Missed</h2><span class="count">${missed.length}</span><span class="sp"></span>${missed.length>1?`<button class="btn small primary" data-act="rollall">Roll all on</button>`:''}</div>${missed.map(x=>row(x,true)).join('')}</div>`:''}
+    ${missed.length?`<div class="panel" style="border-color:#efc2bf"><div class="ph"><h2>Missed</h2><span class="count">${missed.length}</span><span class="sp"></span>${missed.length>1?`<button class="btn small primary" data-act="rollall">Roll all on</button>`:''}</div>${missed.map(x=>row(x,true)).join('')}</div>`:''}
     <div class="panel"><div class="ph"><h2>${D.today?'Today':esc(fmtDate(D.iso))}</h2>${open.length?`<span class="count">${open.length}</span>`:''}</div>
       ${open.map(x=>row(x)).join('')||`<div class="empty">${done.length?'✓ All done':'Nothing planned'}</div>`}
-      ${done.length?`<details style="margin-top:8px"><summary class="muted" style="cursor:pointer;font-size:13px">Done (${done.length})</summary>${done.map(x=>row(x)).join('')}</details>`:''}</div></div>
-    <div class="panel"><div class="ph"><h2>Suggested</h2>${sug.length?`<span class="count gold">${sug.length}</span>`:''}<span class="sp"></span>${Data.planHidden().length?`<button class="btn ghost small" data-act="planunhide">Show dismissed</button>`:''}${sug.length>1?`<button class="btn small primary" data-act="planall">Add all to my plan</button>`:''}</div>
+      ${done.length?`<details style="margin-top:8px" ${fo('pdone')?'open':''}><summary class="muted" data-act="fold" data-v="pdone" style="cursor:pointer;font-size:13px">Done (${done.length})</summary>${done.map(x=>row(x)).join('')}</details>`:''}</div>
+    ${sug.length||Data.planHidden().length?`<details class="panel restfold" ${fo('ideas')?'open':''}><summary data-act="fold" data-v="ideas">Ideas (${sug.length})</summary>
+      <div class="row" style="margin:10px 0 8px;gap:6px">${sug.length>1?`<button class="btn small primary" data-act="planall">Add all to plan</button>`:''}<span class="sp"></span>${Data.planHidden().length?`<button class="btn ghost small" data-act="planunhide">Show dismissed</button>`:''}</div>
       ${sug.map(x=>{ const [lab,col]=PKIND[x.kind]; return `<div class="psug" style="border-left-color:${col}"><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="vk" style="color:${col}">${lab}</span><b style="flex:1">${esc(x.title)}</b><span class="pill grey">${esc(x.date===Data.todayISO(st.day)?'Today':x.day)} ${x.p}</span></div>
         <div class="muted" style="font-size:12.5px;margin-top:3px">${esc(x.sub)}${x.room?' · Room '+esc(x.room):''}</div><div style="font-size:12.5px;margin-top:3px">${esc(x.why)}</div>
-        <div class="row" style="margin-top:8px;gap:6px"><button class="btn small primary" data-act="planadd" data-key="${esc(x.key)}">Add to my plan</button><button class="btn ghost small" data-act="planhide" data-key="${esc(x.key)}">Dismiss</button></div></div>`; }).join('')||'<div class="empty">Nothing to suggest</div>'}</div>
-  </div>`;
+        <div class="row" style="margin-top:8px;gap:6px"><button class="btn small primary" data-act="planadd" data-key="${esc(x.key)}">Add to plan</button><button class="btn ghost small" data-act="planhide" data-key="${esc(x.key)}">Dismiss</button></div></div>`; }).join('')||'<div class="empty">Nothing to suggest</div>'}</details>`:''}`;
 }
 
 /* ---------- Student vault: one file per student, like CPOMS ---------- */
@@ -1352,10 +1359,11 @@ function viewVault(){
       <div style="flex:1"><h2 style="font-size:21px;margin:0">${esc(S.first)} ${esc(S.last)} <span style="font-size:13px">${tags(S)}</span></h2>
         <div class="muted" style="font-size:13px;margin-top:2px">Year ${S.year} · ${esc(S.form)}${F?' · Tutor '+esc(tname(F.tutor)):''}${LLs?' · LL '+esc(LLs.name):''}</div>
         <div class="row" style="gap:6px;margin-top:8px"><span class="pill ${x.change>0?'red':'ok'}">${x.neg} warnings, ${x.change>0?'+':''}${x.change}</span>${inc?`<span class="pill bad">${inc} removed or patrol</span>`:''}${open?`<span class="pill gold">${open} open request${open>1?'s':''}</span>`:''}</div></div>
-      <div class="row" style="gap:6px"><button class="btn small" data-act="cmopen" data-ref="">Add comment</button><button class="btn small primary" data-act="delegate" data-s="${sid}">Send a request</button><button class="btn small ghost" data-act="openstu" data-s="${sid}">Codes</button><button class="btn small" data-act="vexport" data-v="csv">Export (.csv)</button><button class="btn small" data-act="vexport" data-v="pdf">Print or PDF</button></div></div>
+      <div class="row" style="gap:6px"><button class="btn small" data-act="cmopen" data-ref="">Add comment</button><button class="btn small primary" data-act="delegate" data-s="${sid}">Send a request</button><button class="btn small" data-act="vexport" data-v="csv">Export (.csv)</button><button class="btn small" data-act="vexport" data-v="pdf">Print or PDF</button></div></div>
       ${cm.ref===''&&cm.text!==undefined?cmBox(''):''}</div>
     <div class="seg" style="margin-bottom:12px">${groups.map(([k,l])=>{const n=k==='all'?all.length:all.filter(e=>e.k===k||(k==='action'&&(e.k==='praise'||e.k==='dropin'))).length; return `<button class="${f===k?'on':''}" data-act="vfilt" data-v="${k}" ${n||k==='all'?'':'disabled'}>${l} <span class="muted" style="font-size:12px">${n}</span></button>`;}).join('')}</div>
     <div class="panel">${items||'<div class="empty">Nothing here.</div>'}</div>
+    <details class="panel restfold" ${st.fold&&st.fold.vcodes?'open':''}><summary data-act="fold" data-v="vcodes">Codes by week and class</summary><div style="margin-top:10px">${stuCodesHTML(sid)}</div></details>
   </div></div>`;
 }
 
@@ -1383,7 +1391,7 @@ function effect(series, iso){ // average warnings a week in the 2 weeks before a
   const w=wkOf(iso); if(w<1) return null; const b=[w-2,w-1].filter(i=>i>=0), a=[w+1,w+2].filter(i=>i<series.length); if(!a.length) return {soon:true};
   const av=ix=>ix.reduce((t,i)=>t+series[i],0)/ix.length, before=av(b), after=av(a); if(!before&&!after) return null;
   return {before, after, better:after<before, worse:after>before}; }
-const effPill = e=>!e?'':e.soon?'<span class="pill grey" title="Not enough weeks since">Too soon</span>':`<span class="pill ${e.better?'ok':e.worse?'bad':'grey'}" title="Warnings a week, 2 weeks before and after">${fmtN(e.before)} → ${fmtN(e.after)} a week</span>`;
+const effPill = e=>!e?'':e.soon?'':`<span class="pill ${e.better?'ok':e.worse?'bad':'grey'}" title="Warnings a week, 2 weeks before and after">${fmtN(e.before)} → ${fmtN(e.after)} a week</span>`;
 const fmtN = v=>Number.isInteger(v)?String(v):v.toFixed(1);
 function interventions(scopeStu){ // every measurable intervention, with its effect
   const out=[]; const ok=sid=>!scopeStu||scopeStu(sid);
@@ -1398,7 +1406,9 @@ const chg = (now,before)=>{ const d=now-before; return `<span style="color:${d>0
 const isWatch = x=>x.change>=TH('watchChange')&&x.neg>=TH('watchNeg');
 function didItWork(){
   const IV=interventions(S=>inScopeStudent(S)&&(st.yr==='all'||Data.student(S).year===+st.yr));
-  const rows=[['convo','Tutor conversations','students'],['fup','Follow-ups done','students'],['drop','Drop-in visits','classes']].map(([k,l,u])=>({l,u,R:effRoll(IV.filter(x=>x.kind===k&&(k!=='drop'||st.yr==='all'||Data.cls(x.cls).year===+st.yr)))}));
+  // a row measured on only a handful of people says nothing, so leave it out
+  const rows=[['convo','Tutor conversations','students'],['fup','Follow-ups done','students'],['drop','Drop-in visits','classes']].map(([k,l,u])=>({l,u,R:effRoll(IV.filter(x=>x.kind===k&&(k!=='drop'||st.yr==='all'||Data.cls(x.cls).year===+st.yr)))})).filter(r=>r.R.m>=TH('didMin'));
+  if(!rows.length) return '';
   return `<div class="panel"><div class="ph"><h2>Did it work?</h2><span class="sp"></span><span class="muted" style="font-size:12.5px">Warnings a week, 2 weeks before and after</span></div><div class="scroll"><table><thead><tr><th>Intervention</th><th class="n">Done</th><th class="n">Measured</th><th>Improved after</th><th class="n">Before</th><th class="n">After</th><th class="n">Change</th></tr></thead><tbody>
     ${rows.map(({l,u,R})=>`<tr><td><b>${l}</b></td><td class="n">${R.n}</td><td class="n">${R.m}</td><td style="min-width:170px">${R.m?`<div class="row" style="gap:8px;flex-wrap:nowrap"><div class="meter" style="flex:1"><i style="width:${R.pct}%;background:${R.pct>=50?'var(--ok)':'var(--warn)'}"></i></div><span style="font-size:12.5px;white-space:nowrap">${R.imp} of ${R.m} ${u}</span></div>`:'<span class="muted">Too soon</span>'}</td><td class="n">${R.m?fmtN(Math.round(R.before*10)/10):''}</td><td class="n">${R.m?fmtN(Math.round(R.after*10)/10):''}</td><td class="n">${R.m?`<b class="${R.fall>0?'down':R.fall<0?'up':''}">${R.fall>0?'▼ '+R.fall+'%':R.fall<0?'▲ '+(-R.fall)+'%':'0%'}</b>`:''}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
@@ -1416,9 +1426,10 @@ function viewOverview(){
     const tc=sa.tutors.filter(t=>t.F.year===y), done=tc.reduce((a,t)=>a+t.done,0), tot=tc.reduce((a,t)=>a+t.total,0);
     return {y,ll,a,w,conv:tot?done/tot:null};
   });
-  const depts = [...new Set(scoped.map(x=>x.C.dept))].sort().map(d=>{ const cl=scoped.filter(x=>x.C.dept===d); return {d, hod:hodOf(d), a:aggClasses(cl)}; }).sort((x,y)=>(y.a.nw-y.a.np)-(x.a.nw-x.a.np));
-  const worstCls = scoped.filter(x=>isDeclining(x.s)&&!flat4(x.s)).sort((a,b)=>b.s.slope-a.s.slope).slice(0,5);
-  const risers = studs.slice().sort((a,b)=>b.x.change-a.x.change).slice(0,5);
+  // departments differ in size, so compare each with its own usual: per 100 lessons, and % change on the 3 weeks before
+  const pct = a=>a.prate?Math.round((a.rate-a.prate)/a.prate*100):0;
+  const depts = [...new Set(scoped.map(x=>x.C.dept))].sort().map(d=>{ const cl=scoped.filter(x=>x.C.dept===d); return {d, hod:hodOf(d), a:aggClasses(cl)}; }).map(r=>({...r,pc:pct(r.a)})).sort((x,y)=>y.pc-x.pc);
+  const pcCell = v=>`<b class="${v>0?'up':v<0?'down':''}">${v>0?'▲ +'+v+'%':v<0?'▼ '+(-v)+'%':'0%'}</b>`;
   const late = sa.late;
   const stat = (k,v,d,col,go)=>`<div class="stat ${go?'click':''}" ${go?`data-act="ovgo" data-v="${go}"`:''}><div class="k">${k}</div><div class="v" style="${col?'color:'+col:''}">${v}</div>${d?`<div class="d">${d}</div>`:''}</div>`;
   return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())} · last 3 weeks against the 3 before</div><h1>Overview</h1></div><span class="sp"></span>${scopeFilters()}</div>
@@ -1428,16 +1439,13 @@ function viewOverview(){
     ${stat('Classes getting worse',A.dec,`of ${A.n}, ${A.imp} improving`,A.dec?'var(--bad)':'','ana')}
     ${stat('Students to watch',watch,'warnings up sharply',watch?'var(--bad)':'','students')}
     ${stat('Staff behind on actions',behind,`${tb} tutor${tb===1?'':'s'} · ${lb} LL${lb===1?'':'s'} · ${hb} HoD${hb===1?'':'s'} · ${late} overdue`,behind?'var(--warn)':'',`staff|${tb?'tutors':lb?'lls':hb?'hods':'fups'}`)}</div>
-  <div class="panel"><div class="ph"><h2>By year group</h2></div><div class="scroll"><table><thead><tr><th>Year</th><th>Learning Leader</th><th class="n">Warnings, 3 weeks</th><th>Change</th><th>6 weeks</th><th class="n">Getting worse</th><th class="n">To watch</th><th class="n">Registers not changed</th><th>Tutor conversations this week</th></tr></thead><tbody>
-    ${years.map(r=>`<tr class="click" data-act="yrgo" data-v="${r.y}"><td><b>Year ${r.y}</b></td><td>${esc(r.ll?r.ll.name:'')}</td><td class="n"><b>${r.a.nw}</b></td><td>${cntD(r.a)}</td><td>${lineSpark(r.a.weekly,90,22)}</td>
+  <div class="panel"><div class="ph"><h2>By year group</h2></div><div class="scroll"><table><thead><tr><th>Year</th><th>Learning Leader</th><th class="n">Warnings, 3 weeks</th><th>Change</th><th class="n">Getting worse</th><th class="n">To watch</th><th class="n">Registers not changed</th><th>Tutor conversations this week</th></tr></thead><tbody>
+    ${years.map(r=>`<tr class="click" data-act="yrgo" data-v="${r.y}"><td><b>Year ${r.y}</b></td><td>${esc(r.ll?r.ll.name:'')}</td><td class="n"><b>${r.a.nw}</b></td><td>${cntD(r.a)}</td>
       <td class="n" style="${r.a.dec?'color:var(--bad);font-weight:600':''}">${r.a.dec}</td><td class="n" style="${r.w?'color:var(--bad);font-weight:600':''}">${r.w}</td><td class="n">${r.a.flat}</td>
-      <td style="min-width:150px">${r.conv==null?'<span class="muted">No list</span>':`<div class="row" style="gap:8px;flex-wrap:nowrap"><div class="meter" style="flex:1"><i style="width:${r.conv*100}%;background:${r.conv<0.5?'var(--warn)':'var(--ok)'}"></i></div><span style="font-size:12.5px">${Math.round(r.conv*100)}%</span></div>`}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="grid2">
-    <div class="panel"><div class="ph"><h2>Classes getting worse fastest</h2></div>${worstCls.map(({C,s})=>`<div class="row click" data-act="openclass" data-c="${C.id}" style="padding:7px 0;border-top:1px solid var(--line);gap:10px;flex-wrap:nowrap;cursor:pointer"><b style="width:80px">${esc(C.code)}</b><span style="flex:1" class="muted">${esc(tname(C.teacher))} · ${esc(C.subject||C.dept)}</span>${lineSpark(s.weekly,70,20)}<span style="min-width:110px;text-align:right;white-space:nowrap">${pneg(s)} → <b>${s.neg}</b> <span class="muted" style="font-size:12px">in ${s.lessons}</span></span></div>`).join('')||'<div class="empty">No classes getting worse.</div>'}</div>
-    <div class="panel"><div class="ph"><h2>Students rising most</h2></div>${risers.map(({S,x})=>`<div class="row" data-act="openstu" data-s="${S.id}" style="padding:7px 0;border-top:1px solid var(--line);gap:10px;flex-wrap:nowrap;cursor:pointer"><b style="flex:1">${esc(S.first)} ${esc(S.last)} ${tags(S)}</b><span class="muted">${esc(S.form)}</span><span style="width:150px;text-align:right;white-space:nowrap">${x.neg} warnings <b style="color:var(--bad)">+${x.change}</b></span></div>`).join('')}</div></div>
+      <td style="min-width:150px">${r.conv==null?'':`<div class="row" style="gap:8px;flex-wrap:nowrap"><div class="meter" style="flex:1"><i style="width:${r.conv*100}%;background:${r.conv<0.5?'var(--warn)':'var(--ok)'}"></i></div><span style="font-size:12.5px">${Math.round(r.conv*100)}%</span></div>`}</td></tr>`).join('')}</tbody></table></div></div>
   ${didItWork()}
-  <div class="panel"><div class="ph"><h2>By department</h2><span class="sp"></span><span class="muted" style="font-size:12.5px">Biggest rise first</span></div><div class="scroll"><table><thead><tr><th>Department</th><th>Head of Department</th><th class="n">Warnings, 3 weeks</th><th>Change</th><th>6 weeks</th><th class="n">Getting worse</th><th class="n">Registers not changed</th></tr></thead><tbody>
-    ${depts.map(r=>`<tr ${r.hod?`class="click" data-act="openteacher" data-t="${r.hod.id}"`:''}><td><b>${esc(r.d)}</b></td><td>${esc(r.hod?r.hod.name:'')}</td><td class="n"><b>${r.a.nw}</b></td><td>${cntD(r.a)}</td><td>${lineSpark(r.a.weekly,90,22)}</td><td class="n" style="${r.a.dec?'color:var(--bad);font-weight:600':''}">${r.a.dec}</td><td class="n">${r.a.flat}</td></tr>`).join('')}</tbody></table></div></div>`;
+  <div class="panel"><div class="ph"><h2>By department</h2></div><div class="scroll"><table><thead><tr><th>Department</th><th>Head of Department</th><th class="n">Warnings, 3 weeks</th><th class="n">Per 100 lessons</th><th class="n">Against usual</th><th class="n">Getting worse</th><th class="n">Registers not changed</th></tr></thead><tbody>
+    ${depts.map(r=>`<tr ${r.hod?`class="click" data-act="openteacher" data-t="${r.hod.id}"`:''}><td><b>${esc(r.d)}</b></td><td>${esc(r.hod?r.hod.name:'')}</td><td class="n"><b>${r.a.nw}</b></td><td class="n">${fmtN(Math.round(r.a.rate*1000)/10)}</td><td class="n">${pcCell(r.pc)}</td><td class="n" style="${r.a.dec?'color:var(--bad);font-weight:600':''}">${r.a.dec}</td><td class="n">${r.a.flat}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
 /* ---------- SLT: who is doing their actions ---------- */
@@ -1493,22 +1501,27 @@ function staffDetail(g, r){
   return `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${items.join('')||'<span class="muted">Nothing outstanding</span>'}</div>
     <div class="row" style="gap:6px">${nudged?'<span class="pill ok">✓ Reminded today</span>':`<button class="btn small primary" data-act="nudge" data-t="${t}" data-g="${g}">Send reminder</button>`}${cover}<button class="btn small ghost" data-act="openteacher" data-t="${t}">Open profile</button></div>`;
 }
-const impCell = R=>R.m?`<span class="pill ${R.pct>=50?'ok':'gold'}" title="${R.imp} of ${R.m} had fewer warnings in the 2 weeks after">${R.imp} of ${R.m}</span>`:'<span class="muted" style="font-size:12.5px">Too soon</span>';
+const impCell = R=>R.m?`<span class="pill ${R.pct>=50?'ok':'gold'}" title="${R.imp} of ${R.m} had fewer warnings in the 2 weeks after">${R.imp} of ${R.m}</span>`:'';
 function viewStaff(){
-  const D = staffActionData(), g = st.sgrp||'tutors';
+  const D = staffActionData();
   const tb = D.tutors.filter(t=>t.behind).length, lb = D.lls.filter(x=>x.issues.length).length, hb = D.hods.filter(x=>x.issues.length).length, fb = D.fups.filter(o=>o.late).length;
   const seg = [['tutors','Tutors',tb],['lls','Learning Leaders',lb],['hods','Heads of department',hb],['fups','Follow-ups',fb]];
+  const g = st.sgrp || (seg.find(x=>x[2])||seg[0])[0]; // open on the first group with problems
+  // list only people with something outstanding; everyone else folds into "N up to date"
+  const outst = {tutors:r=>r.behind||(r.total&&r.rate<1), lls:r=>r.issues.length, hods:r=>r.issues.length, fups:o=>o.late||o.open};
+  const split = xs=>{ const a=xs.filter(outst[g]), b=xs.filter(x=>!outst[g](x)); return st.fold&&st.fold['up'+g]?a.concat(b):a; };
+  const upRow = (xs,cols)=>{ const n=xs.filter(x=>!outst[g](x)).length; return n?`<tr><td colspan="${cols}" style="border-bottom:0"><a class="muted" data-act="fold" data-v="up${g}" style="cursor:pointer;font-weight:600">${st.fold&&st.fold['up'+g]?'Hide the '+n+' up to date ‹':n+' up to date ›'}</a></td></tr>`:''; };
   const issueList = xs=>xs.length?xs.map(i=>`<span class="pill ${/not|late|nothing/.test(i)?'bad':'gold'}" style="margin:1px 4px 1px 0">${esc(i)}</span>`).join(''):'<span class="pill ok">✓ Up to date</span>';
   const meter = (v,warn)=>`<div class="row" style="gap:8px;flex-wrap:nowrap;min-width:140px"><div class="meter" style="flex:1"><i style="width:${v*100}%;background:${warn?'var(--warn)':'var(--ok)'}"></i></div><span style="font-size:12.5px;width:34px">${Math.round(v*100)}%</span></div>`;
   let body='';
   if(g==='tutors') body = `<div class="scroll"><table><thead><tr><th>Form</th><th>Tutor</th><th>This week</th><th class="n">Done</th><th>Previous 2 weeks</th><th>Last conversation</th><th>Improved after</th><th></th></tr></thead><tbody>
-    ${(()=>{ const IV=interventions(); return D.tutors.map(r=>`<tr class="click ${st.sopen==='tutors'+r.t?'open':''}" data-act="sopen" data-v="tutors${r.t}"><td><b>${esc(r.F.form)}</b></td><td>${esc(tname(r.t))}</td><td>${r.total?meter(r.rate,r.rate<0.5):'<span class="muted">No list</span>'}</td><td class="n">${r.done} of ${r.total}</td><td>${r.ptotal?meter(r.prate,r.prate<0.5):''}</td><td>${r.last?esc(fmtDate(r.last)):'<span class="muted">Never</span>'}</td><td>${impCell(effRoll(IV.filter(x=>x.kind==='convo'&&x.who===r.t)))}</td><td>${r.behind?'<span class="pill bad">Behind</span>':r.total&&r.rate<1?'<span class="pill gold">In progress</span>':'<span class="pill ok">✓</span>'}</td></tr>${st.sopen==='tutors'+r.t?`<tr class="xrow"><td colspan="8">${staffDetail('tutors',r)}</td></tr>`:''}`).join(''); })()}</tbody></table></div>`;
+    ${(()=>{ const IV=interventions(); return split(D.tutors).map(r=>`<tr class="click ${st.sopen==='tutors'+r.t?'open':''}" data-act="sopen" data-v="tutors${r.t}"><td><b>${esc(r.F.form)}</b></td><td>${esc(tname(r.t))}</td><td>${r.total?meter(r.rate,r.rate<0.5):''}</td><td class="n">${r.done} of ${r.total}</td><td>${r.ptotal?meter(r.prate,r.prate<0.5):''}</td><td>${r.last?esc(fmtDate(r.last)):'<span class="muted">Never</span>'}</td><td>${impCell(effRoll(IV.filter(x=>x.kind==='convo'&&x.who===r.t)))}</td><td>${r.behind?'<span class="pill bad">Behind</span>':r.total&&r.rate<1?'<span class="pill gold">In progress</span>':'<span class="pill ok">✓</span>'}</td></tr>${st.sopen==='tutors'+r.t?`<tr class="xrow"><td colspan="8">${staffDetail('tutors',r)}</td></tr>`:''}`).join('')+upRow(D.tutors,8); })()}</tbody></table></div>`;
   if(g==='lls') body = `<div class="scroll"><table><thead><tr><th>Year</th><th>Learning Leader</th><th class="n">Drop-ins to them</th><th class="n">Visits recorded</th><th class="n">Actions, 3 weeks</th><th class="n">Follow-ups set</th><th>Improved after</th><th>Needs doing</th></tr></thead><tbody>
-    ${(()=>{ const IV=interventions(); return D.lls.map(r=>`<tr class="click" data-act="sopen" data-v="lls${r.T.id}"><td><b>Year ${r.T.year}</b></td><td>${esc(r.T.name)}</td><td class="n">${r.ds.n}</td><td class="n">${r.ds.visits}</td><td class="n">${r.acts}</td><td class="n">${r.set}</td><td>${impCell(effRoll(IV.filter(x=>(x.kind==='fup'&&x.by===r.T.id)||(x.kind==='drop'&&x.who===r.T.id))))}</td><td>${issueList(r.issues)}</td></tr>${st.sopen==='lls'+r.T.id?`<tr class="xrow"><td colspan="8">${staffDetail('lls',r)}</td></tr>`:''}`).join(''); })()}</tbody></table></div>`;
+    ${(()=>{ const IV=interventions(); return split(D.lls).map(r=>`<tr class="click" data-act="sopen" data-v="lls${r.T.id}"><td><b>Year ${r.T.year}</b></td><td>${esc(r.T.name)}</td><td class="n">${r.ds.n}</td><td class="n">${r.ds.visits}</td><td class="n">${r.acts}</td><td class="n">${r.set}</td><td>${impCell(effRoll(IV.filter(x=>(x.kind==='fup'&&x.by===r.T.id)||(x.kind==='drop'&&x.who===r.T.id))))}</td><td>${issueList(r.issues)}</td></tr>${st.sopen==='lls'+r.T.id?`<tr class="xrow"><td colspan="8">${staffDetail('lls',r)}</td></tr>`:''}`).join('')+upRow(D.lls,8); })()}</tbody></table></div>`;
   if(g==='hods') body = `<div class="scroll"><table><thead><tr><th>Department</th><th>Head of Department</th><th class="n">Drop-ins to them</th><th class="n">Visits recorded</th><th class="n">Actions, 3 weeks</th><th class="n">Follow-ups set</th><th class="n">Classes getting worse</th><th>Needs doing</th></tr></thead><tbody>
-    ${D.hods.map(r=>`<tr class="click" data-act="sopen" data-v="hods${r.T.id}"><td><b>${esc(r.T.dept)}</b></td><td>${esc(r.T.name)}</td><td class="n">${r.ds.n}</td><td class="n">${r.ds.visits}</td><td class="n">${r.acts}</td><td class="n">${r.set}</td><td class="n">${r.dec}</td><td>${issueList(r.issues)}</td></tr>${st.sopen==='hods'+r.T.id?`<tr class="xrow"><td colspan="8">${staffDetail('hods',r)}</td></tr>`:''}`).join('')}</tbody></table></div>`;
+    ${split(D.hods).map(r=>`<tr class="click" data-act="sopen" data-v="hods${r.T.id}"><td><b>${esc(r.T.dept)}</b></td><td>${esc(r.T.name)}</td><td class="n">${r.ds.n}</td><td class="n">${r.ds.visits}</td><td class="n">${r.acts}</td><td class="n">${r.set}</td><td class="n">${r.dec}</td><td>${issueList(r.issues)}</td></tr>${st.sopen==='hods'+r.T.id?`<tr class="xrow"><td colspan="8">${staffDetail('hods',r)}</td></tr>`:''}`).join('')+upRow(D.hods,8)}</tbody></table></div>`;
   if(g==='fups') body = `<div class="scroll"><table><thead><tr><th>Staff</th><th>Department</th><th class="n">Overdue</th><th class="n">Open</th><th class="n">Done</th><th>Done on time</th></tr></thead><tbody>
-    ${D.fups.map(o=>{const T=Data.staff(o.t), tot=o.done+o.late+o.open; return `<tr class="click" data-act="sopen" data-v="fups${o.t}"><td><b>${esc(T.name)}</b></td><td>${esc(T.dept)}</td><td class="n" style="${o.late?'color:var(--bad);font-weight:700':''}">${o.late}</td><td class="n">${o.open}</td><td class="n">${o.done}</td><td>${meter(tot?o.done/tot:0,o.late>0)}</td></tr>${st.sopen==='fups'+o.t?`<tr class="xrow"><td colspan="6">${staffDetail('fups',o)}</td></tr>`:''}`;}).join('')}</tbody></table></div>`;
+    ${split(D.fups).map(o=>{const T=Data.staff(o.t), tot=o.done+o.late+o.open; return `<tr class="click" data-act="sopen" data-v="fups${o.t}"><td><b>${esc(T.name)}</b></td><td>${esc(T.dept)}</td><td class="n" style="${o.late?'color:var(--bad);font-weight:700':''}">${o.late}</td><td class="n">${o.open}</td><td class="n">${o.done}</td><td>${meter(tot?o.done/tot:0,o.late>0)}</td></tr>${st.sopen==='fups'+o.t?`<tr class="xrow"><td colspan="6">${staffDetail('fups',o)}</td></tr>`:''}`;}).join('')+upRow(D.fups,6)}</tbody></table></div>`;
   const tc = D.tutors.reduce((a,t)=>a+t.done,0), tt = D.tutors.reduce((a,t)=>a+t.total,0);
   const dr = Data.dropins().filter(d=>st.yr==='all'||(Data.cls(d.class_id)&&Data.cls(d.class_id).year===+st.yr)), dans = dr.filter(d=>d.status!=='requested'&&d.status!=='expired').length;
   return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())} · week of ${esc(fmtDate(thisWeek()))}</div><h1>Staff actions</h1></div><span class="sp"></span>${scopeFilters()}</div>
@@ -1569,7 +1582,7 @@ function viewSettings(){
   if(sec==='form') body = `<div class="grid2"><div>${optionList('topics','“What did you talk about?”')}${optionList('outcomes','“How did it go?”')}
     <div class="panel"><div class="ph"><h2>Outcomes that give the tutor a call-home task</h2></div><div class="chipsel">${set.outcomes.map(o=>`<button class="${(set.taskOutcomes||[]).includes(o)?'on':''}" data-act="taskout" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div></div>
     <div>${rulePanel(set.rule)}${thRows('Lists and tutors',[['Students per form list','formLimit',1,30,1,'then “also suggested”'],['Tutor is behind when under','tutorBehind',5,100,5,'% done','tutorBehindDay','by day','(1 = Monday)'],['Only mark behind with at least','behindMin',1,20,1,'students on the list']])}</div></div>`;
-  if(sec==='rules') body = `<div class="grid2"><div>${thRows('Classes',[['Flag removals and patrol at','seriousN',1,30,1,'in 3 weeks'],['Ignore classes with fewer than','minCount',0,50,1,'warnings in 3 weeks'],['Getting worse: slope over','declSlope',0.1,5,0.1,'warnings a lesson a week','declRel','and','% up'],['Codes not entered: lessons all 4s','notEntered',10,100,5,'%'],['“Mostly this lesson” at','lessonClass',1,10,0.5,'× the same students elsewhere']])}
+  if(sec==='rules') body = `<div class="grid2"><div>${thRows('Classes',[['Flag removals and patrol at','seriousN',1,30,1,'in 3 weeks'],['Ignore classes with fewer than','minCount',0,50,1,'warnings in 3 weeks'],['Getting worse: slope over','declSlope',0.1,5,0.1,'warnings a lesson a week','declRel','and','% up'],['Codes not entered: lessons all 4s','notEntered',10,100,5,'%'],['“Mostly this lesson” at','lessonClass',1,10,0.5,'× the same students elsewhere'],['Classes now: flag a class with','nowWatch',1,30,1,'students to watch'],['Did it work?: show when measured on at least','didMin',1,100,1,'students or classes']])}
     ${thRows('Students',[['To watch: up by at least','watchChange',1,50,1,'warnings','watchNeg','and at least','in 3 weeks']])}
     ${thRows('Analytics',[['Consistently high: above','highBar',1,3,0.05,'× school average','highWeeks','for at least','weeks running'],['Teacher “Check in”: warnings above','checkIn',1,3,0.1,'× average','checkInSerious','or removals above','× average'],['Rows in each list','anaRows',5,50,1,'']])}</div>
     <div>${thRows('Plan suggestions',[['Class needs a drop-in above','planBar',1,3,0.05,'× school average'],['Meet the teacher after','planMeet',1,10,1,'weeks running and a drop-in'],['Escalate after','planHod',1,15,1,'weeks running and 2 drop-ins']])}</div></div>`;
@@ -1607,51 +1620,34 @@ function scopeFilters(){
   return h;
 }
 const dblTag = o=>Data.isDouble(o.cls,o.day,o.period)?` <span class="pill grey dbl">${Data.plabel(o.cls,o.day,o.period)}</span>`:'';
-function summaryCard(o,C,s,w,dec,imp,req){
-  // headline: warnings a lesson, with the change; one bar split by code (toilet left out); 6-week line
-  const parts=[[1,5],[2,3],[3,2],[4,1],[5,0]].map(([i,code])=>({code,n:s.win[i]})), tot=parts.reduce((a,x)=>a+x.n,0)||1;
-  const ch=s.rate-s.prate, fivesPL=s.lessons?s.fives/s.lessons:0, ser=isSerious(s);
-  return `<div class="card ${ser||dec?'flag':imp?'good':''}" data-act="openclass" data-c="${C.id}">
-    ${req?'<span class="req pill gold">Drop-in requested</span>':''}
-    <div class="t"><div><h3>${esc(C.code)}</h3><div class="sub">${esc(C.subject)} · ${esc(tname(o.staff))} · ${esc(o.room)}${dblTag(o)}</div></div><span class="sp"></span>${trendPill(s)}</div>
-    <div class="row" style="margin:12px 0 8px;align-items:flex-end;gap:16px;flex-wrap:nowrap">
-      <div><div style="font-size:28px;font-weight:700;line-height:1">${s.neg}</div><div class="muted" style="font-size:12px">warnings in ${s.lessons} lessons</div></div>
-      <div style="font-size:13px;font-weight:600;padding-bottom:14px" class="${ch>0.02?'up':ch<-0.02?'down':'muted'}">${ch>0.02?'▲':ch<-0.02?'▼':'●'} ${s.neg-pneg(s)>0?'+':''}${s.neg-pneg(s)}</div>
-      <div><div style="font-size:20px;font-weight:700;line-height:1;color:var(--ok)">${fmt1(fivesPL)}</div><div class="muted" style="font-size:12px">5s a lesson</div></div>
-      <span class="sp"></span><div style="text-align:right">${lineSpark(s.weekly,80,28,dec?'var(--bad)':imp?'var(--ok)':'var(--muted)')}<div class="muted" style="font-size:11px">6 weeks</div></div></div>
-    <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:#eef0f3" title="Last 3 weeks, 4s and toilet left out">${parts.map(x=>x.n?`<i style="flex:${x.n};background:${cvar(x.code)}"></i>`:'').join('')}</div>
-    <div class="row" style="gap:10px;font-size:11.5px;color:var(--muted);margin-top:5px">${parts.map(x=>`<span><b style="color:${cvar(x.code)}">${x.n}</b> ${x.code===5?'5s':x.code===3?'1 warn':x.code===2?'2 warn':x.code===1?'removed':'patrol'}</span>`).join('')}</div>
-    ${w||ser?`<div class="foot">${ser?`<span class="pill bad">${s.serious} removed or patrol</span>`:''}${w?`<span class="pill red" title="Students whose warnings have risen sharply">${w} to watch</span>`:''}</div>`:''}</div>`;
+function nowCard(o,C,s,w,dec,imp,req){
+  const ser=isSerious(s), d=s.neg-pneg(s);
+  return `<div class="card ${ser||dec||req?'flag':imp?'good':''}" data-act="openclass" data-c="${C.id}">
+    <div class="t"><div><h3>${esc(C.code)}</h3><div class="sub">${esc(C.subject)} · ${esc(tname(o.staff))} · ${esc(o.room)}${dblTag(o)}</div></div><span class="sp"></span>
+      <div style="text-align:right"><div style="font-size:24px;font-weight:700;line-height:1">${s.neg}</div><div class="muted" style="font-size:11.5px;white-space:nowrap">warnings, 3 wks${d?` <b class="${d>0?'up':'down'}">${d>0?'+':''}${d}</b>`:''}</div></div></div>
+    <div class="foot" style="margin-top:10px">${req?'<span class="pill gold">Drop-in requested</span>':''}${ser?`<span class="pill bad">${s.serious} removed or patrol</span>`:''}${trendPill(s)}${w>=TH('nowWatch')?`<span class="pill red">${w} to watch</span>`:''}</div>
+    ${ser||dec?`<div style="margin-top:6px">${elseLine(C.id)}</div>`:''}</div>`;
 }
-const cardStyle = ()=>st.cardStyle||'counts';
 function viewNow(){
   const list = Data.slotAt(st.day, st.period).filter(o=>inScopeClass(o.cls))
     .map(o=>({o, C:Data.cls(o.cls), s:Data.classStats(o.cls)})).filter(x=>x.s);
   const requests = Data.dropins().filter(r=>(r.to_staff_id===st.who||(isPool(r)&&r.status==='requested')) && r.status!=='completed' && r.status!=='declined' && r.date===Data.todayISO(st.day) && (r.period===st.period || Data.dblStart(r.class_id,st.day,r.period)===Data.dblStart(r.class_id,st.day,st.period)));
   const reqCls = new Set(requests.map(r=>r.class_id));
-  // order: requested drop-ins, then declining, then by negative rate
-  list.sort((a,b)=>reqCls.has(b.o.cls)-reqCls.has(a.o.cls) || isSerious(b.s)-isSerious(a.s) || isDeclining(b.s)-isDeclining(a.s) || b.s.serious/b.s.lessons-a.s.serious/a.s.lessons || b.s.rate-a.s.rate);
-  const max = Math.max(4,...list.flatMap(x=>x.s.win.slice(0,4))), smax = Math.max(4,...list.flatMap(x=>x.s.win.slice(4)));
-  const watch = c=>Data.members(c).filter(s=>{const x=Data.studentStats(s); return isWatch(x);}).length;
-  const cards = list.map(({o,C,s})=>{
-    const w=watch(C.id), dec=isDeclining(s), imp=isImproving(s);
-    if(cardStyle()==='summary') return summaryCard(o,C,s,w,dec,imp,reqCls.has(C.id));
-    const ser=isSerious(s);
-    return `<div class="card ${ser||dec?'flag':imp?'good':''}" data-act="openclass" data-c="${C.id}">
-      ${reqCls.has(C.id)?'<span class="req pill gold">Drop-in requested</span>':''}
-      <div class="t"><div><h3>${esc(C.code)}</h3><div class="sub">${esc(C.subject)} · ${esc(tname(o.staff))} · ${esc(o.room)}${dblTag(o)}</div></div>
-      <span class="sp"></span>${lineSpark(s.weekly,64,24,dec?'var(--bad)':imp?'var(--ok)':'var(--muted)')}</div>
-      ${codeBars(s.win,max,smax)}
-      <div class="foot">${ser?`<span class="pill bad" title="Removals and patrol calls in 3 weeks">${s.serious} removed or patrol</span>`:''}${trendPill(s)}<span class="muted">${s.neg} warnings in ${s.lessons} lessons</span>
-        ${w?`<span class="sp"></span><span class="pill red" title="Students whose warnings have risen sharply">${w} to watch</span>`:''}</div>${ser||dec?`<div style="margin-top:6px">${elseLine(C.id)}</div>`:''}</div>`;
-  }).join('');
-  return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())} · ${esc(nowLabel())}</div><h1>Classes happening now</h1></div>
-    <span class="sp"></span><div class="row">${scopeFilters()}<div class="seg">${Data.PERIODS.map(p=>`<button class="${st.period===p?'on':''}" data-act="period" data-v="${p}">${p}</button>`).join('')}</div>
-    <span class="muted" style="font-size:12.5px;align-self:center;margin-left:6px">Card style</span><div class="seg" title="How the cards show the data"><button class="${cardStyle()!=='summary'?'on':''}" data-act="cardstyle" data-v="counts">Counts</button><button class="${cardStyle()==='summary'?'on':''}" data-act="cardstyle" data-v="summary">Summary</button></div></div></div>
+  const watch = c=>Data.members(c).filter(s=>isWatch(Data.studentStats(s))).length;
+  list.forEach(x=>{ x.w=watch(x.C.id); x.dec=isDeclining(x.s); x.imp=isImproving(x.s); x.req=reqCls.has(x.C.id); x.ser=isSerious(x.s); x.need=x.req||x.ser||x.dec||x.w>=TH('nowWatch'); });
+  // classes that need someone: drop-in request, removals/patrol, getting worse, or students to watch in the room
+  const pri = x=>x.req*8+x.ser*4+x.dec*2+(x.w>=TH('nowWatch')?1:0);
+  const need = list.filter(x=>x.need).sort((a,b)=>(st.role==='slt'?a.C.year-b.C.year:0)||pri(b)-pri(a)||b.s.neg-a.s.neg);
+  const rest = list.filter(x=>!x.need).sort((a,b)=>a.C.year-b.C.year||a.C.code.localeCompare(b.C.code));
+  const cards = need.map(x=>nowCard(x.o,x.C,x.s,x.w,x.dec,x.imp,x.req)).join('');
+  const restRows = rest.map(x=>`<div class="nrow" data-act="openclass" data-c="${x.C.id}"><b>${esc(x.C.code)}</b><span class="muted">${esc(tname(x.o.staff))} · ${esc(x.o.room)}</span><span class="sp"></span><span>${x.s.neg} warnings</span>${trendPill(x.s)}</div>`).join('');
+  return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())} · ${esc(nowLabel())}</div><h1>${need.length?`${need.length} class${need.length>1?'es':''} need${need.length>1?'':'s'} attention`:'Nothing needs you this period'}</h1></div>
+    <span class="sp"></span><div class="row">${scopeFilters()}<div class="seg">${Data.PERIODS.map(p=>`<button class="${st.period===p?'on':''}" data-act="period" data-v="${p}">${p}</button>`).join('')}</div></div></div>
     ${requests.length?`<div class="banner"><b>${requests.length} drop-in ${requests.length>1?'requests':'request'} for this period</b>
       <span>${requests.map(r=>`${esc(tname(r.from_staff_id))}, ${esc(Data.cls(r.class_id).code)} in ${esc(r.room)}: “${esc(r.reason)}”${dStu(r).length?' ('+esc(dStuTxt(r))+')':''}${isPool(r)?` <button class="btn small primary" data-act="pickup" data-id="${r.request_id}">I'll pick this up</button>`:''}`).join(' · ')}</span></div>`:''}
-    <div class="row" style="margin-bottom:12px">${legend()}<span class="sp"></span><span class="muted" style="font-size:13px">${list.length} classes</span></div>
-    ${list.length?`<div class="cards">${cards}</div>`:(st.period==='Form'?'<div class="panel empty">It\'s form time. Pick a period above to see classes.</div>':'<div class="panel empty">No classes in your area are being taught this period.</div>')}`;
+    ${need.length?`<div class="cards">${cards}</div>`:''}
+    ${rest.length?`<details class="panel restfold" style="margin-top:14px" ${st.nowAll?'open':''}><summary data-act="nowall">${rest.length} other class${rest.length>1?'es':''}, nothing unusual</summary><div style="margin-top:8px">${restRows}</div></details>`:''}
+    ${list.length?'':(st.period==='Form'?'<div class="panel empty">Form time</div>':'<div class="panel empty">No classes in your area this period</div>')}`;
 }
 
 function doneRow(sid){ // what pastoral have done, in place of the last sanction
@@ -1660,44 +1656,44 @@ function doneRow(sid){ // what pastoral have done, in place of the last sanction
   const cv=Data.conversations().filter(c=>c.student_id===sid&&c.date>=from).sort((a,b)=>b.date.localeCompare(a.date))[0]; if(cv) out.push(`<span class="pill ok">Spoken to ${esc(fmtDate(cv.date))}</span>`);
   const fu=Data.delegations().filter(d=>d.student_id===sid&&d.status!=='done'); const late=fu.filter(d=>d.status==='overdue').length; if(fu.length) out.push(`<span class="pill ${late?'bad':'gold'}">Follow-up open${late?' (late)':''}</span>`);
   if(Data.concerns().some(c=>c.student_id===sid&&c.status!=='dealt')) out.push('<span class="pill red">Concern</span>');
-  if(!out.length){ const a=Data.actions().filter(x=>x.student===sid&&x.d>=15).length; out.push(a?`<span class="pill grey">${a} action${a>1?'s':''} by teachers</span>`:'<span class="pill warn" style="background:var(--warn-soft);color:var(--warn)">Nothing yet</span>'); }
+  if(!out.length){ const a=Data.actions().filter(x=>x.student===sid&&x.d>=15).length; out.push(a?`<span class="muted" style="font-size:12.5px">${a} action${a>1?'s':''} by teachers</span>`:'<span class="pill warn" style="background:var(--warn-soft);color:var(--warn)">Nothing yet</span>'); }
   return out.join(''); }
 function viewStudents(){
+  const F = st.filt||'watch', att = F==='late'||F==='skip';
   let rows = Data.allStudents().filter(S=>inScopeStudent(S.id)).map(S=>({S, x:Data.studentStats(S.id), a:Data.studentAtt(S.id)}));
   if(st.q){ const q=st.q.toLowerCase(); rows=rows.filter(r=>(r.S.first+' '+r.S.last+' '+r.S.form).toLowerCase().includes(q)); }
-  if(st.filt==='sen') rows=rows.filter(r=>r.S.sen); if(st.filt==='pp') rows=rows.filter(r=>r.S.pp);
-  if(st.filt==='none'){ const from=Data.dates[15], acted=new Set(Data.actions().filter(a=>a.student&&a.d>=15).map(a=>a.student).concat(Data.delegations().filter(d=>d.student_id&&d.created>=from).map(d=>d.student_id), Data.conversations().filter(c=>c.date>=from).map(c=>c.student_id)));
+  else if(F==='watch') rows=rows.filter(r=>isWatch(r.x)||isSerious(r.x));
+  if(F==='sen') rows=rows.filter(r=>r.S.sen); if(F==='pp') rows=rows.filter(r=>r.S.pp);
+  if(F==='late') rows=rows.filter(r=>r.a.lateWk>0); if(F==='skip') rows=rows.filter(r=>r.a.skipWk>0);
+  if(F==='none'){ const from=Data.dates[15], acted=new Set(Data.actions().filter(a=>a.student&&a.d>=15).map(a=>a.student).concat(Data.delegations().filter(d=>d.student_id&&d.created>=from).map(d=>d.student_id), Data.conversations().filter(c=>c.date>=from).map(c=>c.student_id)));
     rows=rows.filter(r=>r.x.neg>0&&!acted.has(r.S.id)); }
-  const sorters = {rise:(a,b)=>b.x.change-a.x.change||b.x.neg-a.x.neg, most:(a,b)=>b.x.neg-a.x.neg||b.x.change-a.x.change, fall:(a,b)=>a.x.change-b.x.change||b.x.prev-a.x.prev, fives:(a,b)=>b.x.fives-a.x.fives||a.x.neg-b.x.neg, late:(a,b)=>b.a.late-a.a.late||b.a.skip-a.a.skip, skip:(a,b)=>b.a.skip-a.a.skip||b.a.late-a.a.late};
-  rows.sort(sorters[st.sort]);
-  if(st.minNeg>0) rows=rows.filter(r=>r.x.neg>=st.minNeg); if(st.min5>0) rows=rows.filter(r=>r.x.fives>=st.min5); if(st.minL>0) rows=rows.filter(r=>r.a.late>=st.minL); if(st.minN>0) rows=rows.filter(r=>r.a.skip>=st.minN);
-  const total = rows.length; rows = rows.slice(0,60); const smax=Math.max(1,...rows.flatMap(r=>r.x.weeklyNeg));
-  const forms = [...new Set(Data.allStudents().filter(S=>inScopeStudent(S.id)).map(S=>S.form))].sort();
-  const cards = rows.map(({S,x,a})=>{
-    const loc = Data.location(S.id, st.day, st.period), C=loc&&Data.cls(loc.cls);
-    const last = Data.actions().filter(a=>a.student===S.id).sort((a,b)=>b.d-a.d)[0];
-    const ch = x.change;
-    return `<div class="scard" data-act="openstu" data-s="${S.id}">
-      <div class="t"><div class="av">${initials(S)}</div><div><div class="nm">${esc(S.first)} ${esc(S.last)}</div>
-        <div class="muted" style="font-size:12.5px">${esc(S.form)} ${tags(S)}</div></div>
-        <div class="big"><b class="${ch>0?'up':ch<0?'down':''}">${ch>0?'+':''}${ch}</b><small>${x.neg} warnings, 3 wks</small></div></div>
-      <div class="row" style="margin-top:9px;gap:12px;align-items:flex-end"><div style="flex:1">${spark(x.weeklyNeg,[3,4,5],smax)}</div>
-        <div style="font-size:11.5px;color:var(--muted);text-align:right">${x.serious?`<b style="color:var(--bad)">${x.serious}</b> removed/patrol<br>`:''}${x.fives} fives${a.late||a.skip?`<br>${a.late?`${a.late} late`:''}${a.late&&a.skip?' · ':''}${a.skip?`<b style="color:var(--bad)">${a.skip} skipped</b>`:''}`:''}</div></div>
-      <div class="where"><svg class="dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-7.5 7-12a7 7 0 0 0-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>${loc?`<b>Now:</b> ${esc(C?C.code:'Form '+loc.form)} · ${esc(tname(loc.staff))} · ${esc(loc.room)}`:'Not in a lesson now'}</div>
-      <div class="row" style="gap:5px;margin-top:7px">${doneRow(S.id)}</div>
-    </div>`; }).join('');
-  return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())}</div><h1>Students</h1></div></div>
-    <div class="filters"><div class="seg"><button class="${st.sort==='rise'?'on':''}" data-act="sort" data-v="rise">Biggest rise</button>
-      <button class="${st.sort==='most'?'on':''}" data-act="sort" data-v="most">Most warnings</button><button class="${st.sort==='fall'?'on':''}" data-act="sort" data-v="fall">Most improved</button><button class="${st.sort==='fives'?'on':''}" data-act="sort" data-v="fives">Most 5s</button><button class="${st.sort==='late'?'on':''}" data-act="sort" data-v="late">Most lates</button><button class="${st.sort==='skip'?'on':''}" data-act="sort" data-v="skip">Most skipped</button></div>
-      <label class="row" style="gap:6px;font-size:13px">Warnings at least <input type="number" min="0" max="99" data-ch="minneg" value="${st.minNeg||''}" placeholder="0" style="width:58px"></label>
-      <label class="row" style="gap:6px;font-size:13px">5s at least <input type="number" min="0" max="99" data-ch="min5" value="${st.min5||''}" placeholder="0" style="width:58px"></label>
-      <label class="row" style="gap:6px;font-size:13px">Lates at least <input type="number" min="0" max="99" data-ch="minL" value="${st.minL||''}" placeholder="0" style="width:58px"></label>
-      <label class="row" style="gap:6px;font-size:13px">Skipped at least <input type="number" min="0" max="99" data-ch="minN" value="${st.minN||''}" placeholder="0" style="width:58px"></label>
+  if(st.minNeg>0) rows=rows.filter(r=>r.x.neg>=st.minNeg); if(st.min5>0) rows=rows.filter(r=>r.x.fives>=st.min5);
+  const sorters = {rise:(a,b)=>b.x.change-a.x.change||b.x.neg-a.x.neg, most:(a,b)=>b.x.neg-a.x.neg||b.x.change-a.x.change, fall:(a,b)=>a.x.change-b.x.change||b.x.prev-a.x.prev,
+    late:(a,b)=>b.a.lateWk-a.a.lateWk||b.a.late-a.a.late, skip:(a,b)=>b.a.skipWk-a.a.skipWk||b.a.lateWk-a.a.lateWk, fives:(a,b)=>b.x.fives-a.x.fives};
+  rows.sort(att?sorters[F]:st.min5>0?sorters.fives:(sorters[st.sort]||sorters.rise));
+  const total=rows.length, cap=st.stuAll?total:40; rows=rows.slice(0,cap);
+  const bySlt = st.role==='slt'&&st.yr==='all'&&!st.q;
+  if(bySlt) rows.sort((a,b)=>a.S.year-b.S.year);
+  let lastY=null;
+  const body = rows.map(({S,x,a})=>{ const ch=x.change, head=bySlt&&S.year!==lastY?`<tr class="ygrp"><td colspan="6">Year ${S.year}</td></tr>`:''; lastY=S.year;
+    return `${head}<tr class="click" data-act="openstu" data-s="${S.id}"><td><b>${esc(S.first)} ${esc(S.last)}</b> ${tags(S)}</td><td>${esc(S.form)}</td>
+      ${att?`<td class="n"><b>${a.lateWk}</b></td><td class="n">${a.skipWk?`<b style="color:var(--bad)">${a.skipWk}</b>`:'0'}</td>`
+           :`<td class="n"><b>${x.neg}</b></td><td class="n"><b class="${ch>0?'up':ch<0?'down':''}">${ch>0?'+':''}${ch}</b></td>`}
+      <td><div class="row" style="gap:4px">${doneRow(S.id)}</div></td></tr>`; }).join('');
+  const fb=(k,l)=>`<button class="${F===k?'on':''}" data-act="filt" data-v="${k}">${l}</button>`;
+  const more = st.minNeg>0||st.min5>0;
+  return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())}</div><h1>${F==='watch'&&!st.q?`${total} student${total===1?'':'s'} to watch`:'Students'}</h1></div></div>
+    <div class="filters"><div class="seg">${fb('watch','To watch')}${fb('all','Everyone')}${fb('sen','SEN')}${fb('pp','PP')}${fb('none','No actions yet')}${fb('late','Late this week')}${fb('skip','Skipped this week')}</div>
+      ${att?'':`<div class="seg"><button class="${st.sort==='rise'?'on':''}" data-act="sort" data-v="rise">Biggest rise</button><button class="${st.sort==='most'?'on':''}" data-act="sort" data-v="most">Most warnings</button><button class="${st.sort==='fall'?'on':''}" data-act="sort" data-v="fall">Most improved</button></div>`}
       ${st.role==='slt'?scopeFilters():''}
-      <div class="seg"><button class="${st.filt==='all'?'on':''}" data-act="filt" data-v="all">Everyone</button><button class="${st.filt==='sen'?'on':''}" data-act="filt" data-v="sen">SEN</button><button class="${st.filt==='pp'?'on':''}" data-act="filt" data-v="pp">Pupil premium</button><button class="${st.filt==='none'?'on':''}" data-act="filt" data-v="none">No actions yet</button></div>
-      <input type="text" data-ch="q" placeholder="Search name or form (${forms.slice(0,3).join(', ')}…)" value="${esc(st.q)}" style="min-width:260px">
-      <span class="sp"></span><span class="muted" style="font-size:13px">Showing ${Math.min(60,total)} of ${total}</span></div>
-    <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${cards||'<div class="empty">No students match.</div>'}</div>`;
+      <input type="text" data-ch="q" placeholder="Search name or form" value="${esc(st.q)}" style="min-width:200px">
+      <details class="morefilt" ${more?'open':''}><summary>More filters${more?' (on)':''}</summary><div class="row" style="gap:12px;margin-top:8px">
+        <label class="row" style="gap:6px;font-size:13px">Warnings at least <input type="number" min="0" max="99" data-ch="minneg" value="${st.minNeg||''}" placeholder="0" style="width:58px"></label>
+        <label class="row" style="gap:6px;font-size:13px">5s at least <input type="number" min="0" max="99" data-ch="min5" value="${st.min5||''}" placeholder="0" style="width:58px"></label></div></details>
+      ${att&&st.role!=='hod'?`<span class="sp"></span><button class="btn small" data-act="mmcsv" data-v="${F==='late'?'L':'N'}">⤓ Parent mail merge (.csv)</button>`:''}</div>
+    <div class="panel" style="padding:0"><div class="scroll" style="border:0"><table><thead><tr><th>Student</th><th>Form</th>${att?'<th class="n">Late this week</th><th class="n">Skipped this week</th>':'<th class="n">Warnings, 3 wks</th><th class="n">Change</th>'}<th>What’s been done</th></tr></thead>
+      <tbody>${body||`<tr><td colspan="5" class="muted" style="padding:16px">${F==='watch'?'No students meet the rule':'No students match'}</td></tr>`}</tbody></table></div></div>
+    ${total>cap?`<div style="margin-top:10px"><button class="btn small" data-act="stuall">Show all ${total}</button></div>`:''}`;
 }
 
 const dm = iso=>new Date(iso+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
@@ -1729,12 +1725,17 @@ function viewAna(){
   const clsRows = st.anaT==='high'
     ? classes.filter(x=>!flat4(x.s)&&enough(x.s)).map(x=>({...x, run:runOf(x.s)})).filter(x=>x.run>=TH('highWeeks')).sort((a,b)=>b.run-a.run||b.s.rate-a.s.rate).slice(0,TH('anaRows'))
     : classes.filter(x=>!flat4(x.s)&&(st.anaT==='decl'?isDeclining(x.s):isImproving(x.s))).sort((a,b)=>st.anaT==='decl'?(b.s.neg-pneg(b.s))-(a.s.neg-pneg(a.s)):(a.s.neg-pneg(a.s))-(b.s.neg-pneg(b.s))).slice(0,TH('anaRows'));
-  const struggling = teachers.map(x=>{ const why=[x.s.rate>avg*TH('checkIn')&&`${fmtN(Math.round(x.s.rate/avg*10)/10)}× usual warnings`, x.s.serious>avgSer*TH('checkInSerious')&&x.s.sc>=TH('seriousN')&&`${x.s.sc} removals or patrol`].filter(Boolean); return {...x, why}; }).filter(x=>x.why.length&&x.s.neg>=TH('minCount')).sort((a,b)=>b.s.rate/avg-a.s.rate/avg).slice(0,TH('anaRows'));
+  const struggling = teachers.map(x=>{ const why=[x.s.rate>avg*TH('checkIn')&&`${fmtN(Math.round(x.s.rate/avg*10)/10)}× usual warnings`, x.s.serious>avgSer*TH('checkInSerious')&&x.s.sc>=TH('seriousN')&&`${x.s.sc} removals or patrol`].filter(Boolean); if(x.s.neg<TH('minCount')) why.length=0; if(x.s.all4>=TH('notEntered')/100&&x.s.lessons>=TH('behindMin')) why.push(`Registers all 4s: ${Math.round(x.s.all4*100)}%`); return {...x, why, reg:x.s.all4>=TH('notEntered')/100}; }).filter(x=>x.why.length).sort((a,b)=>b.s.rate/avg-a.s.rate/avg).slice(0,TH('anaRows'));
   const flat = teachers.slice().sort((a,b)=>b.s.all4-a.s.all4).slice(0,TH('anaRows'));
   const stuRows = studs.slice().sort((a,b)=>st.anaS==='decl'?b.x.change-a.x.change:a.x.change-b.x.change).slice(0,12);
 
   const cRow = ({C,s,run})=>`<tr class="click" data-act="openclass" data-c="${C.id}"><td><b>${esc(C.code)}</b><div class="muted" style="font-size:11.5px">${esc(C.subject)}</div></td><td>${esc(tname(C.teacher))}</td>
     ${st.anaT==='high'?`<td class="n" style="white-space:nowrap"><b class="up">${s.neg}</b> in ${s.lessons}</td><td class="n">usually ${Math.round(schoolAvg*s.lessons)}</td><td class="n"><b>${run>=s.weekly.length?run+'+':run}</b></td>`:`<td class="n" style="white-space:nowrap">${pneg(s)} in ${s.plessons}</td><td class="n" style="white-space:nowrap"><b>${s.neg}</b> in ${s.lessons}</td><td class="n">${cntChg(s)}</td>`}<td style="min-width:150px">${elseLine(C.id,true)}</td><td>${lineSpark(s.weekly,80,22,s.change>0?'var(--bad)':'var(--ok)')}</td></tr>`;
+  const tPanel = `<div class="panel"><div class="ph"><h2>Teachers who may need support</h2></div>
+    <div class="scroll"><table><thead><tr><th>Teacher</th><th class="n">Warnings</th><th class="n">Usually</th><th class="n">Removed or patrol</th><th class="n">Actions per warning</th><th>Why</th></tr></thead><tbody>
+    ${struggling.map(({T,s,why,reg})=>`<tr class="click" data-act="openteacher" data-t="${T.id}"><td><b>${esc(T.name)}</b><div class="muted" style="font-size:11.5px">${esc(T.dept)}</div></td>
+      <td class="n" style="white-space:nowrap"><b>${s.neg}</b> in ${s.lessons}</td><td class="n">${Math.round(avg*s.lessons)}</td>
+      <td class="n">${s.sc}</td><td class="n">${s.follow.toFixed(2)}</td><td style="white-space:normal;min-width:180px">${why.map(w=>`<span class="pill ${/^Registers/.test(w)?'warn':'bad'}" style="margin:1px 4px 1px 0;white-space:normal">${esc(w)}</span>`).join('')}${reg?(r=>r?` <span class="pill ${r.status==='done'?'ok':'grey'}">${r.status==='done'?'✓ Updated':'Reminded '+esc(fmtDate(r.created))}</span>`:` <button class="btn small" data-act="remind" data-t="${T.id}">Send register reminder</button>`)(reminded(T.id)):''}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">No teachers meet the rule</td></tr>'}</tbody></table></div></div>`;
   return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())} · last 3 weeks (${esc(dm(Data.dates[15]))} to ${esc(dm(Data.dates[29]))}) against the 3 before</div><h1>Analytics</h1></div><span class="sp"></span>${st.role!=='ll'?scopeFilters():''}</div>
   <div class="stats">
     <div class="stat"><div class="k">Warnings (codes 3 to 0)</div><div class="v">${totals.nw.toLocaleString()}</div><div class="d ${ch>0?'up':'down'}">${ch>0?'▲ +':'▼ '}${ch.toLocaleString()} on previous 3 weeks</div></div>
@@ -1743,28 +1744,14 @@ function viewAna(){
     <div class="stat"><div class="k">Classes declining</div><div class="v" style="color:var(--bad)">${dec}</div><div class="d muted">of ${classes.length}; ${imp} improving</div></div>
     <div class="stat"><div class="k">Actions logged</div><div class="v">${actsWin}</div><div class="d muted">by staff, last 3 weeks</div></div>
   </div>
-  <div class="grid2">
+  <div class="anastack">
+   ${st.role==='hod'?tPanel:''}
    <div class="panel"><div class="ph"><h2>Classes</h2><span class="sp"></span><div class="seg"><button class="${st.anaT==='decl'?'on':''}" data-act="anaT" data-v="decl">Declining</button><button class="${st.anaT==='imp'?'on':''}" data-act="anaT" data-v="imp">Improving</button><button class="${st.anaT==='high'?'on':''}" data-act="anaT" data-v="high">Consistently high</button></div></div>
     <div class="scroll"><table><thead><tr><th>Class</th><th>Teacher</th>${st.anaT==='high'?'<th class="n">Warnings, 3 weeks</th><th class="n">School</th><th class="n">Weeks running</th>':'<th class="n">Before</th><th class="n">Now</th><th class="n">Change</th>'}<th>Same students elsewhere</th><th>6 weeks</th></tr></thead><tbody>${clsRows.map(cRow).join('')||'<tr><td colspan="7" class="muted">None</td></tr>'}</tbody></table></div></div>
 
-   <div class="panel"><div class="ph"><h2>Teachers who may need support</h2></div>
-    <div class="scroll"><table><thead><tr><th>Teacher</th><th class="n">Warnings</th><th class="n">Usually</th><th class="n">Removed or patrol</th><th class="n">Actions per warning</th><th>Why</th></tr></thead><tbody>
-    ${struggling.map(({T,s,why})=>`<tr class="click" data-act="openteacher" data-t="${T.id}"><td><b>${esc(T.name)}</b><div class="muted" style="font-size:11.5px">${esc(T.dept)}</div></td>
-      <td class="n" style="white-space:nowrap"><b>${s.neg}</b> in ${s.lessons}</td><td class="n">${Math.round(avg*s.lessons)}</td>
-      <td class="n">${s.sc}</td><td class="n">${s.follow.toFixed(2)}</td><td>${why.map(w=>`<span class="pill bad" style="margin:1px 4px 1px 0">${esc(w)}</span>`).join('')}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">No teachers meet the rule</td></tr>'}</tbody></table></div></div>
+   ${st.role==='hod'?'':tPanel}
 
-   <div class="panel"><div class="ph"><h2>Registers not being changed</h2></div>
-    <div class="scroll"><table><thead><tr><th>Teacher</th><th>Lessons all 4s</th><th class="n">Lessons</th><th></th></tr></thead><tbody>
-    ${flat.map(({T,s})=>`<tr class="click" data-act="openteacher" data-t="${T.id}"><td><b>${esc(T.name)}</b><div class="muted" style="font-size:11.5px">${esc(T.dept)}</div></td>
-      <td><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="meter gold" style="flex:1"><i style="width:${s.all4*100}%"></i></div><span class="n" style="width:38px">${Math.round(s.all4*100)}%</span></div></td>
-      <td class="n">${s.lessons}</td><td style="white-space:nowrap">${(r=>r?`<span class="pill ${r.status==='done'?'ok':'grey'}">${r.status==='done'?'✓ Updated':'Reminded '+esc(fmtDate(r.created))}</span>`:flat4(s)?`<button class="btn small" data-act="remind" data-t="${T.id}">Send reminder</button>`:'')(reminded(T.id))}</td></tr>`).join('')}</tbody></table></div></div>
-
-   ${st.role==='hod'?`<div class="panel"><div class="ph"><h2>How the department is trending</h2></div>${deptTrend(classes)}</div>${hodStudents(classes)}`:
-   `<div class="panel"><div class="ph"><h2>Students</h2><span class="sp"></span><div class="seg"><button class="${st.anaS==='decl'?'on':''}" data-act="anaS" data-v="decl">Declining</button><button class="${st.anaS==='imp'?'on':''}" data-act="anaS" data-v="imp">Improving</button></div></div>
-    <div class="scroll"><table><thead><tr><th>Student</th><th>Form</th><th class="n">Before</th><th class="n">Now</th><th class="n">Change</th><th>6 weeks</th></tr></thead><tbody>
-    ${stuRows.map(({S,x})=>`<tr class="click" data-act="openstu" data-s="${S.id}"><td><b>${esc(S.first)} ${esc(S.last)}</b> ${tags(S)}</td><td>${esc(S.form)}</td><td class="n">${x.prev}</td><td class="n">${x.neg}</td>
-      <td class="n"><b class="${x.change>0?'up':'down'}">${x.change>0?'+':''}${x.change}</b></td><td>${lineSpark(x.weeklyNeg,80,22,x.change>0?'var(--bad)':'var(--ok)')}</td></tr>`).join('')}</tbody></table></div></div>`}
-   ${attPanel(classes)}
+   ${st.role==='hod'?`${hodStudents(classes)}<div class="panel"><div class="ph"><h2>How the department is trending</h2></div>${deptTrend(classes)}</div>`:''}
   </div>`;
 }
 function deptTrend(classes){
@@ -1773,47 +1760,46 @@ function deptTrend(classes){
   return `<div class="wk" style="height:150px">${v.map((x,i)=>`<div class="${i>2?'win':''}"><em style="font-size:11px;font-style:normal">${fmt1(x)}</em><i style="height:${x/m*110}px;background:${i>2?'var(--red)':'#e2d9d3'};border-radius:4px 4px 0 0"></i><span>w/c ${Data.weekLabel(i)}</span></div>`).join('')}</div>`;
 }
 
+function myRefs(){
+  return st.role==='hod'?Data.concerns().filter(c=>c.to===st.who).map(c=>({id:c.id,student:c.student_id,staff:c.from,cls:c.cls||null,date:c.date,note:c.note,status:c.status,form:false})).sort((a,b)=>(a.status==='dealt')-(b.status==='dealt')||b.date.localeCompare(a.date))
+    : st.role==='ll'?Data.actions().filter(a=>a.action==='Raised with Learning Leader'&&a.student&&(Data.student(a.student)||{}).year===me().year)
+    .map(a=>({id:a.id,student:a.student,staff:a.staff,cls:a.cls,date:Data.dates[a.d]||'',note:a.note,status:Data.status(a.id)||(a.d<25?'dealt':'new')}))
+    .concat(Data.concerns().filter(c=>c.to?c.to===st.who:(Data.student(c.student_id)||{}).year===me().year).map(c=>({id:c.id,student:c.student_id,staff:c.from,cls:c.cls||null,date:c.date,note:c.note,status:c.status,form:c.source!=='Lesson'})))
+    .sort((a,b)=>(a.status==='dealt')-(b.status==='dealt')||b.date.localeCompare(a.date)).slice(0,25):[];
+}
 function viewInbox(){
   const reqs = Data.dropins().filter(r=>r.to_staff_id===st.who).sort((a,b)=>b.requested.localeCompare(a.requested));
   const sent = Data.delegations().filter(d=>d.from_staff_id===st.who).sort((a,b)=>b.created.localeCompare(a.created));
-  const refs = st.role==='hod'?Data.concerns().filter(c=>c.to===st.who).map(c=>({id:c.id,student:c.student_id,staff:c.from,cls:c.cls||null,date:c.date,note:c.note,status:c.status,form:false})).sort((a,b)=>(a.status==='dealt')-(b.status==='dealt')||b.date.localeCompare(a.date))
-    : st.role==='ll'?Data.actions().filter(a=>a.action==='Raised with Learning Leader'&&a.student&&Data.student(a.student).year===me().year)
-    .map(a=>({id:a.id,student:a.student,staff:a.staff,cls:a.cls,date:Data.dates[a.d]||'',note:a.note,status:Data.status(a.id)||(a.d<25?'dealt':'new')}))
-    .concat(Data.concerns().filter(c=>c.to?c.to===st.who:Data.student(c.student_id).year===me().year).map(c=>({id:c.id,student:c.student_id,staff:c.from,cls:c.cls||null,date:c.date,note:c.note,status:c.status,form:c.source!=='Lesson'})))
-    .sort((a,b)=>(a.status==='dealt')-(b.status==='dealt')||b.date.localeCompare(a.date)).slice(0,25):[];
-  const newRefs = refs.filter(r=>r.status!=='dealt').length;
-  const waiting = reqs.filter(r=>r.status==='requested'), later = reqs.filter(r=>r.status!=='requested').sort((a,b)=>(a.status!=='accepted')-(b.status!=='accepted')||b.requested.localeCompare(a.requested));
-  const reqCard = r=>{const C=Data.cls(r.class_id); return `<div class="task ${r.status==='completed'||r.status==='expired'?'done':''}" style="border-left-color:${r.status==='requested'?'var(--gold)':r.status==='accepted'?'var(--ok)':'var(--line2)'}">
-    <div class="row"><b>${esc(C?C.code:'')} · ${esc(fmtDate(r.date))} ${esc(r.period)} · ${esc(r.room)}</b><span class="sp"></span>${statusPill(r.status)}</div>
-    <div class="m">${esc(tname(r.from_staff_id))} asked on ${esc(fmtDate(r.requested))}: “${esc(r.reason)}”</div>${dStu(r).length?`<div class="m" style="color:var(--ink)"><b>${esc(dStuTxt(r))}</b></div>`:''}
-    ${r.outcome?`<div class="m" style="color:var(--ok)">✓ ${esc(r.outcome)}</div>`:''}
-    <div class="row">${(r.status==='requested'||r.status==='accepted')&&!inPlanReq(r.request_id)&&r.date>=Data.todayISO(st.day)?`<button class="btn small primary" data-act="reqplan" data-id="${r.request_id}">${r.status==='requested'?'Accept and add to plan':'Add to plan'}</button>`:''}${inPlanReq(r.request_id)?(x=>`<span class="pill ok">In plan ${esc(x.done?'✓':fmtDate(x.date)+' '+x.p)}</span>`)(inPlanReq(r.request_id)):''}${r.status==='requested'?`<button class="btn small" data-act="dstat" data-id="${r.request_id}" data-v="accepted">Accept</button><button class="btn small" data-act="dstat" data-id="${r.request_id}" data-v="declined">Can't make it</button>`:''}
-    ${r.status==='accepted'?`<button class="btn small primary" data-act="ocopen" data-k="dropin" data-id="${r.request_id}" data-c="${r.class_id}">Record visit and follow-ups</button>`:''}
-    ${C?`<button class="btn small ghost" data-act="openclass" data-c="${C.id}">Open class</button>`:''}</div></div>`;};
-  const refCard = a=>`<div class="task ${a.status==='dealt'?'done':''}" style="border-left-color:${a.form?'var(--red)':'var(--gold)'}"><div class="row"><b style="cursor:pointer" data-act="openstu" data-s="${a.student}">${esc(sname(a.student))}</b>
-     <span class="pill ${a.form?'red':'gold'}">${a.form?'Tutor concern':'Teacher concern'}</span><span class="sp"></span>${a.status==='dealt'?'<span class="pill ok">✓ Dealt with</span>':''}</div>
+  const refs = myRefs();
+  const today=Data.todayISO(st.day);
+  const openRefs = refs.filter(r=>r.status!=='dealt');
+  // only what still needs doing: finished, declined and expired requests live in the updates bell and the vault
+  const waiting = reqs.filter(r=>r.status==='requested'), accepted = reqs.filter(r=>r.status==='accepted'&&!inPlanReq(r.request_id)); // ones in the plan are recorded from the plan
+  const reqCard = r=>{const C=Data.cls(r.class_id), ip=inPlanReq(r.request_id); return `<div class="task" style="border-left-color:${r.status==='requested'?'var(--gold)':'var(--ok)'}">
+    <div class="row" style="gap:6px"><b ${C?`data-act="openclass" data-c="${C.id}" style="cursor:pointer"`:''}>${esc(C?C.code:'')}</b><b>· ${esc(fmtDate(r.date))} ${esc(r.period)} · ${esc(r.room)}</b><span class="sp"></span>${ip?`<span class="pill ok">In plan</span>`:''}</div>
+    <div class="m">${esc(tname(r.from_staff_id))}: “${esc(r.reason)}”</div>${dStu(r).length?`<div class="m" style="color:var(--ink)"><b>${esc(dStuTxt(r))}</b></div>`:''}
+    ${r.status==='requested'?`<div class="row">${r.date>=today?`<button class="btn small primary" data-act="reqplan" data-id="${r.request_id}">Accept</button>`:''}<button class="btn small" data-act="dstat" data-id="${r.request_id}" data-v="declined">Can't make it</button></div>`
+     :ip?'':`<div class="row">${r.date>=today?`<button class="btn small primary" data-act="reqplan" data-id="${r.request_id}">Add to plan</button>`:''}<button class="btn small" data-act="ocopen" data-k="dropin" data-id="${r.request_id}" data-c="${r.class_id}">Record visit</button></div>`}</div>`;};
+  const refCard = a=>`<div class="task" style="border-left-color:${a.form?'var(--red)':'var(--gold)'}"><div class="row"><b style="cursor:pointer" data-act="openstu" data-s="${a.student}">${esc(sname(a.student))}</b>
+     <span class="pill ${a.form?'red':'gold'}">${a.form?'Tutor concern':'Teacher concern'}</span><span class="sp"></span>${inPlanRef(a.id)?'<span class="pill ok">In plan</span>':''}</div>
      <div class="m">${esc(tname(a.staff))} · ${esc(a.cls?Data.cls(a.cls).code:a.form?'tutor '+Data.student(a.student).form:'')} · ${esc(fmtDate(a.date))}${a.note?' · “'+esc(a.note)+'”':''}</div>
-     ${Data.outcome(a.id)?`<div class="m" style="color:var(--ok)">✓ ${esc(Data.outcome(a.id))}</div>`:''}
-     ${a.status==='dealt'?'':`<div class="row">${(x=>x?`<span class="pill ok">In plan ${esc(fmtDate(x.date)+' '+x.p)}</span>`:`<button class="btn small primary" data-act="refplan" data-id="${a.id}" data-s="${a.student}" data-why="${esc((a.form?'Tutor concern':'Teacher concern')+(a.note?': '+a.note:''))}">Add to plan</button>`)(inPlanRef(a.id))}<button class="btn small" data-act="ocopen" data-k="ref" data-id="${a.id}" data-s="${a.student}" data-sub="${esc((a.form?'Tutor concern from ':'Teacher concern from ')+tname(a.staff)+(a.note?': '+a.note:''))}">Record what was done</button><button class="btn small ghost" data-act="openstu" data-s="${a.student}">Open student</button></div>`}</div>`;
-  return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())}</div><h1>Plan</h1></div></div>
-  ${waiting.length?`<div class="panel" style="border-color:#ead690"><div class="ph"><h2>Drop-ins waiting for you</h2><span class="count gold">${waiting.length}</span></div><div class="askgrid">${waiting.map(reqCard).join('')}</div></div>`:''}
-  ${planSection()}
-  <h2 class="sech">Requests</h2>
-  <div class="grid2"><div>
-  ${(()=>{ const pool=Data.dropins().filter(r=>isPool(r)&&r.status==='requested'); if(!pool.length) return '';
-    return `<div class="panel" style="border-color:#ead690"><div class="ph"><h2>Open drop-ins anyone can pick up</h2><span class="count gold">${pool.length}</span></div>
-    ${pool.map(r=>{const C=Data.cls(r.class_id), busy=Data.staffSlot(st.who,r.day,r.period); return `<div class="task"><div class="row"><b>${esc(C.code)} · ${esc(fmtDate(r.date))} ${esc(r.period)} · ${esc(r.room)}</b><span class="sp"></span><span class="pill grey">Year ${C.year}</span></div>
+     <div class="row">${inPlanRef(a.id)?'':`<button class="btn small primary" data-act="refplan" data-id="${a.id}" data-s="${a.student}" data-why="${esc((a.form?'Tutor concern':'Teacher concern')+(a.note?': '+a.note:''))}">Add to plan</button>`}<button class="btn small" data-act="ocopen" data-k="ref" data-id="${a.id}" data-s="${a.student}" data-sub="${esc((a.form?'Tutor concern from ':'Teacher concern from ')+tname(a.staff)+(a.note?': '+a.note:''))}">Record what was done</button></div></div>`;
+  const pool = Data.dropins().filter(r=>isPool(r)&&r.status==='requested');
+  const sentOpen = sent.filter(d=>d.status!=='done'&&d.status!=='completed');
+  const fo=k=>st.fold&&st.fold[k];
+  const right = `
+  ${waiting.length?`<div class="panel" style="border-color:#ead690"><div class="ph"><h2>Drop-in requests</h2><span class="count gold">${waiting.length}</span></div>${waiting.map(reqCard).join('')}</div>`:''}
+  ${pool.length?`<div class="panel" style="border-color:#ead690"><div class="ph"><h2>Anyone can pick up</h2><span class="count gold">${pool.length}</span></div>
+    ${pool.map(r=>{const C=Data.cls(r.class_id), busy=Data.staffSlot(st.who,r.day,r.period); return `<div class="task"><div class="row" style="gap:6px"><b data-act="openclass" data-c="${C.id}" style="cursor:pointer">${esc(C.code)}</b><b>· ${esc(fmtDate(r.date))} ${esc(r.period)} · ${esc(r.room)}</b><span class="sp"></span>${busy?`<span class="pill warn" title="You're teaching ${esc(Data.cls(busy.cls).code)} then">Teaching then</span>`:'<span class="pill ok">You\'re free</span>'}</div>
       <div class="m">${esc(tname(r.from_staff_id))}: “${esc(r.reason)}”</div>${dStu(r).length?`<div class="m" style="color:var(--ink)"><b>${esc(dStuTxt(r))}</b></div>`:''}
-      <div class="row"><button class="btn small primary" data-act="reqplan" data-id="${r.request_id}">Pick up and add to plan</button><button class="btn small" data-act="pickup" data-id="${r.request_id}">I'll pick this up</button>${busy?`<span class="muted" style="font-size:12.5px">⚠ You're teaching ${esc(Data.cls(busy.cls).code)} then</span>`:'<span style="font-size:12.5px;color:var(--ok)">You\'re free then</span>'}</div></div>`;}).join('')}</div>`; })()}
-  ${later.length||!waiting.length?`<div class="panel"><div class="ph"><h2>Drop-in requests to you</h2></div>${later.length?later.slice(0,12).map(reqCard).join(''):'<div class="empty">No drop-in requests.</div>'}</div>`:''}
-  ${refs.length?`<div class="panel"><div class="ph"><h2>Concerns</h2>${newRefs?`<span class="count">${newRefs}</span>`:''}<span class="sp"></span>${refs.filter(a=>a.status!=='dealt'&&!inPlanRef(a.id)).length>1?`<button class="btn small primary" data-act="refplanall">Add all to plan</button>`:''}</div>
-   ${refs.filter(a=>a.status!=='dealt').map(refCard).join('')||'<div class="empty">✓ All dealt with</div>'}
-   ${refs.some(a=>a.status==='dealt')?`<details style="margin-top:6px"><summary class="muted" style="cursor:pointer;font-size:13px">Dealt with (${refs.filter(a=>a.status==='dealt').length})</summary>${refs.filter(a=>a.status==='dealt').map(refCard).join('')}</details>`:''}</div>`:''}
-  </div>
-  <div class="panel"><div class="ph"><h2>Follow-ups you've asked for</h2></div>
-   ${sent.length?`<div class="scroll"><table><thead><tr><th>Student</th><th>Asked</th><th>Task</th><th>Due</th><th>Status</th></tr></thead><tbody>
-   ${sent.map(d=>`<tr><td>${esc(sname(d.student_id))}</td><td>${esc(tname(d.to_staff_id))}</td><td>${esc(d.task)}</td><td>${esc(fmtDate(d.due))}</td><td>${statusPill(d.status)}${d.done?`<div class="muted" style="font-size:12px;margin-top:3px">${esc(d.done.outcome||'')}${d.done.note?' · “'+esc(d.done.note)+'”':''}</div>`:''}</td></tr>`).join('')}</tbody></table></div>`
-   :'<div class="empty">None yet.</div>'}</div></div>`;
+      <div class="row"><button class="btn small primary" data-act="reqplan" data-id="${r.request_id}">Pick up</button></div></div>`;}).join('')}</div>`:''}
+  ${accepted.length?`<div class="panel"><div class="ph"><h2>Drop-ins you've accepted</h2></div>${accepted.map(reqCard).join('')}</div>`:''}
+  ${openRefs.length?`<div class="panel"><div class="ph"><h2>Concerns</h2><span class="count">${openRefs.length}</span></div>${openRefs.map(refCard).join('')}</div>`:''}
+  ${!waiting.length&&!pool.length&&!accepted.length&&!openRefs.length?`<div class="panel"><div class="empty">✓ No requests waiting</div></div>`:''}
+  ${sent.length?`<details class="panel restfold" ${fo('sent')?'open':''}><summary data-act="fold" data-v="sent">Follow-ups you've asked for (${sentOpen.length} open)</summary><div class="scroll" style="margin-top:10px"><table><thead><tr><th>Student</th><th>Asked</th><th>Task</th><th>Due</th><th>Status</th></tr></thead><tbody>
+   ${sent.map(d=>`<tr><td>${esc(sname(d.student_id))}</td><td>${esc(tname(d.to_staff_id))}</td><td>${esc(d.task)}</td><td>${esc(fmtDate(d.due))}</td><td>${statusPill(d.status)}${d.done?`<div class="muted" style="font-size:12px;margin-top:3px">${esc(d.done.outcome||'')}${d.done.note?' · “'+esc(d.done.note)+'”':''}</div>`:''}</td></tr>`).join('')}</tbody></table></div></details>`:''}`;
+  return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())}</div><h1>Plan</h1></div></div>
+  <div class="plan"><div style="min-width:0">${planSection()}</div><div style="min-width:0">${right}</div></div>`;
 }
 
 /* =====================================================================
@@ -1896,26 +1882,37 @@ function drawerClass(c){
     </div>`);
 }
 
-function drawerStudent(s){
-  const S=Data.student(s), x=Data.studentStats(s), loc=Data.location(s,st.day,st.period);
-  const byCls = Data.classesOf(s).map(c=>({C:Data.cls(c), n:Data.studentInClass(s,c)})).map(r=>({...r,neg:r.n[2]+r.n[3]+r.n[4]+r.n[5]})).sort((a,b)=>b.neg-a.neg);
-  const acts = Data.actions().filter(a=>a.student===s).concat(Data.conversations().filter(c=>c.student_id===s).map(c=>({action:'Tutor conversation: '+c.topic, staff:c.tutor_id, d:Data.dayOf(c.date), note:c.outcome+(c.note?'. '+c.note:'')}))).sort((a,b)=>b.d-a.d);
+// codes detail for one student: week by week, by class, today and recent warnings (lives in the vault; folded in the panel for staff without the vault)
+function stuCodesHTML(s){
+  const x=Data.studentStats(s);
+  const byCls = Data.classesOf(s).map(c=>({C:Data.cls(c), n:Data.studentInClass(s,c)})).filter(r=>r.C).map(r=>({...r,neg:r.n[2]+r.n[3]+r.n[4]+r.n[5]})).sort((a,b)=>b.neg-a.neg);
   const raw = Data.studentRaw(s).filter(r=>r.code<=3).slice(0,12);
   const wm = Math.max(1,...x.weeks.map(w=>w.reduce((a,b)=>a+b,0)));
   const day = Data.PERIODS.map(p=>({p,l:Data.location(s,st.day,p)}));
-  openDrawer(`<div class="dh"><div class="eyebrow">Year ${S.year} · ${esc(S.form)}</div><h2>${esc(S.first)} ${esc(S.last)} <span style="font-size:13px">${tags(S)}</span></h2>
-    <div class="where" style="margin-top:6px"><svg class="dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-7.5 7-12a7 7 0 0 0-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>${loc?`<b>Now (${st.period}):</b> ${esc(loc.cls?Data.cls(loc.cls).code:'Form '+loc.form)} with ${esc(tname(loc.staff))} in ${esc(loc.room)}`:'Not in a lesson now'}</div>
-    <div class="row" style="margin-top:10px"><button class="btn small primary" data-act="delegate" data-s="${s}">Ask someone to follow up</button><button class="btn small" data-act="quicklog" data-s="${s}">Log an action</button>${leaderMode()&&st.role!=='teacher'&&st.role!=='tutor'?`<button class="btn small ghost" data-act="vopen" data-s="${s}">Open in Student vault</button>`:''}</div></div>
-    <div class="db">
-    ${studentActionsPanel(s, acts)}
-    <div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><div class="k">Warnings, 3 weeks</div><div class="v">${x.neg}</div><div class="d ${x.change>0?'up':'down'}">${x.change>0?'+':''}${x.change} on before</div></div>
-      <div class="stat"><div class="k">Removed / patrol</div><div class="v" style="color:${x.serious?'var(--bad)':''}">${x.serious}</div></div><div class="stat"><div class="k">5s</div><div class="v" style="color:var(--ok)">${x.fives}</div></div></div>
-    <div class="panel"><div class="ph"><h2>Week by week</h2><span class="sp"></span>${legend()}</div>
+  return `<div class="panel"><div class="ph"><h2>Week by week</h2><span class="sp"></span>${legend()}</div>
      <div class="wk">${x.weeks.map((w,i)=>`<div class="${i>2?'win':''}">${[5,4,3,2,0,1].map(j=>w[j]?`<i style="height:${w[j]/wm*90}px;background:${cvar(Data.CODES[j])}"></i>`:'').join('')}<span>${Data.weekLabel(i)}</span></div>`).join('')}</div></div>
-    <div class="panel"><div class="ph"><h2>Today, ${esc(st.day)}</h2></div><div class="row" style="gap:6px">${day.map(({p,l})=>`<div style="flex:1;min-width:90px;border:1px solid ${p===st.period?'var(--red)':'var(--line)'};border-radius:8px;padding:6px 8px;font-size:12px"><b>${p}</b><br>${l?esc(Data.cls(l.cls).code)+'<br><span class="muted">'+esc(l.room)+'</span>':'<span class="muted">Free</span>'}</div>`).join('')}</div></div>
     <div class="panel"><div class="ph"><h2>By class, last 3 weeks</h2></div><div class="scroll"><table><thead><tr><th>Class</th><th>Teacher</th>${Data.CODES.map(c=>`<th class="n" style="color:${cvar(c)}">${c===6?'T':c}</th>`).join('')}</tr></thead><tbody>
      ${byCls.map(({C,n})=>`<tr><td><b>${esc(C.code)}</b></td><td>${esc(tname(C.teacher))}</td>${n.map(v=>`<td class="n ${v?'':'muted'}">${v||'·'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
-    <div class="panel"><div class="ph"><h2>Recent warnings</h2></div>${raw.map(r=>`<div style="font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--line);display:flex;gap:8px"><span class="pill" style="background:${cvar(r.code)};color:#fff;min-width:24px;justify-content:center">${r.code}</span><span>${esc(Data.dateLabel(r.d))} ${r.label} · ${esc(Data.cls(r.cls).code)}</span></div>`).join('')||'<div class="empty">None.</div>'}</div>
+    <div class="panel"><div class="ph"><h2>Today, ${esc(st.day)}</h2></div><div class="row" style="gap:6px">${day.map(({p,l})=>`<div style="flex:1;min-width:90px;border:1px solid ${p===st.period?'var(--red)':'var(--line)'};border-radius:8px;padding:6px 8px;font-size:12px"><b>${p}</b><br>${l&&l.cls?esc(Data.cls(l.cls).code)+'<br><span class="muted">'+esc(l.room)+'</span>':'<span class="muted">Free</span>'}</div>`).join('')}</div></div>
+    <div class="panel"><div class="ph"><h2>Recent warnings</h2></div>${raw.map(r=>`<div style="font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--line);display:flex;gap:8px"><span class="pill" style="background:${cvar(r.code)};color:#fff;min-width:24px;justify-content:center">${r.code}</span><span>${esc(Data.dateLabel(r.d))} ${r.label} · ${esc((Data.cls(r.cls)||{}).code||'')}</span></div>`).join('')||'<div class="empty">None.</div>'}</div>`;
+}
+function drawerStudent(s){
+  const S=Data.student(s); if(!S) return; const x=Data.studentStats(s), loc=Data.location(s,st.day,st.period);
+  const cons = Data.concerns().filter(c=>c.student_id===s);
+  // a concern raised from a lesson is also logged as an action: show it once, as the concern
+  const dup = a=>/^Raised with/.test(a.action)&&cons.some(c=>c.from===a.staff);
+  const acts = Data.actions().filter(a=>a.student===s&&!dup(a)).concat(Data.conversations().filter(c=>c.student_id===s).map(c=>({action:'Tutor conversation: '+c.topic, staff:c.tutor_id, d:Data.dayOf(c.date), note:c.outcome+(c.note?'. '+c.note:'')}))).sort((a,b)=>b.d-a.d);
+  const canVault = tabsFor().some(t=>t[0]==='vault') && vaultScope(S);
+  openDrawer(`<div class="dh"><div class="eyebrow">Year ${S.year} · ${esc(S.form)}</div><h2>${esc(S.first)} ${esc(S.last)} <span style="font-size:13px">${tags(S)}</span></h2>
+    <div class="row" style="gap:6px;margin-top:6px">${doneRow(s)}</div>
+    <div class="where" style="margin-top:8px"><svg class="dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-7.5 7-12a7 7 0 0 0-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>${loc?`<b>Now (${st.period}):</b> ${esc(loc.cls?Data.cls(loc.cls).code:'Form '+loc.form)} with ${esc(tname(loc.staff))} in ${esc(loc.room)}`:'Not in a lesson now'}</div>
+    <div class="row" style="margin-top:10px"><button class="btn small primary" data-act="delegate" data-s="${s}">Ask someone to follow up</button><button class="btn small" data-act="quicklog" data-s="${s}">Log an action</button></div></div>
+    <div class="db">
+    <div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><div class="k">Warnings, 3 weeks</div><div class="v">${x.neg}</div><div class="d ${x.change>0?'up':'down'}">${x.change>0?'+':''}${x.change} on before</div></div>
+      <div class="stat"><div class="k">Removed / patrol</div><div class="v" style="color:${x.serious?'var(--bad)':''}">${x.serious}</div></div><div class="stat"><div class="k">5s</div><div class="v" style="color:var(--ok)">${x.fives}</div></div></div>
+    ${studentActionsPanel(s, acts)}
+    ${canVault?`<div style="text-align:right;margin-top:4px"><a class="btn ghost small" data-act="vopen" data-s="${s}">Full history in the vault ›</a></div>`
+      :`<details class="restfold" ${st.fold&&st.fold.stucodes?'open':''}><summary data-act="fold" data-v="stucodes" style="padding:6px 0">Codes by week and class</summary><div style="margin-top:8px">${stuCodesHTML(s)}</div></details>`}
     </div>`);
 }
 
@@ -1935,7 +1932,7 @@ function drawerTeacher(t){
 
 const REG_TASK = 'Update lesson codes on your registers';
 const reminded = t=>Data.delegations().filter(d=>d.to_staff_id===t&&d.task===REG_TASK).sort((a,b)=>b.created.localeCompare(a.created))[0];
-const TH_DEF = {declSlope:0.1, declRel:10, minCount:5, seriousN:3, watchChange:2, watchNeg:3, notEntered:60, planBar:1.25, planMeet:3, planHod:5, regDays:2, tutorBehind:50, tutorBehindDay:3, formLimit:5, dropExpire:1, seriousPer:1.5, followDays:4, highBar:1.25, highWeeks:3, checkIn:1.5, checkInSerious:1.8, anaRows:12, behindMin:3, lessonClass:2};
+const TH_DEF = {nowWatch:3, didMin:10, declSlope:0.1, declRel:10, minCount:5, seriousN:3, watchChange:2, watchNeg:3, notEntered:60, planBar:1.25, planMeet:3, planHod:5, regDays:2, tutorBehind:50, tutorBehindDay:3, formLimit:5, dropExpire:1, seriousPer:1.5, followDays:4, highBar:1.25, highWeeks:3, checkIn:1.5, checkInSerious:1.8, anaRows:12, behindMin:3, lessonClass:2};
 const TASKS_DEF = ['Add details about this','Call home about recent warnings','Restorative conversation before next lesson','Check in at start of next lesson','Positive call home to recognise improvement','Set department detention','Change seating plan'];
 const HOD_TASKS_DEF = ['Speak to the class teacher','Put on subject report','Department detention','Observe the lesson','Consider a set or class move','Department call home'];
 const isHoD = t=>allHoDs().some(T=>T.id===t);
@@ -2307,9 +2304,12 @@ document.addEventListener('click', e=>{
     case 'yrgo': st.yr=v; st.tab='now'; window.scrollTo(0,0); break;
     case 'sgrp': st.sgrp=v; break;
     case 'sort': st.sort=v; break;
-    case 'filt': st.filt=v; break;
+    case 'filt': st.filt=v; st.stuAll=false; break;
+    case 'pptog': st.showPP=!st.showPP; break;
+    case 'stuall': st.stuAll=true; break;
     case 'anaT': st.anaT=v; break;
-    case 'cardstyle': st.cardStyle=v; break;
+    case 'nowall': e.preventDefault(); st.nowAll=!st.nowAll; break;
+    case 'fold': if(!el.closest('#drawer')) e.preventDefault(); st.fold=st.fold||{}; st.fold[v]=!st.fold[v]; break; // in the drawer the details opens by itself
     case 'anaS': st.anaS=v; break;
     case 'lesson': st.lesson={cls:el.dataset.c,p:Data.dblStart(el.dataset.c,el.dataset.day||st.day,el.dataset.p),day:el.dataset.day||st.day,wk:st.wk||0}; st.sel.clear(); render();
       { const t=$('.tgrid'); if(t) window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'}); } return;
