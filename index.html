@@ -29,15 +29,38 @@ button{font:inherit;color:inherit}
 
 /* app header: red with a gold line, school logo, icon pills (as Attendance Milestones) */
 header{background:var(--red);color:#fff;border-bottom:3px solid var(--gold);position:sticky;top:0;z-index:20}
-header .in{max-width:none;margin:0;padding:10px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+header .in{max-width:none;margin:0;padding:10px 24px;display:flex;align-items:center;gap:20px;flex-wrap:nowrap}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{height:40px;width:auto;display:block}
 .brand h1{font-size:16px;margin:0;font-weight:600;line-height:1.15;color:#fff;padding-left:12px;border-left:1px solid rgba(255,255,255,.35)}
-header nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+header nav{display:flex;gap:4px;flex-wrap:nowrap;margin-left:auto;min-width:0}
 header nav button{border:1px solid transparent;background:none;padding:8px 14px;border-radius:999px;cursor:pointer;color:rgba(255,255,255,.85);display:inline-flex;align-items:center;gap:7px;font-size:15px}
 header nav button svg{width:18px;height:18px}
 header nav button:hover{color:#fff}
 header nav button.on{background:#fff;color:var(--red);font-weight:600}
+header nav .ls{display:none}
+.meb{position:relative;flex:none}
+.avbtn{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;font:600 13.5px system-ui;cursor:pointer;position:relative}
+.avbtn:hover,.avbtn.open,.avbtn.on{background:#fff;color:var(--red);border-color:#fff}
+.avbtn .mdot{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--red)}
+.menu{position:absolute;right:0;top:46px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);width:260px;padding:8px;z-index:30}
+.menu .mh{padding:8px 10px 10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)} .menu .mh b{color:var(--ink);font-size:14.5px}
+.menu .mrow{display:flex;align-items:center;justify-content:space-between;padding:10px;font-size:13px;color:var(--muted)}
+.menu .mode{background:#f0f2f6} .menu .mode button{color:var(--muted)} .menu .mode button.on{background:var(--red);color:#fff}
+.menu .mi{display:flex;gap:8px;align-items:center;width:100%;border:0;background:none;padding:10px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.menu .mi:hover,.menu .mi.on{background:var(--red-soft);color:var(--red)} .menu .mi svg{width:18px;height:18px}
+@media (max-width:1180px){
+  header .in{padding:8px 14px;gap:10px}
+  .brand h1{display:none} .logo{height:34px}
+  header nav{gap:2px} header nav button{padding:8px 10px;font-size:14px;gap:6px}
+  header nav .lf{display:none} header nav .ls{display:inline}
+}
+@media (max-width:900px){
+  header nav{flex:1;justify-content:space-between;margin-left:0}
+  header nav button{flex-direction:column;gap:2px;padding:6px 6px;font-size:11.5px;border-radius:10px;position:relative;min-width:0}
+  header nav button svg{width:20px;height:20px}
+  header nav button .count{position:absolute;top:0;right:2px;font-size:10px;line-height:15px;min-width:15px;padding:0 4px}
+}
 .count{background:#fff;color:var(--red);border-radius:999px;font-size:11px;font-weight:700;padding:0 6px;line-height:18px;min-width:18px;text-align:center}
 header nav button.on .count{background:var(--red);color:#fff}
 .count.gold,header nav button.on .count.gold{background:var(--gold);color:#fff}
@@ -532,7 +555,7 @@ const tabsFor = ()=> (!leaderMode()
   ? (me().tutorForm?[['form','My form'],['lessons','My lessons']]:[['lessons','My lessons']])
   : st.role==='hod' ? [['now','Classes now'],['ana','Analytics'],['inbox','Plan']]
   : st.role==='slt' ? [['overview','Overview'],['now','Classes now'],['students','Students'],['staff','Staff actions'],['ana','Analytics'],['inbox','Plan']]
-  : [['now','Classes now'],['students','Students'],['tutor','Tutor lists'],['ana','Analytics'],['inbox','Plan']]).concat(isAdmin()?[['settings','Settings']]:[]).concat(leaderMode()?[['vault','Student vault']]:[]);
+  : [['now','Classes now'],['students','Students'],['tutor','Tutor lists'],['ana','Analytics'],['inbox','Plan']]).concat(leaderMode()?[['vault','Student vault']]:[]);
 
 /* =====================================================================
    HELPERS
@@ -597,7 +620,7 @@ function renderMock(){
 }
 function renderHeader(){
   const m=me(), tabs=tabsFor();
-  if(!tabs.find(t=>t[0]===st.tab)) st.tab=tabs[0][0];
+  if(!tabs.find(t=>t[0]===st.tab) && !(st.tab==='settings'&&isAdmin())) st.tab=tabs[0][0];
   const badge = k=>{
     if(k==='lessons'){ const n=Data.delegations().filter(d=>d.to_staff_id===st.who&&d.status!=='done').length; return n?`<span class="count">${n}</span>`:''; }
     if(k==='todo'){ const n=Data.delegations().filter(d=>d.to_staff_id===st.who&&d.status!=='done').length; return n?`<span class="count">${n}</span>`:''; }
@@ -606,10 +629,14 @@ function renderHeader(){
     return '';
   };
   const roleLine = st.role==='tutor'?`${m.subject} teacher, tutor ${m.tutorForm}`:st.role==='teacher'?`${m.subject} teacher`:st.role==='ll'?`Learning Leader, Year ${m.year}`:st.role==='hod'?`Head of ${m.dept}`:m.slt;
+  const SHORT = {now:'Classes', staff:'Staff', tutor:'Tutor', vault:'Vault', lessons:'Lessons', form:'Form', ana:'Analytics'};
+  const leader = st.role!=='teacher'&&st.role!=='tutor';
   $('#hdr').innerHTML = `<div class="brand"><img class="logo" src="${LOGO}" alt="Rainford High"><h1>Behaviour</h1></div>
-    <nav>${tabs.map(([k,l])=>`<button class="${st.tab===k?'on':''}" data-act="tab" data-v="${k}">${icon(k)}${l}${badge(k)}</button>`).join('')}</nav>
-    ${st.role!=='teacher'&&st.role!=='tutor'?`<div class="mode"><button class="${!st.lead?'on':''}" data-act="lead" data-v="0">Teacher</button><button class="${st.lead?'on':''}" data-act="lead" data-v="1">${ROLES[st.role].mode}</button></div>`:''}
-    <div class="me"><span><b>${esc(m.name)}</b> · ${esc(roleLine)}</span></div>`;
+    <nav>${tabs.map(([k,l])=>`<button class="${st.tab===k?'on':''}" data-act="tab" data-v="${k}">${icon(k)}<span class="lf">${l}</span><span class="ls">${SHORT[k]||l}</span>${badge(k)}</button>`).join('')}</nav>
+    <div class="meb"><button class="avbtn ${st.menu?'open':''} ${st.tab==='settings'?'on':''}" data-act="menu" title="${esc(m.name)}">${esc((m.first||m.name)[0]+(m.last||'')[0])}${leader&&!st.lead?'<i class="mdot" title="Teacher mode"></i>':''}</button>
+      ${st.menu?`<div class="menu"><div class="mh"><b>${esc(m.name)}</b><div>${esc(roleLine)}</div></div>
+        ${leader?`<div class="mrow"><span>View</span><div class="mode"><button class="${!st.lead?'on':''}" data-act="lead" data-v="0">Teacher</button><button class="${st.lead?'on':''}" data-act="lead" data-v="1">${ROLES[st.role].mode}</button></div></div>`:''}
+        ${isAdmin()?`<button class="mi ${st.tab==='settings'?'on':''}" data-act="tab" data-v="settings">${icon('settings')}Settings</button>`:''}</div>`:''}</div>`;
 }
 
 /* =====================================================================
@@ -1517,16 +1544,18 @@ function render(){
   $('#view').innerHTML = v(); persist();
 }
 document.addEventListener('click', e=>{
+  if(st.menu && !e.target.closest('.meb')){ st.menu=false; renderHeader(); }
   const el = e.target.closest('[data-act]'); if(!el) return;
   const a=el.dataset.act, v=el.dataset.v;
   switch(a){
     case 'role': st.role=v; st.who=ROLES[v].def; if(v==='tutor') st.period='Form'; st.lead=true; st.tab=null; st.yr='all'; st.lesson=null; st.sel.clear(); closeDrawer(); break;
     case 'reset': if(!confirm('Clear everything you have logged, sent or changed in this demo?')) return; Data.resetLocal(); toast('Demo data reset'); break;
-    case 'tab': st.tab=v; window.scrollTo(0,0); break;
-    case 'lead': st.lead=v==='1'; st.tab=null; break;
+    case 'tab': st.menu=false; st.tab=v; window.scrollTo(0,0); break;
+    case 'lead': st.menu=false; st.lead=v==='1'; st.tab=null; break;
     case 'period': st.period=v; break;
     case 'yr': st.yr=v; break;
     case 'pday': st.pday=v; break;
+    case 'menu': st.menu=!st.menu; renderHeader(); return;
     case 'mockmin': st.mockMin=v==='1'; break;
     case 'vexport': { const sid=st.vs, S=Data.student(sid), E=vaultEntries(sid), cms=Data.comments().filter(c=>c.student===sid&&c.ref);
       const rowsOf=e=>[[e.at.slice(0,10), e.at.slice(11,16), VKINDS[e.k][0], e.title, e.k==='request'?'':tname(e.who), e.meta, e.note||'', e.status?e.status[1]:'', e.reply||''],
