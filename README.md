@@ -35,5 +35,6 @@ instead of the browser.
 - **Teacher page**: Asked of you sits at the top as cards. Recently logged is ordered by when it was logged. The note box is always open. Drop-in requests can name students (selected students are added automatically).
 - **Tutor view**: cards clear once a conversation is logged or a concern is passed to the Learning Leader (that counts as the conversation); finished ones are under "Done this week". Undo on the message.
 - **Student vault** (LL, HoD for students taught in their department, SLT): search a student, then one timeline of incidents (removed/patrol), actions, requests and their replies, form time, concerns, drop-ins and comments, filterable. Comment on any entry or the whole file; Send a request to any member of staff.
+- **Follow-up requests**: Who is split into Teachers of the student, Head of department and Pastoral (tutor, LL), plus anyone else. Picking a Head of department swaps the task buttons to department ones (speak to the class teacher, subject report and so on). Both lists are editable in Settings.
 - **Design rule (Sam)**: no explanatory text on pages. If a screen needs instructions, the design needs fixing.
 - Attendance and patrol are handled by other teams and are out of scope.

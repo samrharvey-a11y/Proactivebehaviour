@@ -442,7 +442,7 @@ const Data = (() => {
         praise:['Praise postcard','Positive call home'],
         sanctions:['Called home','Seating plan changed','Detention set','Restorative conversation','Moved within room','Emailed parent','Referred to Learning Leader','Put on department report','Spoke to tutor'],
         followups:['Supportive','Left message','No answer','Agreed next steps','Parent not happy','Will try again'],
-        followDays:4, leaderActions:['Spoke to the class','Spoke to students individually','Removed a student','Changed seating','Supported the teacher','Called home','Detention set','Restorative conversation','Put on report','No action needed']}, local.settings||{}, {rule:Object.assign({high:6, risingBy:3, risingRatio:2, improving:true, improvingBy:3, codes:[3,2,1,0]}, (local.settings||{}).rule||{})}); },
+        teacherTasks:TASKS_DEF.slice(), hodTasks:HOD_TASKS_DEF.slice(), followDays:4, leaderActions:['Spoke to the class','Spoke to students individually','Removed a student','Changed seating','Supported the teacher','Called home','Detention set','Restorative conversation','Put on report','No action needed']}, local.settings||{}, {rule:Object.assign({high:6, risingBy:3, risingRatio:2, improving:true, improvingBy:3, codes:[3,2,1,0]}, (local.settings||{}).rule||{})}); },
     saveSettings(x){ local.settings=Object.assign(api.settings(), x); save(); },
     /* concerns a tutor passes to the Learning Leader */
     concerns(){ local.concerns=local.concerns||[];
@@ -1040,6 +1040,8 @@ function viewSettings(){
     ${optionList('praise','Lessons: praise buttons','Shown on the green “Praise” row when a teacher logs an action.')}
     ${optionList('sanctions','Lessons: sanction buttons','Shown on the “Sanctions” row.')}
     ${optionList('leaderActions','Senior staff: “What was done?”','Quick buttons when a Learning Leader, Head of Department or SLT records a drop-in visit or deals with a concern.')}
+    ${optionList('teacherTasks','Follow-ups: asks of teachers','')}
+    ${optionList('hodTasks','Follow-ups: asks of a Head of Department','')}
     ${optionList('followups','“Asked of you”: how did it go?','Quick buttons when a teacher marks a follow-up as done. They can add a note too.')}
   </div><div>
     ${optionList('topics','Form time: “What did you talk about?”','The choices a tutor taps when logging a conversation.')}
@@ -1247,17 +1249,17 @@ function openOutcome(o){
   const title = oc.kind==='ref'?`Deal with: ${S.first} ${S.last}`:`Drop-in: ${C.code}`;
   const sub = oc.kind==='ref'?esc(oc.sub||''):`${esc(C.subject)} · ${esc(tname(C.teacher))} · Room ${esc(C.room)}`;
   openModal(`<h3>${esc(title)}</h3><div class="muted" style="font-size:13px;margin-bottom:12px">${sub}</div>
-    <div class="muted" style="font-size:12.5px;margin-bottom:6px">What was done? Tap all that apply.</div>
+    <div class="muted" style="font-size:12.5px;margin-bottom:6px">What was done? </div>
     <div class="chipsel">${Data.settings().leaderActions.map(a=>`<button class="${oc.done.includes(a)?'on':''}" data-act="ocdone" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>
     <textarea data-ch="ocnote" style="margin-top:10px" placeholder="Note (optional)">${esc(oc.note)}</textarea>
     <div class="row" style="margin:14px 0 6px"><b style="font-size:14px">Follow-ups to delegate</b><span class="sp"></span><button class="btn small" data-act="ocadd">+ Add a follow-up</button></div>
     ${oc.fups.length?oc.fups.map((f,i)=>`<div class="fup">
       <select data-ch="ocf" data-i="${i}" data-k="student">${studs.map(x=>`<option value="${x}" ${f.student===x?'selected':''}>${esc(sname(x))}</option>`).join('')}</select>
-      <select data-ch="ocf" data-i="${i}" data-k="task">${TASKS.map(t=>`<option ${f.task===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
-      <select data-ch="ocf" data-i="${i}" data-k="to">${teachersOf(f.student).map(t=>`<option value="${t}" ${f.to===t?'selected':''}>${esc(tname(t))}</option>`).join('')}</select>
+      <select data-ch="ocf" data-i="${i}" data-k="task">${tasksFor(f.asHod).concat(tasksFor(f.asHod).includes(f.task)?[]:[f.task]).map(t=>`<option ${f.task===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
+      <select data-ch="ocf" data-i="${i}" data-k="to"><optgroup label="Teachers of the student">${teachersOf(f.student).map(t=>`<option value="${t}" ${f.to===t&&!f.asHod?'selected':''}>${esc(tname(t))}</option>`).join('')}</optgroup><optgroup label="Head of department">${[...new Set(Data.classesOf(f.student).map(k=>Data.cls(k).dept))].map(d=>Data.allStaff().find(t=>t.roles.includes('Head of Department')&&t.dept===d)).filter(t=>t&&t.id!==st.who).map(t=>`<option value="hod:${t.id}" ${f.to===t.id&&f.asHod?'selected':''}>${esc(t.name)} · ${esc(t.dept)}</option>`).join('')}</optgroup></select>
       <input type="date" data-ch="ocf" data-i="${i}" data-k="due" value="${f.due}">
       <button class="btn small" style="color:var(--bad);padding:4px 8px" data-act="ocdel" data-i="${i}" title="Remove">✕</button></div>`).join('')
-      :'<div class="muted" style="font-size:13px">None. Add one to put a task in a teacher\'s “Asked of you” list.</div>'}
+      :''}
     <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" data-act="modalclose">Cancel</button>
       <button class="btn primary" data-act="ocsave" ${oc.done.length||oc.note.trim()||oc.fups.length?'':'disabled'}>${oc.kind==='ref'?'Mark dealt with':'Save visit'}${oc.fups.length?` and send ${oc.fups.length} follow-up${oc.fups.length>1?'s':''}`:''}</button></div>`, true);
 }
@@ -1343,7 +1345,10 @@ function drawerTeacher(t){
 
 const REG_TASK = 'Update lesson codes on your registers';
 const reminded = t=>Data.delegations().filter(d=>d.to_staff_id===t&&d.task===REG_TASK).sort((a,b)=>b.created.localeCompare(a.created))[0];
-const TASKS = ['Call home about recent warnings','Restorative conversation before next lesson','Check in at start of next lesson','Positive call home to recognise improvement','Set department detention','Change seating plan'];
+const TASKS_DEF = ['Call home about recent warnings','Restorative conversation before next lesson','Check in at start of next lesson','Positive call home to recognise improvement','Set department detention','Change seating plan'];
+const HOD_TASKS_DEF = ['Speak to the class teacher','Put on subject report','Department detention','Observe the lesson','Consider a set or class move','Department call home'];
+const isHoD = t=>{ const T=Data.staff(t); return !!T&&T.roles.includes('Head of Department'); };
+const tasksFor = asHod=>asHod?Data.settings().hodTasks:Data.settings().teacherTasks;
 let dlg = {};
 function drawerDelegate(s, c){
   const S=Data.student(s);
@@ -1352,12 +1357,17 @@ function drawerDelegate(s, c){
   const extra=[F&&F.tutor&&['Tutor',F.tutor], LLs&&['Learning Leader',LLs.id]].filter(x=>x&&x[1]!==st.who);
   const worst = Data.classesOf(s).map(k=>({k,n:Data.studentInClass(s,k)})).sort((a,b)=>(b.n[2]+b.n[3]+b.n[4]+b.n[5])-(a.n[2]+a.n[3]+a.n[4]+a.n[5]))[0];
   const defT = c?Data.cls(c).teacher:(worst?Data.cls(worst.k).teacher:teachers[0]);
-  dlg = {s, c:c||(worst&&worst.k)||'', to:defT, task:TASKS[0], due:followDue()};
+  dlg = {s, c:c||(worst&&worst.k)||'', to:defT, asHod:false, task:tasksFor(false)[0], due:followDue()};
   const render=()=>openDrawer(`<div class="dh"><div class="eyebrow">Ask someone to follow up</div><h2>${esc(S.first)} ${esc(S.last)}</h2><div class="muted" style="font-size:13px">${esc(S.form)}</div></div>
    <div class="db"><div class="panel">
-    <h2 style="font-size:14px;margin-bottom:8px">Who</h2><div class="chipsel">${extra.map(([r,t])=>`<button class="${dlg.to===t?'on':''}" data-act="dlg" data-k="to" data-v="${t}">${esc(tname(t))} <span style="opacity:.7">${r}</span></button>`).join('')}${teachers.map(t=>{const cls=Data.classesOf(s).find(k=>Data.cls(k).teacher===t); return `<button class="${dlg.to===t?'on':''}" data-act="dlg" data-k="to" data-v="${t}">${esc(tname(t))} <span style="opacity:.7">${esc(Data.cls(cls).subject)}</span></button>`;}).join('')}${dlg.to&&!teachers.includes(dlg.to)&&!extra.some(x=>x[1]===dlg.to)?`<button class="on">${esc(tname(dlg.to))}</button>`:''}</div>
+    ${(()=>{ const chip=(t,sub,h)=>`<button class="${dlg.to===t&&!!h===!!dlg.asHod?'on':''}" data-act="dlg" data-k="to" data-v="${t}" ${h?'data-hod="1"':''}>${esc(tname(t))} <span style="opacity:.7">${esc(sub)}</span></button>`;
+      const hods=[...new Set(Data.classesOf(s).map(k=>Data.cls(k).dept))].map(d=>Data.allStaff().find(t=>t.roles.includes('Head of Department')&&t.dept===d)).filter(t=>t&&t.id!==st.who).sort((a,b)=>a.dept.localeCompare(b.dept));
+      const listed=new Set([...teachers,...hods.map(t=>t.id),...extra.map(x=>x[1])]);
+      return `<h2 style="font-size:14px;margin-bottom:8px">Teachers of the student</h2><div class="chipsel">${teachers.map(t=>{const cls=Data.classesOf(s).find(k=>Data.cls(k).teacher===t); return chip(t,Data.cls(cls).subject);}).join('')}</div>
+      <h2 style="font-size:14px;margin:14px 0 8px">Head of department</h2><div class="chipsel">${hods.map(t=>chip(t.id,t.dept,true)).join('')||'<span class="muted">None</span>'}</div>
+      ${extra.length?`<h2 style="font-size:14px;margin:14px 0 8px">Pastoral</h2><div class="chipsel">${extra.map(([r,t])=>chip(t,r)).join('')}${dlg.to&&!listed.has(dlg.to)?`<button class="on">${esc(tname(dlg.to))}</button>`:''}</div>`:''}`; })()}
     <select data-ch="dlgto" style="margin-top:8px;width:100%"><option value="">Someone else…</option>${Data.allStaff().filter(t=>t.id!==st.who).sort((a,b)=>a.last.localeCompare(b.last)).map(t=>`<option value="${t.id}">${esc(t.name)} · ${esc(t.dept)}</option>`).join('')}</select>
-    <h2 style="font-size:14px;margin:16px 0 8px">What</h2><div class="chipsel">${TASKS.map(t=>`<button class="${dlg.task===t?'on':''}" data-act="dlg" data-k="task" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <h2 style="font-size:14px;margin:16px 0 8px">What</h2><div class="chipsel">${tasksFor(dlg.asHod).map(t=>`<button class="${dlg.task===t?'on':''}" data-act="dlg" data-k="task" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <h2 style="font-size:14px;margin:16px 0 8px">By</h2><input type="date" data-ch="dlgdue" value="${dlg.due}">
     <h2 style="font-size:14px;margin:16px 0 8px">Note <span class="muted" style="font-weight:400">(optional)</span></h2><textarea data-ch="dlgnote" placeholder="Anything they should know">${esc(dlg.note||'')}</textarea>
     <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" data-act="openstu" data-s="${s}">Back</button><button class="btn primary" data-act="senddlg">Send to ${esc(tname(dlg.to))}</button></div>
@@ -1466,7 +1476,7 @@ document.addEventListener('click', e=>{
     case 'openteacher': drawerTeacher(el.dataset.t); return;
     case 'delegate': drawerDelegate(el.dataset.s, el.dataset.c); return;
     case 'quicklog': drawerQuickLog(el.dataset.s); return;
-    case 'dlg': dlg[el.dataset.k]=v; drawerDelegate.render(); return;
+    case 'dlg': dlg[el.dataset.k]=v; if(el.dataset.k==='to'){ dlg.asHod=!!el.dataset.hod; if(!tasksFor(dlg.asHod).includes(dlg.task)) dlg.task=tasksFor(dlg.asHod)[0]; } drawerDelegate.render(); return;
     case 'senddlg': Data.addDelegation({created:Data.todayISO(st.day),from_staff_id:st.who,to_staff_id:dlg.to,student_id:dlg.s,class_id:dlg.c,task:dlg.task,linked_action:'',due:dlg.due,note:dlg.note||''});
       closeDrawer(); toast(`Sent to ${tname(dlg.to)}. It's in their Asked of you list.`); break;
     case 'visit': Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:null,cls:el.dataset.c,staff:st.who,action:'Drop-in visit',note:''}); toast(`Drop-in visit to ${Data.cls(el.dataset.c).code} logged`); return;
@@ -1504,7 +1514,7 @@ document.addEventListener('click', e=>{
     case 'ocdone': oc.done = oc.done.includes(v)?oc.done.filter(x=>x!==v):oc.done.concat(v); openOutcome(); return;
     case 'ocadd': { const sid = oc.student || (oc.focus||[]).find(x=>!oc.fups.some(f=>f.student===x)) || Data.members(oc.cls).slice().sort((a,b)=>Data.studentStats(b).neg-Data.studentStats(a).neg)[0];
       const to = oc.cls?Data.cls(oc.cls).teacher:(Data.classesOf(sid).map(k=>({k,n:Data.studentInClass(sid,k)})).sort((a,b)=>(b.n[2]+b.n[3]+b.n[4]+b.n[5])-(a.n[2]+a.n[3]+a.n[4]+a.n[5]))[0]||{}).k;
-      oc.fups.push({student:sid, task:TASKS[0], to: oc.cls?to:Data.cls(to).teacher, due:followDue()}); openOutcome(); return; }
+      oc.fups.push({student:sid, task:Data.settings().teacherTasks[0], to: oc.cls?to:Data.cls(to).teacher, due:followDue()}); openOutcome(); return; }
     case 'ocdel': oc.fups.splice(+el.dataset.i,1); openOutcome(); return;
     case 'ocsave': { const what=[oc.done.join(', '), oc.note].filter(Boolean).join('. ');
       if(oc.kind==='dropin'){ Data.setStatus(oc.id,'completed'); Data.setOutcome(oc.id, what); }
@@ -1533,13 +1543,14 @@ document.addEventListener('change', e=>{
   else if(k==='period'){ st.period=e.target.value; st.lesson=null; }
   else if(k==='dlgdue'){ dlg.due=e.target.value; return; }
   else if(k==='ocf'){ const f=oc.fups[+e.target.dataset.i]; f[e.target.dataset.k]=e.target.value;
+    if(e.target.dataset.k==='to'){ f.asHod=e.target.value.startsWith('hod:'); f.to=e.target.value.replace('hod:',''); if(!tasksFor(f.asHod).includes(f.task)) f.task=tasksFor(f.asHod)[0]; openOutcome(); return; }
     if(e.target.dataset.k==='student' && !oc.cls){ const ts=[...new Set(Data.classesOf(f.student).map(x=>Data.cls(x).teacher))]; if(!ts.includes(f.to)) f.to=ts[0]; }
     openOutcome(); return; }
   else if(k==='dsel'){ const sid=e.target.dataset.s; e.target.checked?dsel.add(sid):dsel.delete(sid); drawerClass(dselCls); return; }
   else if(k==='dselall'){ dsel = e.target.checked?new Set(Data.members(dselCls)):new Set(); drawerClass(dselCls); return; }
   else if(k==='admin'){ const set=Data.settings(); Data.saveSettings({admins:e.target.checked?set.admins.concat(st.who):set.admins.filter(x=>x!==st.who)}); }
   else if(k==='followDays'){ const v=parseInt(e.target.value); if(v>0) Data.saveSettings({followDays:v}); }
-  else if(k==='dlgto'){ if(e.target.value){ dlg.to=e.target.value; drawerDelegate.render(); } }
+  else if(k==='dlgto'){ if(e.target.value){ dlg.to=e.target.value; dlg.asHod=false; if(!tasksFor(false).includes(dlg.task)) dlg.task=tasksFor(false)[0]; drawerDelegate.render(); } }
   else if(k==='vq'){ st.vq=e.target.value; const l=$('#vlist'); if(l) l.innerHTML=vaultList(); }
   else if(k==='dreqstu'){ if(e.target.value){ dreq.studs.push(e.target.value); drawerDropReq.render(); } }
   else if(k==='ruleImp'){ Data.saveSettings({rule:Object.assign(Data.settings().rule,{improving:e.target.checked})}); }
