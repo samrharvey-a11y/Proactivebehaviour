@@ -41,5 +41,7 @@ instead of the browser.
 - **Header** (Sam chose one row): logo, icon tabs (short labels on tablets, icon over label when upright) and an initials menu holding your name, the Teacher/Leader switch and Settings. A gold dot on the initials means a leader is in teacher mode.
 - **Logging actions**: tap one or more praise or sanction buttons (they stay highlighted), add a note, then **Record**. Same in the class panel and the student Log an action panel.
 - **Requests tied to a vault entry**: Comment → "Send as a request…" (or Send a request on the entry). The request sits under that entry; the teacher sees what it is about in Asked of you, and their reply appears under the entry, which shows Updated.
+- **What happened**: a row above praise and sanctions (positive and negative incident types, editable in Settings). An incident can be recorded on its own. **Raise with** Learning Leader, Head of department or both: it lands in their Plan tab under Concerns and referrals and in the Student vault.
+- **Plan**: "Add all to my plan" adds every suggestion, each in its own free slot.
 - **Design rule (Sam)**: no explanatory text on pages. If a screen needs instructions, the design needs fixing.
 - Attendance and patrol are handled by other teams and are out of scope.
