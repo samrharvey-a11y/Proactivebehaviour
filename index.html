@@ -1314,7 +1314,8 @@ function viewSettings(){
     <div class="panel"><div class="ph"><h2>Outcomes that give the tutor a call-home task</h2></div><div class="chipsel">${set.outcomes.map(o=>`<button class="${(set.taskOutcomes||[]).includes(o)?'on':''}" data-act="taskout" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div></div>
     <div>${rulePanel(set.rule)}${thRows('Lists and tutors',[['Students per form list','formLimit',1,30,1,'then “also suggested”'],['Tutor is behind when under','tutorBehind',5,100,5,'% done','tutorBehindDay','by day','(1 = Monday)']])}</div></div>`;
   if(sec==='rules') body = `<div class="grid2"><div>${thRows('Classes',[['Flag removals and patrol at','seriousPer',0.1,10,0.1,'a lesson'],['Getting worse: slope over','declSlope',0.1,5,0.1,'warnings a lesson a week','declRel','and','% up'],['Codes not entered: lessons all 4s','notEntered',10,100,5,'%']])}
-    ${thRows('Students',[['To watch: up by at least','watchChange',1,50,1,'warnings','watchNeg','and at least','in 3 weeks']])}</div>
+    ${thRows('Students',[['To watch: up by at least','watchChange',1,50,1,'warnings','watchNeg','and at least','in 3 weeks']])}
+    ${thRows('Analytics',[['Consistently high: above','highBar',1,3,0.05,'× school average','highWeeks','for at least','weeks running'],['Teacher “Check in”: warnings above','checkIn',1,3,0.1,'× average','checkInSerious','or removals above','× average'],['Rows in each list','anaRows',5,50,1,'']])}</div>
     <div>${thRows('Plan suggestions',[['Class needs a drop-in above','planBar',1,3,0.05,'× school average'],['Meet the teacher after','planMeet',1,10,1,'weeks running and a drop-in'],['Escalate after','planHod',1,15,1,'weeks running and 2 drop-ins']])}</div></div>`;
   if(sec==='calendar') body = `<div class="panel" style="max-width:760px"><div class="ph"><h2>Holidays and INSET days</h2><span class="sp"></span><button class="btn small primary" data-act="holadd">Add dates</button></div>
     ${(set.holidays||[]).map((h,i)=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line);flex-wrap:nowrap;gap:8px">
@@ -1436,13 +1437,17 @@ function viewAna(){
   const actsWin = Data.actions().filter(a=>a.d>=15 && (st.role==='hod'?Data.staff(a.staff)&&Data.staff(a.staff).dept===me().dept : !a.student || inScopeStudent(a.student))).length;
   const ch = totals.nw-totals.np;
 
-  const clsRows = classes.filter(x=>!flat4(x.s)).sort((a,b)=>st.anaT==='decl'?b.s.change-a.s.change:a.s.change-b.s.change).slice(0,12);
-  const struggling = teachers.map(x=>({...x, flag:x.s.rate>avg*1.5||x.s.serious>avgSer*1.8})).sort((a,b)=>b.s.rate/avg-a.s.rate/avg).slice(0,10);
-  const flat = teachers.slice().sort((a,b)=>b.s.all4-a.s.all4).slice(0,10);
+  const schoolCls = Data.allClasses().map(C=>Data.classStats(C.id)).filter(x=>x&&x.lessons), schoolAvg = schoolCls.reduce((a,x)=>a+x.rate,0)/schoolCls.length, hbar = schoolAvg*TH('highBar');
+  const runOf = s=>{ let r=0; for(let w=s.weekly.length-1; w>=0 && s.weekly[w]>hbar; w--) r++; return r; };
+  const clsRows = st.anaT==='high'
+    ? classes.filter(x=>!flat4(x.s)).map(x=>({...x, run:runOf(x.s)})).filter(x=>x.run>=TH('highWeeks')).sort((a,b)=>b.run-a.run||b.s.rate-a.s.rate).slice(0,TH('anaRows'))
+    : classes.filter(x=>!flat4(x.s)).sort((a,b)=>st.anaT==='decl'?b.s.change-a.s.change:a.s.change-b.s.change).slice(0,TH('anaRows'));
+  const struggling = teachers.map(x=>({...x, flag:x.s.rate>avg*TH('checkIn')||x.s.serious>avgSer*TH('checkInSerious')})).sort((a,b)=>b.s.rate/avg-a.s.rate/avg).slice(0,TH('anaRows'));
+  const flat = teachers.slice().sort((a,b)=>b.s.all4-a.s.all4).slice(0,TH('anaRows'));
   const stuRows = studs.slice().sort((a,b)=>st.anaS==='decl'?b.x.change-a.x.change:a.x.change-b.x.change).slice(0,12);
 
-  const cRow = ({C,s})=>`<tr class="click" data-act="openclass" data-c="${C.id}"><td><b>${esc(C.code)}</b><div class="muted" style="font-size:11.5px">${esc(C.subject)}</div></td><td>${esc(tname(C.teacher))}</td>
-    <td class="n">${fmt1(s.prate)}</td><td class="n">${fmt1(s.rate)}</td><td class="n"><b class="${s.change>0?'up':'down'}">${s.change>0?'+':''}${fmt1(s.change)}</b></td><td>${lineSpark(s.weekly,80,22,s.change>0?'var(--bad)':'var(--ok)')}</td></tr>`;
+  const cRow = ({C,s,run})=>`<tr class="click" data-act="openclass" data-c="${C.id}"><td><b>${esc(C.code)}</b><div class="muted" style="font-size:11.5px">${esc(C.subject)}</div></td><td>${esc(tname(C.teacher))}</td>
+    ${st.anaT==='high'?`<td class="n"><b class="up">${fmt1(s.rate)}</b></td><td class="n">${fmt1(s.rate/schoolAvg)}×</td><td class="n"><b>${run>=s.weekly.length?run+'+':run}</b></td>`:`<td class="n">${fmt1(s.prate)}</td><td class="n">${fmt1(s.rate)}</td><td class="n"><b class="${s.change>0?'up':'down'}">${s.change>0?'+':''}${fmt1(s.change)}</b></td>`}<td>${lineSpark(s.weekly,80,22,s.change>0?'var(--bad)':'var(--ok)')}</td></tr>`;
   return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())} · last 3 weeks (${esc(dm(Data.dates[15]))} to ${esc(dm(Data.dates[29]))}) against the 3 before</div><h1>Analytics</h1></div><span class="sp"></span>${st.role!=='ll'?scopeFilters():''}</div>
   <div class="stats">
     <div class="stat"><div class="k">Warnings (codes 3 to 0)</div><div class="v">${totals.nw.toLocaleString()}</div><div class="d ${ch>0?'up':'down'}">${ch>0?'▲ +':'▼ '}${ch.toLocaleString()} on previous 3 weeks</div></div>
@@ -1452,8 +1457,8 @@ function viewAna(){
     <div class="stat"><div class="k">Actions logged</div><div class="v">${actsWin}</div><div class="d muted">by staff, last 3 weeks</div></div>
   </div>
   <div class="grid2">
-   <div class="panel"><div class="ph"><h2>Classes</h2><span class="sp"></span><div class="seg"><button class="${st.anaT==='decl'?'on':''}" data-act="anaT" data-v="decl">Declining</button><button class="${st.anaT==='imp'?'on':''}" data-act="anaT" data-v="imp">Improving</button></div></div>
-    <div class="scroll"><table><thead><tr><th>Class</th><th>Teacher</th><th class="n">Before</th><th class="n">Now</th><th class="n">Change</th><th>6 weeks</th></tr></thead><tbody>${clsRows.map(cRow).join('')}</tbody></table></div></div>
+   <div class="panel"><div class="ph"><h2>Classes</h2><span class="sp"></span><div class="seg"><button class="${st.anaT==='decl'?'on':''}" data-act="anaT" data-v="decl">Declining</button><button class="${st.anaT==='imp'?'on':''}" data-act="anaT" data-v="imp">Improving</button><button class="${st.anaT==='high'?'on':''}" data-act="anaT" data-v="high">Consistently high</button></div></div>
+    <div class="scroll"><table><thead><tr><th>Class</th><th>Teacher</th>${st.anaT==='high'?'<th class="n">Warnings a lesson</th><th class="n">× school average</th><th class="n">Weeks running</th>':'<th class="n">Before</th><th class="n">Now</th><th class="n">Change</th>'}<th>6 weeks</th></tr></thead><tbody>${clsRows.map(cRow).join('')||'<tr><td colspan="6" class="muted">None</td></tr>'}</tbody></table></div></div>
 
    <div class="panel"><div class="ph"><h2>Teachers who may need support</h2></div>
     <div class="scroll"><table><thead><tr><th>Teacher</th><th>Warnings a lesson</th><th class="n" title="Codes 1 and 0 per 10 lessons">Removed or patrol<br><span style="font-weight:400">per 10 lessons</span></th><th class="n">Actions per warning</th><th></th></tr></thead><tbody>
@@ -1642,7 +1647,7 @@ function drawerTeacher(t){
 
 const REG_TASK = 'Update lesson codes on your registers';
 const reminded = t=>Data.delegations().filter(d=>d.to_staff_id===t&&d.task===REG_TASK).sort((a,b)=>b.created.localeCompare(a.created))[0];
-const TH_DEF = {declSlope:0.5, declRel:10, watchChange:8, watchNeg:12, notEntered:60, planBar:1.25, planMeet:3, planHod:5, regDays:2, tutorBehind:50, tutorBehindDay:3, formLimit:5, dropExpire:1, seriousPer:1.5, followDays:4};
+const TH_DEF = {declSlope:0.5, declRel:10, watchChange:8, watchNeg:12, notEntered:60, planBar:1.25, planMeet:3, planHod:5, regDays:2, tutorBehind:50, tutorBehindDay:3, formLimit:5, dropExpire:1, seriousPer:1.5, followDays:4, highBar:1.25, highWeeks:3, checkIn:1.5, checkInSerious:1.8, anaRows:12};
 const TASKS_DEF = ['Add details about this','Call home about recent warnings','Restorative conversation before next lesson','Check in at start of next lesson','Positive call home to recognise improvement','Set department detention','Change seating plan'];
 const HOD_TASKS_DEF = ['Speak to the class teacher','Put on subject report','Department detention','Observe the lesson','Consider a set or class move','Department call home'];
 const isHoD = t=>allHoDs().some(T=>T.id===t);
