@@ -84,7 +84,7 @@ ROOM_PREFIX = {"English": "E", "Maths": "M", "Science": "S", "Humanities": "H", 
                "Computing": "C", "Creative Arts": "A", "PE": "G"}
 
 YEARS = [7, 8, 9, 10, 11]
-FORM_LETTERS = "RAINFORDHS"  # 10 forms per year, e.g. 7R, 7A ...
+FORM_LETTERS = "RAINFOPDHS"  # 10 forms per year, e.g. 7R, 7A ... (P replaces the second R; same sort order)
 STUDENTS_PER_FORM = 30
 
 # ---------------------------------------------------------------- students
@@ -339,6 +339,79 @@ for i in range(30):
                     "day": sd, "period": sp, "room": c["room"], "reason": rng.choice(REASONS),
                     "status": rng.choices(["pending", "accepted", "completed", "declined"], [0.35, 0.25, 0.3, 0.1])[0]})
 
+# ---------------------------------------------------------------- tutors + tutor conversations
+# Uses its own RNG so adding this section leaves all data above unchanged.
+trng = random.Random(SEED + 1)
+forms_all = sorted({s["form"] for s in students}, key=lambda f: (int(f[:-1]), FORM_LETTERS.index(f[-1])))
+tutor_pool = [t for t in staff if t["roles"] == ["Teacher"]]
+trng.shuffle(tutor_pool)
+form_tutor = {}
+for f, t in zip(forms_all, tutor_pool):
+    form_tutor[f] = t["staff_id"]
+    t["roles"] = t["roles"] + ["Tutor"]; t["tutor_form"] = f
+for t in staff:
+    t.setdefault("tutor_form", None)
+forms_out = [{"form": f, "year": int(f[:-1]), "tutor_id": form_tutor[f], "room": tch[form_tutor[f]]["home_room"],
+              "students": sum(1 for s in students if s["form"] == f)} for f in forms_all]
+ll_for_year = {t["year_responsibility"]: t["staff_id"] for t in staff if t["year_responsibility"]}
+
+# negatives per student per week (all 6 weeks: raw rows for recent weeks, rollups for older)
+week_starts = sorted({(d - timedelta(days=d.weekday())) for d in DAYS})
+neg_week = {}
+for r in raw_codes:
+    if r["code"] in (0, 1, 2, 3):
+        d = date.fromisoformat(r["date"]); wk = d - timedelta(days=d.weekday())
+        neg_week[(r["student_id"], wk)] = neg_week.get((r["student_id"], wk), 0) + 1
+for (wk, sid_, _, code), n in weekly.items():
+    if code in (0, 1, 2, 3):
+        k = (sid_, date.fromisoformat(wk)); neg_week[k] = neg_week.get(k, 0) + n
+
+SHORTLIST_RULE = {"high_negatives": 6, "rising_by": 3, "rising_ratio": 2.0}
+CONV_TOPICS = ["Check-in on recent warnings", "Talked through a difficult lesson", "Friendship issues",
+               "Organisation and equipment", "Set a target for the week", "Praised improvement"]
+CONV_OUTCOMES = ["Positive, agreed a target", "Student engaged, will monitor", "Reluctant to talk, try again",
+                 "Concern passed to Learning Leader", "Asked to call home"]
+shortlist, conversations = [], []
+NEXT_TERM = date(2027, 1, 4)
+for i, based_on in enumerate(week_starts):
+    if i < 2:
+        continue  # need two prior weeks to measure change
+    for_week = based_on + timedelta(weeks=1) if based_on != week_starts[-1] else NEXT_TERM
+    pending = based_on == week_starts[-1]
+    for s in students:
+        n = neg_week.get((s["student_id"], based_on), 0)
+        prev = (neg_week.get((s["student_id"], week_starts[i - 1]), 0) + neg_week.get((s["student_id"], week_starts[i - 2]), 0)) / 2
+        high = n >= SHORTLIST_RULE["high_negatives"]
+        rising = n - prev >= SHORTLIST_RULE["rising_by"] and n >= SHORTLIST_RULE["rising_ratio"] * max(prev, 1)
+        manual = not (high or rising) and n >= 3 and trng.random() < 0.01
+        if not (high or rising or manual):
+            continue
+        reason = "added_by_ll" if manual else "both" if (high and rising) else "high_negatives" if high else "rising_negatives"
+        status = "pending" if pending and not manual else \
+            ("approved" if manual else trng.choices(["approved", "removed"], [0.85, 0.15])[0])
+        if pending and manual: status = "approved"
+        sl_id = f"TS{len(shortlist) + 1:05d}"
+        decided = "" if status == "pending" else (for_week - timedelta(days=3)).isoformat()
+        shortlist.append({"shortlist_id": sl_id, "for_week": for_week.isoformat(), "based_on_week": based_on.isoformat(),
+                          "student_id": s["student_id"], "year": s["year"], "form": s["form"], "tutor_id": form_tutor[s["form"]],
+                          "learning_leader_id": ll_for_year[s["year"]], "reason": reason, "negatives_last_week": n,
+                          "negatives_prev_2wk_avg": round(prev, 1), "change": round(n - prev, 1), "status": status,
+                          "decided_on": decided, "ll_note": trng.choice(["", "", "", "Already working with family"]) if status == "removed" else ""})
+        if status != "approved" or for_week > LAST_DAY:
+            continue
+        # tutors log most approved conversations; some in the current week are still to do
+        done_p = 0.55 if for_week == week_starts[-1] else 0.88
+        if trng.random() > done_p:
+            continue
+        d = for_week + timedelta(days=trng.randint(0, 4 if for_week < week_starts[-1] else LAST_DAY.weekday()))
+        outcome = trng.choice(CONV_OUTCOMES)
+        conversations.append({"conversation_id": f"TC{len(conversations) + 1:05d}", "shortlist_id": sl_id,
+                              "date": d.isoformat(), "period": "Form", "student_id": s["student_id"],
+                              "tutor_id": form_tutor[s["form"]], "topic": trng.choice(CONV_TOPICS), "outcome": outcome,
+                              "note": trng.choice(["", "", "Said lessons after lunch are hardest.", "Sitting next to a friend is a problem.",
+                                                   "Things difficult at home, passed on to LL."]),
+                              "follow_up": "Learning Leader" if "Learning Leader" in outcome else "Call home" if "call home" in outcome else ""})
+
 # ---------------------------------------------------------------- write
 def write_csv(name, rows, fields=None):
     fields = fields or [k for k in rows[0] if not k.startswith("_")]
@@ -352,7 +425,7 @@ timetable = [{"class_id": c["class_id"], "day": d, "period": p, "staff_id": c["t
              for c in classes for (d, p) in c["_slots"]]
 write_csv("students.csv", students)
 write_csv("staff.csv", staff, ["staff_id", "staff_code", "title", "first_name", "last_name", "display_name",
-                               "department", "main_subject", "roles", "year_responsibility", "slt_title", "home_room"])
+                               "department", "main_subject", "roles", "year_responsibility", "slt_title", "tutor_form", "home_room"])
 write_csv("classes.csv", classes, ["class_id", "class_code", "subject", "department", "year", "band", "set",
                                    "size", "teacher_id", "room"])
 write_csv("class_students.csv", enrol)
@@ -365,6 +438,9 @@ write_csv("weekly_code_counts.csv", [{"week_start": k[0], "student_id": k[1], "c
 write_csv("actions.csv", actions)
 write_csv("delegations.csv", delegations)
 write_csv("dropin_requests.csv", dropins)
+write_csv("forms.csv", forms_out)
+write_csv("tutor_shortlist.csv", shortlist)
+write_csv("tutor_conversations.csv", conversations)
 
 answer_key = {
     "note": "Hidden patterns built into the simulation, so you can check the analytics find them. Not for the UI.",
@@ -378,8 +454,9 @@ json.dump(answer_key, open(os.path.join(OUT, "answer_key.json"), "w"), indent=1)
 meta = {"generated_by": "generate.py", "seed": SEED, "mock_now": MOCK_NOW.isoformat(timespec="minutes"),
         "school_days": [d.isoformat() for d in DAYS], "raw_window_from": RAW_FROM.isoformat(),
         "raw_window_to": LAST_DAY.isoformat(), "codes": CODES, "action_types": ACTION_TYPES,
-        "periods": PERIODS, "departments": DEPTS, "years": YEARS}
+        "periods": PERIODS, "departments": DEPTS, "years": YEARS, "tutor_shortlist_rule": SHORTLIST_RULE,
+        "next_term_starts": NEXT_TERM.isoformat()}
 json.dump(meta, open(os.path.join(OUT, "meta.json"), "w"), indent=1)
 print({"students": len(students), "staff": len(staff), "classes": len(classes), "enrolments": len(enrol),
        "timetable": len(timetable), "raw_codes": len(raw_codes), "lessons": len(lesson_summary),
-       "weekly_rows": len(weekly), "actions": len(actions), "delegations": len(delegations), "dropins": len(dropins)})
+       "weekly_rows": len(weekly), "actions": len(actions), "delegations": len(delegations), "dropins": len(dropins), "shortlist": len(shortlist), "conversations": len(conversations)})

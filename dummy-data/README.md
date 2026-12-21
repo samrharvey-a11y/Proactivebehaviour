@@ -8,7 +8,8 @@ Six school weeks: 9 Nov to 18 Dec 2026.
 | File | Rows | What it is |
 |---|---|---|
 | `students.csv` | 1,500 | Y7 to Y11, 10 forms of 30 per year, band X/Y, SEN and PP flags |
-| `staff.csv` | 83 | Department, roles (Teacher, Learning Leader + year, Head of Department, SLT + title), home room |
+| `staff.csv` | 83 | Department, roles (Teacher, Tutor + form, Learning Leader + year, Head of Department, SLT + title), home room |
+| `forms.csv` | 50 | Each form's year, tutor and form room (form time 08:50 to 09:15) |
 | `classes.csv` | 600 | Subject, year, set, teacher, room. English/Maths/Science set by ability, other subjects taught in forms |
 | `class_students.csv` | 18,000 | Which students are in which class |
 | `timetable.csv` | 1,250 | One-week timetable: class, day, period, teacher, room. No teacher or room clashes |
@@ -19,6 +20,8 @@ Six school weeks: 9 Nov to 18 Dec 2026.
 | `actions.csv` | ~1,200 | Logged actions (called home, seating plan changed, detention...) with optional note |
 | `delegations.csv` | 60 | Actions delegated by LL/HoD/SLT to teachers, with due date and status |
 | `dropin_requests.csv` | 30 | Teacher requests for a drop-in, to their LL or HoD, with status |
+| `tutor_shortlist.csv` | ~1,180 | Weekly list of students for tutors to speak to, auto-picked from negative codes. Each row: reason, last week's negatives, previous 2-week average, change, and Learning Leader decision (`pending`, `approved`, `removed`, or `added_by_ll`) |
+| `tutor_conversations.csv` | ~590 | Conversations tutors logged in form time for approved students: topic, outcome, note, follow-up |
 | `meta.json` | | Code labels, action types, periods, school days, raw window dates |
 | `answer_key.json` | | Hidden patterns, for checking the analytics. Not for the UI |
 
@@ -31,3 +34,12 @@ Six school weeks: 9 Nov to 18 Dec 2026.
 - About 6% of classes declining week on week, 5% improving
 - Students: 70% settled, 15% chatty, 8% concern, 4% declining, 3% improving
 - P5, Fridays and Years 8 and 9 slightly worse
+
+## Tutor shortlist rule (in meta.json, easy to change)
+A student is picked for the following week if, in the week just gone, they had **6 or more warnings** (codes 3 to 0),
+or their warnings **rose by 3 or more and at least doubled** against their average for the 2 weeks before.
+Learning Leaders approve or remove each student, and can add their own, before the list goes to tutors.
+- Weeks of 30 Nov, 7 Dec and 14 Dec: decided by the LL. Most conversations logged; some in the current week are still to do.
+- Week of 4 Jan 2027 (built from w/c 14 Dec): **pending** LL approval, so the approval screen has something to show.
+
+Attendance and patrol are run by other systems, so they are not simulated.

@@ -3,7 +3,7 @@
 Clickable UI mock-up of the proactive behaviour tool. Static site for GitHub Pages; it will move to Google Apps Script later.
 **All people and data are invented.**
 
-Open `index.html` (works offline too). Use the dark bar at the top to switch profile (Teacher, Learning Leader, Head of Department, SLT), pick a person, and change what "now" is.
+Open `index.html` (works offline too). Use the dark bar at the top to switch profile (Teacher, Tutor, Learning Leader, Head of Department, SLT), pick a person, and change what "now" is.
 
 ## Files
 | File | What it is |
@@ -23,3 +23,5 @@ instead of the browser.
 - **Change** = last 3 weeks against the 3 weeks before.
 - **Class trend** = slope of warnings per lesson over 6 weeks, so one bad week doesn't flag a class.
 - **Registers not changed** = share of lessons where every student stayed on 4.
+- **Tutor list** = students with 6 or more warnings last week, or up by 3 or more on the week before (from `dummy-data/meta.json`). The Learning Leader approves each week's list before tutors see it.
+- Attendance and patrol are handled by other teams and are out of scope.

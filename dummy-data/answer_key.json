@@ -144,7 +144,7 @@
    "trend": "improving"
   },
   "C0229": {
-   "code": "8R/PE",
+   "code": "8P/PE",
    "trend": "improving"
   },
   "C0238": {
@@ -180,15 +180,15 @@
    "trend": "improving"
   },
   "C0334": {
-   "code": "9R/Cp",
+   "code": "9P/Cp",
    "trend": "declining"
   },
   "C0339": {
-   "code": "9R/Ar",
+   "code": "9P/Ar",
    "trend": "declining"
   },
   "C0349": {
-   "code": "9R/PE",
+   "code": "9P/PE",
    "trend": "declining"
   },
   "C0352": {
@@ -232,11 +232,11 @@
    "trend": "improving"
   },
   "C0449": {
-   "code": "10R/Fr",
+   "code": "10P/Fr",
    "trend": "improving"
   },
   "C0459": {
-   "code": "10R/Ar",
+   "code": "10P/Ar",
    "trend": "declining"
   },
   "C0467": {
@@ -296,11 +296,11 @@
    "trend": "declining"
   },
   "C0564": {
-   "code": "11R/Gg",
+   "code": "11P/Gg",
    "trend": "declining"
   },
   "C0574": {
-   "code": "11R/Cp",
+   "code": "11P/Cp",
    "trend": "improving"
   },
   "C0583": {
@@ -312,7 +312,7 @@
    "trend": "improving"
   },
   "C0589": {
-   "code": "11R/PE",
+   "code": "11P/PE",
    "trend": "improving"
   },
   "C0592": {
