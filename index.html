@@ -332,6 +332,22 @@ details.rl .body div{padding:2px 0}
 tr.xrow td{background:#fafbfd;padding:10px 12px 12px}
 .stat.click{cursor:pointer}.stat.click:hover{border-color:var(--line2)}
 .ptalk{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;padding:5px 8px;background:#fbf1f4;border-radius:6px;font-size:13px}.ptalk.done{opacity:.6}
+.nb{position:relative;flex:none}
+.bell{width:38px;height:38px;border-radius:50%;border:0;background:none;color:#fff;cursor:pointer;position:relative;display:grid;place-items:center}
+.bell svg{width:21px;height:21px} .bell:hover,.bell.open{background:rgba(255,255,255,.16)}
+.bell .count{position:absolute;top:1px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--gold);color:#3a2a00;font:700 10.5px/17px system-ui;text-align:center}
+.npanel{width:360px;max-height:70vh;overflow:auto;padding:6px}
+.nitem{padding:10px;border-radius:8px;font-size:13px;border-left:3px solid transparent}
+.nitem.new{border-left-color:var(--gold);background:#fffaf0} .nitem.click{cursor:pointer} .nitem.click:hover{background:var(--red-soft)}
+.nitem .nok{color:var(--ok);margin-top:3px} .nitem .nbad{color:var(--bad);margin-top:3px}
+.welcome{max-width:760px;margin:30px auto} .welcome .panel{padding:28px 30px}
+.wlogo{width:52px;height:52px;object-fit:contain} .wq{font-size:16px;margin:0 0 12px}
+.wgrid{display:flex;flex-direction:column;gap:8px}
+.wrole{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 14px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:left;color:var(--ink)}
+.wrole:hover{border-color:#b9c0cc} .wrole.on{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+.wtick{width:20px;height:20px;border-radius:5px;border:2px solid #b9c0cc;display:grid;place-items:center;font-size:13px;flex:none}
+.wrole.on .wtick{background:var(--red);border-color:var(--red);color:#fff}
+.wsub{margin:-2px 0 6px 34px} .wy{width:30px;font-size:12px;font-weight:700;color:var(--muted)}
 [data-tip]{cursor:help}
 #tip{position:fixed;z-index:100;max-width:260px;background:#1d2330;color:#fff;font-size:12.5px;font-weight:500;line-height:1.4;padding:6px 9px;border-radius:6px;pointer-events:none;opacity:0;transition:opacity .12s;left:0;top:0}
 #tip.on{opacity:1}
@@ -432,6 +448,21 @@ const Data = (() => {
 
   const forms = {}; (D.forms||[]).forEach(f=>forms[f.form]={form:f.form,year:+f.year,tutor:f.tutor_id,room:f.room});
   const formMembers = {}; Object.values(students).forEach(x=>(formMembers[x.form]=formMembers[x.form]||[]).push(x.id));
+  /* tutors can have several forms (any years); first sign-in lets staff say what they do */
+  Object.values(staff).forEach(t=>{ t.tutorForms=Object.values(forms).filter(f=>f.tutor===t.id).map(f=>f.form); if(t.tutorForm&&!t.tutorForms.includes(t.tutorForm)) t.tutorForms.unshift(t.tutorForm); t.tutorForm=t.tutorForms[0]||null;
+    t.orig={roles:t.roles.slice(), tutorForms:t.tutorForms.slice(), year:t.year, dept:t.dept}; });
+  const formTutor0 = {}; Object.values(forms).forEach(f=>formTutor0[f.form]=f.tutor);
+  const profileOf = t=>{ const o=t.orig; return {teacher:o.roles.includes('Teacher'), tutor:o.tutorForms.length>0, forms:o.tutorForms.slice(), ll:o.roles.includes('Learning Leader'), year:o.year||7,
+    hod:o.roles.includes('Head of Department'), dept:o.dept, slt:o.roles.includes('SLT')}; };
+  const applyProfiles = ()=>{ Object.values(forms).forEach(f=>f.tutor=formTutor0[f.form]);
+    Object.values(staff).forEach(t=>{ Object.assign(t,{roles:t.orig.roles.slice(), tutorForms:t.orig.tutorForms.slice(), year:t.orig.year, dept:t.orig.dept}); });
+    Object.entries(local.profiles||{}).forEach(([id,p])=>{ const t=staff[id]; if(!t) return;
+      Object.values(forms).forEach(f=>{ if(f.tutor===id&&!p.forms.includes(f.form)) f.tutor=''; });
+      if(p.tutor) p.forms.forEach(f=>{ if(forms[f]) forms[f].tutor=id; });
+      t.roles=[p.teacher&&'Teacher', p.tutor&&p.forms.length&&'Tutor', p.ll&&'Learning Leader', p.hod&&'Head of Department', p.slt&&'SLT'].filter(Boolean);
+      t.tutorForms=p.tutor?p.forms.slice():[]; t.year=p.ll?+p.year:null; if(p.hod) t.dept=p.dept; });
+    Object.values(staff).forEach(t=>t.tutorForm=t.tutorForms[0]||null); };
+  applyProfiles();
   const baseActions = D.actions.map(a=>({id:a[0],d:a[1],period:a[2],student:a[3]?sid(a[3]):null,cls:a[4]?cid(a[4]):null,staff:a[5],action:a[6]==='Referred to Learning Leader'?'Raised with Learning Leader':a[6],note:a[7]}));
   const dayOf = iso=>dates.indexOf(iso);
 
@@ -504,10 +535,19 @@ const Data = (() => {
     setOutcome(id,txt){ local.outcome=local.outcome||{}; local.outcome[id]=txt; save(); },
     outcome: id=>(local.outcome||{})[id]||'',
     setVisited(id,iso){ local.visited=local.visited||{}; local.visited[id]=iso; save(); },
-    resetLocal(){ local={actions:[],delegations:[],dropins:[],status:{},shortlist:[],convos:[],concerns:[],comments:[],plan:[],planHide:[],done:{},assign:{},settings:local.settings}; save(); },
+    resetLocal(){ local={actions:[],delegations:[],dropins:[],status:{},shortlist:[],convos:[],concerns:[],comments:[],plan:[],planHide:[],done:{},assign:{},settings:local.settings}; save(); applyProfiles(); },
 
     /* form time: tutors, weekly shortlist (auto-picked, LL approves), conversations */
     form: f=>forms[f], allForms: ()=>Object.values(forms), formMembers: f=>formMembers[f]||[],
+    profile: id=>(local.profiles||{})[id]||profileOf(staff[id]),
+    hasProfile: id=>!!(local.profiles||{})[id],
+    saveProfile(id,p){ local.profiles=local.profiles||{}; local.profiles[id]=p; save(); applyProfiles(); },
+    clearProfile(id){ if(local.profiles) delete local.profiles[id]; save(); applyProfiles(); },
+    /* who dealt with a concern, and when */
+    setDealt(id,by,iso){ local.dealt=local.dealt||{}; local.dealt[id]={by,date:iso}; save(); },
+    dealt: id=>(local.dealt||{})[id]||null,
+    seen: ()=>new Set(local.seen||[]),
+    markSeen(ids){ local.seen=[...new Set((local.seen||[]).concat(ids))]; save(); },
     shortlist(){ local.shortlist=local.shortlist||[];
       const all = (D.shortlist||[]).concat(local.shortlist);
       // Weeks still waiting for approval are picked live from the admin's rule, so changing Settings changes the list.
@@ -541,7 +581,7 @@ const Data = (() => {
     /* concerns a tutor passes to the Learning Leader */
     concerns(){ local.concerns=local.concerns||[];
       const fromData = (D.conversations||[]).filter(c=>c.follow_up==='Learning Leader').map(c=>({id:'CC-'+c.conversation_id, date:c.date, student_id:c.student_id, from:c.tutor_id, note:c.topic+(c.note?'. '+c.note:''), source:'Form time'}));
-      return fromData.concat(local.concerns).map(x=>({...x, status:local.status[x.id]||x.status||(x.date<dates[25]?'dealt':'new')})); },
+      return fromData.concat(local.concerns).map(x=>({...x, status:local.status[x.id]||x.status||(x.date<dates[25]?'dealt':'new'), outcome:(local.outcome||{})[x.id]||'', dealt:(local.dealt||{})[x.id]||null})); },
     addConcern(x){ local.concerns=local.concerns||[]; const rec={id:'LCC'+Date.now(), status:'new', source:'Form time', ...x}; local.concerns.push(rec); save(); return rec; },
     addToShortlist(x){ local.shortlist=local.shortlist||[]; const rec={shortlist_id:'LS'+Date.now()+Math.random().toString(36).slice(2,5), reason:'added_by_ll', status:'approved', ...x}; local.shortlist.push(rec); save(); return rec; },
     conversations(){ local.convos=local.convos||[]; return (D.conversations||[]).concat(local.convos); },
@@ -674,7 +714,7 @@ const nowLabel = ()=>`${st.day} ${Data.dateLabel(Data.dayIndex(st.day)).split(' 
    ===================================================================== */
 function renderMock(){
   const people = Data.allStaff().filter(ROLES[st.role].pick).sort((a,b)=>a.last.localeCompare(b.last));
-  const desc = s=>st.role==='tutor'?`Tutor ${s.tutorForm}`:s.roles.includes('Learning Leader')?`LL Year ${s.year}`:s.roles.includes('Head of Department')?`HoD ${s.dept}`:s.slt?s.slt:s.dept;
+  const desc = s=>st.role==='tutor'?`Tutor ${s.tutorForms.join(', ')}`:s.roles.includes('Learning Leader')?`LL Year ${s.year}`:s.roles.includes('Head of Department')?`HoD ${s.dept}`:s.slt?s.slt:s.dept;
   const mini = st.mockMin===undefined ? window.innerWidth<=1180 : st.mockMin;
   if(mini){ $('#mock').innerHTML = `<span class="lab">Mock-up</span><span>${esc(ROLES[st.role].label)} · ${esc(me().name)} · ${esc(st.day)} ${esc(st.period)}${isAdmin()?' · Admin':''}</span><span class="sp"></span><a data-act="mockmin" data-v="0">Change ▾</a>`; return; }
   $('#mock').innerHTML = `<span class="lab">Mock-up</span>
@@ -685,7 +725,7 @@ function renderMock(){
       <select data-ch="day">${Data.DAYS.map(d=>`<option ${d===st.day?'selected':''}>${d}</option>`).join('')}</select>
       <select data-ch="period">${['Form',...Data.PERIODS].map(p=>`<option ${p===st.period?'selected':''}>${p}</option>`).join('')}</select></div>
     <label style="display:flex;gap:5px;align-items:center;cursor:pointer" title="Admins see the Settings tab"><input type="checkbox" data-ch="admin" ${isAdmin()?'checked':''}>Admin</label>
-    ${window.self!==window.top?'':'<a href="tablet.html">Tablet view</a>'}<a data-act="reset">Reset demo data</a><a data-act="mockmin" data-v="1" title="Fold this bar">▴</a>`;
+    ${window.self!==window.top?'':'<a href="tablet.html">Tablet view</a>'}<a data-act="firstrun">First sign-in</a><a data-act="reset">Reset demo</a><a data-act="mockmin" data-v="1" title="Fold this bar">▴</a>`;
 }
 function renderHeader(){
   const m=me(), tabs=tabsFor();
@@ -697,14 +737,15 @@ function renderHeader(){
     if(k==='inbox'){ const n=Data.dropins().filter(d=>(d.to_staff_id===st.who||isPool(d))&&d.status==='requested').length + (st.role==='ll'?Data.concerns().filter(c=>c.status==='new'&&Data.student(c.student_id).year===me().year&&c.date>=thisWeek()).length:0); return n?`<span class="count gold">${n}</span>`:''; }
     return '';
   };
-  const roleLine = st.role==='tutor'?`${m.subject} teacher, tutor ${m.tutorForm}`:st.role==='teacher'?`${m.subject} teacher`:st.role==='ll'?`Learning Leader, Year ${m.year}`:st.role==='hod'?`Head of ${m.dept}`:m.slt;
+  const roleLine = st.role==='tutor'?`${m.subject} teacher, tutor ${m.tutorForms.join(', ')}`:st.role==='teacher'?`${m.subject} teacher`:st.role==='ll'?`Learning Leader, Year ${m.year}`:st.role==='hod'?`Head of ${m.dept}`:m.slt;
   const SHORT = {now:'Classes', staff:'Staff', tutor:'Tutor', vault:'Vault', lessons:'Lessons', form:'Form', ana:'Analytics'};
   const leader = st.role!=='teacher'&&st.role!=='tutor';
   $('#hdr').innerHTML = `<div class="brand"><img class="logo" src="${LOGO}" alt="Rainford High"><h1>Behaviour</h1></div>
-    <nav>${tabs.map(([k,l])=>`<button class="${st.tab===k?'on':''}" data-act="tab" data-v="${k}">${icon(k)}<span class="lf">${l}</span><span class="ls">${SHORT[k]||l}</span>${badge(k)}</button>`).join('')}</nav>
-    <div class="meb"><button class="avbtn ${st.menu?'open':''} ${st.tab==='settings'?'on':''}" data-act="menu" title="${esc(m.name)}">${esc((m.first||m.name)[0]+(m.last||'')[0])}${leader&&!st.lead?'<i class="mdot" title="Teacher mode"></i>':''}</button>
+    <nav>${(st.welcome?[]:tabs).map(([k,l])=>`<button class="${st.tab===k?'on':''}" data-act="tab" data-v="${k}">${icon(k)}<span class="lf">${l}</span><span class="ls">${SHORT[k]||l}</span>${badge(k)}</button>`).join('')}</nav>
+    ${bellHTML()}<div class="meb"><button class="avbtn ${st.menu?'open':''} ${st.tab==='settings'?'on':''}" data-act="menu" title="${esc(m.name)}">${esc((m.first||m.name)[0]+(m.last||'')[0])}${leader&&!st.lead?'<i class="mdot" title="Teacher mode"></i>':''}</button>
       ${st.menu?`<div class="menu"><div class="mh"><b>${esc(m.name)}</b><div>${esc(roleLine)}</div></div>
         ${leader?`<div class="mrow"><span>View</span><div class="mode"><button class="${!st.lead?'on':''}" data-act="lead" data-v="0">Teacher</button><button class="${st.lead?'on':''}" data-act="lead" data-v="1">${ROLES[st.role].mode}</button></div></div>`:''}
+        <button class="mi" data-act="myroles">${icon('form')}My roles</button>
         ${isAdmin()?`<button class="mi ${st.tab==='settings'?'on':''}" data-act="tab" data-v="settings">${icon('settings')}Settings</button>`:''}</div>`:''}</div>`;
 }
 
@@ -895,7 +936,7 @@ function concernBox(sid, btnShown){
 const whereFrom = (sid,t)=>{ if(!t.neg) return ''; const by={}; Data.classesOf(sid).forEach(k=>{ const n=Data.studentInClass(sid,k), C=Data.cls(k); by[C.subject]=(by[C.subject]||0)+n[2]+n[3]+n[4]+n[5]; });
   const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0]; return top&&top[1]?`<span class="muted" style="font-size:12px;white-space:nowrap">${top[1]} of ${t.neg} in ${esc(top[0])}</span>`:''; };
 function viewForm(){
-  const m=me(), F=Data.form(m.tutorForm); if(!F) return '<div class="panel empty">No form found.</div>';
+  const m=me(), F=Data.form(m.tutorForms.includes(st.formSel)?st.formSel:m.tutorForm); if(!F) return '<div class="panel empty">No form found.</div>';
   const wk=thisWeek(), nw=nextWeek(), all=Data.shortlist().filter(x=>x.form===F.form);
   const list = all.filter(x=>x.for_week===wk && x.status==='approved');
   const next = nw?all.filter(x=>x.for_week===nw):[];
@@ -925,7 +966,7 @@ function viewForm(){
       ${concernBox(S.id, !c && !open)}
     </div>`; }).join('');
   const rest = Data.formMembers(F.form).map(s=>({S:Data.student(s),t:Data.studentStats(s)})).sort((a,b)=>b.t.neg-a.t.neg);
-  return `<div class="pagehead"><div><div class="eyebrow">Form time · 08:50 to 09:15 · ${esc(F.room)}</div><h1>${esc(F.form)}, week of ${esc(fmtDate(wk))}</h1></div>
+  return `<div class="pagehead"><div><div class="eyebrow">Form time · 08:50 to 09:15 · ${esc(F.room)}</div><h1>${esc(F.form)}, week of ${esc(fmtDate(wk))}</h1></div>${m.tutorForms.length>1?`<div class="seg">${m.tutorForms.map(f=>`<button class="${f===F.form?'on':''}" data-act="formsel" data-v="${f}">${esc(f)}</button>`).join('')}</div>`:''}
     <span class="sp"></span><div class="stat" style="min-width:170px"><div class="k">Conversations this week</div><div class="v">${done} <span class="muted" style="font:400 15px system-ui">of ${list.length}</span></div>
     <div class="meter" style="margin-top:6px"><i style="width:${list.length?done/list.length*100:0}%;background:var(--ok)"></i></div></div></div>
     ${askedStrip()}
@@ -1810,6 +1851,64 @@ function drawerDropReq(){
 }
 
 /* =====================================================================
+   UPDATES: what happened to things you raised (in-app only, no email)
+   ===================================================================== */
+ICONS.bell = '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>';
+function updatesFor(who){
+  const U=[], fups=src=>Data.delegations().filter(d=>d.src===src).map(d=>`asked ${tname(d.to_staff_id)}: ${d.task}`);
+  Data.concerns().filter(c=>c.from===who&&c.status==='dealt'&&c.dealt).forEach(c=>{ const f=fups(c.id);
+    U.push({id:'U-'+c.id, date:c.dealt.date, sid:c.student_id, who:c.dealt.by, head:`Your concern about ${sname(c.student_id)}`, text:[c.outcome||'Dealt with', ...f].join('. ')}); });
+  Data.dropins().filter(r=>r.from_staff_id===who&&['completed','declined','expired'].includes(r.status)).forEach(r=>{ const C=Data.cls(r.class_id)||{}, f=fups(r.request_id);
+    const text = r.status==='completed'?[r.outcome||'Visited',...f].join('. '):r.status==='declined'?'Could not come':'No one was free to come';
+    U.push({id:'U-'+r.request_id+'-'+r.status, date:r.visited||r.date, sid:dStu(r)[0]||'', who:r.status==='expired'?'':r.to_staff_id, head:`Drop-in, ${C.code||''} ${fmtDate(r.date)}`, text, bad:r.status!=='completed'}); });
+  Data.delegations().filter(d=>d.from_staff_id===who&&d.status==='done').forEach(d=>{
+    U.push({id:'U-'+d.delegation_id, date:(d.done&&d.done.date)||d.due, sid:d.student_id, who:d.to_staff_id, head:`${d.task}${d.student_id?', '+sname(d.student_id):''}`, text:d.done?[d.done.outcome,d.done.note].filter(Boolean).join('. ')||'Done':'Done'}); });
+  const today=Data.todayISO(st.day);
+  return U.filter(u=>u.date&&u.date<=today).sort((a,b)=>b.date.localeCompare(a.date));
+}
+function bellHTML(){
+  const U=updatesFor(st.who), seen=Data.seen(), n=U.filter(u=>!seen.has(u.id)).length;
+  return `<div class="nb"><button class="bell ${st.bell?'open':''}" data-act="bell" title="Updates">${icon('bell')}${n?`<span class="count">${n}</span>`:''}</button>
+    ${st.bell?`<div class="menu npanel"><div class="mh"><b>Updates</b></div>${U.slice(0,25).map(u=>`<div class="nitem ${seen.has(u.id)&&!(st.bellNew||[]).includes(u.id)?'':'new'} ${u.sid?'click':''}" ${u.sid?`data-act="openstu" data-s="${u.sid}"`:''}>
+      <div class="row" style="gap:6px;flex-wrap:nowrap"><b style="flex:1">${esc(u.head)}</b><span class="muted" style="font-size:11.5px;white-space:nowrap">${esc(fmtDate(u.date))}</span></div>
+      <div class="${u.bad?'nbad':'nok'}">${u.who?esc(tname(u.who))+': ':''}${esc(u.text)}</div></div>`).join('')||'<div class="empty" style="padding:18px">Nothing yet</div>'}</div>`:''}</div>`;
+}
+
+/* =====================================================================
+   FIRST SIGN-IN: Apps Script knows who you are; you say what you do
+   ===================================================================== */
+let wp = null;   // profile being edited
+function viewWelcome(){
+  const m=me(); if(!wp) wp=JSON.parse(JSON.stringify(Data.profile(st.who)));
+  const tog=(k,label)=>`<button class="wrole ${wp[k]?'on':''}" data-act="wtog" data-v="${k}"><span class="wtick">${wp[k]?'✓':''}</span>${label}</button>`;
+  const years=[7,8,9,10,11], forms=Data.allForms().slice().sort((a,b)=>a.year-b.year||a.form.localeCompare(b.form));
+  const depts=allDepts();
+  const ok = wp.teacher||wp.tutor&&wp.forms.length||wp.ll||wp.hod||wp.slt;
+  return `<div class="welcome"><div class="panel">
+    <div class="row" style="gap:12px;margin-bottom:18px"><div><div class="eyebrow">Signed in as ${esc(m.first||'')} ${esc(m.last||m.name)}</div><h1 style="margin:2px 0 0">Welcome, ${esc(m.name)}</h1></div></div>
+    <h2 class="wq">What do you do?</h2>
+    <div class="wgrid">
+      ${tog('teacher','Class teacher')}
+      ${tog('tutor','Form tutor')}
+      ${wp.tutor?`<div class="wsub">${years.map(y=>`<div class="row" style="gap:6px;margin:4px 0"><span class="wy">Y${y}</span><div class="chipsel">${forms.filter(f=>f.year===y).map(f=>`<button class="${wp.forms.includes(f.form)?'on':''}" data-act="wform" data-v="${f.form}">${esc(f.form)}</button>`).join('')}</div></div>`).join('')}</div>`:''}
+      ${tog('ll','Learning Leader')}
+      ${wp.ll?`<div class="wsub"><div class="seg">${years.map(y=>`<button class="${+wp.year===y?'on':''}" data-act="wyear" data-v="${y}">Year ${y}</button>`).join('')}</div></div>`:''}
+      ${tog('hod','Head of department or TLR holder')}
+      ${wp.hod?`<div class="wsub"><div class="chipsel">${depts.map(d=>`<button class="${wp.dept===d?'on':''}" data-act="wdept" data-v="${esc(d)}">${esc(d)}</button>`).join('')}</div></div>`:''}
+      ${tog('slt','Senior leadership')}
+    </div>
+    <div class="row" style="margin-top:20px"><span class="sp"></span>${Data.hasProfile(st.who)&&!st.firstRun?'<button class="btn" data-act="wcancel">Cancel</button>':''}<button class="btn primary" data-act="wsave" ${ok?'':'disabled'}>${st.firstRun?'Start':'Save'}</button></div>
+  </div></div>`;
+}
+const allDepts = ()=>[...new Set(Data.allClasses().map(C=>C.dept).concat(Data.settings().extraDepts||[]))].sort();
+function welcomeSave(){
+  const p={...wp, forms:wp.tutor?wp.forms:[]}; Data.saveProfile(st.who,p);
+  st.role = p.slt?'slt':p.ll?'ll':p.hod?'hod':p.tutor&&p.forms.length?'tutor':'teacher';
+  st.lead=true; st.tab=null; st.welcome=false; st.firstRun=false; wp=null; st.formSel=null;
+  if(st.role==='tutor') st.period='Form';
+}
+
+/* =====================================================================
    PILL EXPLANATIONS: hover on a PC, tap on a tablet
    ===================================================================== */
 const CODE_TIP = {6:'Code 6: toilet', 5:'Code 5: amazing', 4:'Code 4: standard', 3:'Code 3: one warning', 2:'Code 2: two warnings', 1:'Code 1: three warnings and removed', 0:'Code 0: patrol called'};
@@ -1910,10 +2009,11 @@ window.addEventListener('scroll', ()=>{ if(tipFrom) hideTip(); }, true);
 function render(){
   renderMock(); renderHeader();
   const v = {vault:viewVault, overview:viewOverview, staff:viewStaff, settings:viewSettings, form:viewForm, tutor:viewTutorLists, lessons:viewLessons, todo:viewTodo, log:viewLog, now:viewNow, students:viewStudents, ana:viewAna, inbox:viewInbox}[st.tab];
-  $('#view').innerHTML = v(); persist();
+  $('#view').innerHTML = st.welcome?viewWelcome():v(); persist();
 }
 document.addEventListener('click', e=>{
   if(st.menu && !e.target.closest('.meb')){ st.menu=false; renderHeader(); }
+  if(st.bell && !e.target.closest('.nb')){ st.bell=false; renderHeader(); }
   const el = e.target.closest('[data-act]'); if(!el) return;
   const a=el.dataset.act, v=el.dataset.v;
   switch(a){
@@ -1926,7 +2026,17 @@ document.addEventListener('click', e=>{
     case 'pday': st.pday=v; break;
     case 'askall': st.askAll=!st.askAll; break;
     case 'ttopen': st.ttOpen=!st.ttOpen; break;
-    case 'menu': st.menu=!st.menu; renderHeader(); return;
+    case 'menu': st.menu=!st.menu; st.bell=false; renderHeader(); return;
+    case 'bell': { st.bell=!st.bell; st.menu=false; if(st.bell){ const seen=Data.seen(); const ids=updatesFor(st.who).map(u=>u.id); st.bellNew=ids.filter(i=>!seen.has(i)); Data.markSeen(ids); } renderHeader(); return; }
+    case 'myroles': st.menu=false; st.welcome=true; st.firstRun=false; wp=null; break;
+    case 'firstrun': Data.clearProfile(st.who); st.welcome=true; st.firstRun=true; wp=null; break;
+    case 'wtog': wp[v]=!wp[v]; if(v==='tutor'&&wp.tutor&&!wp.forms.length&&me().orig.tutorForms.length) wp.forms=me().orig.tutorForms.slice(); break;
+    case 'wform': wp.forms=wp.forms.includes(v)?wp.forms.filter(f=>f!==v):wp.forms.concat(v); break;
+    case 'wyear': wp.year=+v; break;
+    case 'wdept': wp.dept=v; break;
+    case 'wsave': welcomeSave(); toast('Saved'); break;
+    case 'wcancel': st.welcome=false; wp=null; break;
+    case 'formsel': st.formSel=v; break;
     case 'mockmin': st.mockMin=v==='1'; break;
     case 'vexport': { const sid=st.vs, S=Data.student(sid), E=vaultEntries(sid), cms=Data.comments().filter(c=>c.student===sid&&c.ref);
       const rowsOf=e=>[[e.at.slice(0,10), e.at.slice(11,16), VKINDS[e.k][0], e.title, e.k==='request'?'':tname(e.who), e.meta, e.note||'', e.status?e.status[1]:'', e.reply||''],
@@ -2054,15 +2164,15 @@ document.addEventListener('click', e=>{
     case 'ocdel': oc.fups.splice(+el.dataset.i,1); openOutcome(); return;
     case 'ocsave': { const what=[oc.done.join(', '), oc.note].filter(Boolean).join('. ');
       if(oc.kind==='dropin'){ Data.setStatus(oc.id,'completed'); Data.setOutcome(oc.id, what||'Visited'); Data.setVisited(oc.id, Data.todayISO(st.day)); }
-      if(oc.kind==='ref'){ Data.setStatus(oc.id,'dealt'); Data.setOutcome(oc.id, what); }
+      if(oc.kind==='ref'){ Data.setStatus(oc.id,'dealt'); Data.setOutcome(oc.id, what); Data.setDealt(oc.id, st.who, Data.todayISO(st.day)); }
       if(oc.plan&&!(oc.kind==='ref'&&(Data.plan().find(x=>x.id===oc.plan)||{}).kind!=='talk')) Data.setPlan(oc.plan,{done:true});
       if(oc.kind!=='ref') Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:null,cls:oc.cls,staff:st.who,action:'Drop-in visit',note:what});
       else Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:oc.student,cls:null,staff:st.who,action:`${st.role==='hod'?'Head of department':st.role==='slt'?'SLT':'Learning Leader'} follow-up`,note:what});
       oc.fups.forEach(f=>{ const k=Data.classesOf(f.student).find(x=>Data.cls(x).teacher===f.to)||oc.cls||'';
         const req=oc.kind==='dropin'&&Data.dropins().find(r=>r.request_id===oc.id), ref=req&&dStu(req).includes(f.student)?oc.id:undefined;
-        Data.addDelegation({created:Data.todayISO(st.day),from_staff_id:st.who,to_staff_id:f.to,student_id:f.student,class_id:k,task:f.task,linked_action:'',due:f.due,note:oc.note||'',...(ref?{ref}:{})}); });
+        Data.addDelegation({created:Data.todayISO(st.day),from_staff_id:st.who,to_staff_id:f.to,student_id:f.student,class_id:k,task:f.task,linked_action:'',due:f.due,note:oc.note||'',src:oc.id,...(ref?{ref}:{})}); });
       const n=oc.fups.length; closeModal(); toast(`Saved${n?` and ${n} follow-up${n>1?'s':''} sent`:''}.`); break; }
-    case 'refdone': Data.setStatus(el.dataset.id,'dealt'); toast('Marked as dealt with. The tutor can see this.'); break;
+    case 'refdone': Data.setStatus(el.dataset.id,'dealt'); Data.setDealt(el.dataset.id, st.who, Data.todayISO(st.day)); toast('Marked as dealt with. The tutor can see this.'); break;
     case 'optadd': { const k=el.dataset.k, i=$(`[data-ch="optnew-${k}"]`), val=(i.value||'').trim(); if(!val) return;
       const list=Data.settings()[k]; if(list.includes(val)){ toast('That option is already there'); return; } Data.saveSettings({[k]:list.concat(val)}); toast(`Added “${val}”`); break; }
     case 'optdel': { const k=el.dataset.k, list=Data.settings()[k].slice(), [gone]=list.splice(+el.dataset.i,1);

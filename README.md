@@ -53,5 +53,7 @@ instead of the browser.
 - **Pill explanations:** every status pill and tag explains itself on hover (PC) or tap (tablet). The wording lives in `PILL_TIPS` in index.html.
 - **Double lessons:** the register code is exported against both periods. The `Data` layer finds doubles from the timetable (same class, same day, back-to-back periods) and counts each one once, under its first period, for warnings, removals, patrol, 5s, lesson counts and all-4s checks. Doubles show as "P2–3". Frozen weekly counts must be built after this step.
 - **Drop-in visits in the vault:** a drop-in that named students shows in each named student's vault with who visited and what was done; follow-ups for those students sit under it.
+- **Updates (bell):** anyone who raised a concern, asked for a drop-in or sent a follow-up sees what was done, by whom, and any follow-ups set. In-app only (no email).
+- **First sign-in:** Apps Script knows who you are; on first use you pick what you do (class teacher, form tutor with one or more forms in any years, Learning Leader for a year, head of department or TLR holder for a department, SLT). Change it later under My roles. Mock: "First sign-in" in the demo bar.
 - **Design rule (Sam)**: no explanatory text on pages. If a screen needs instructions, the design needs fixing.
 - Attendance and patrol are handled by other teams and are out of scope.
