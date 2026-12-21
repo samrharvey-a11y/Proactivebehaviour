@@ -3,8 +3,10 @@
 This folder is the live version of the mock-up. The GitHub Pages mock-up (`index.html` + `data.js` in the repo root) is unchanged and keeps working: the live code only switches on when Apps Script serves the page.
 
 ```
-Synergy ──(Power BI refresh, Basic auth)──▶ Power BI semantic models
-   "Behaviour" (nightly, 8 tables)   "Behaviour today" (optional, 5 runs a day)
+Synergy ──(Power BI refresh, Basic auth)──▶ Power BI semantic models (attendance data)
+   "Behaviour" (nightly: Codes, Lessons, Students)   "Behaviour today" (optional, 5 runs a day)
+Synergy reports, exported when they change ─▶ whole-school timetable, student timetable, staff list (.xlsx), staff emails (.txt)
+        (uploaded in Settings → Data import, or dropped in the folder)
         │  Power Automate: Run a query → Create CSV table → Google Drive Create file
         ▼
 Google Drive folder "Behaviour import" (private)   behaviour-<table>-<stamp>.csv + behaviour-manifest-<stamp>.csv
@@ -22,6 +24,7 @@ Google Sheet "Behaviour app data (private)"  ──▶  web app (staff sign in a
 | `Config.gs` | The two set-up values, times, code list, and which column headings mean what |
 | `Code.gs` | The web app: sign-in by school email, the page, saving and sharing what staff log, contacts, Settings → Data import buttons |
 | `Import.gs` | Reads the Drive files: nightly import, daytime import, one-off history, set-up and timers |
+| `Reference.gs` | Reads Synergy's own exports (.xlsx/.csv/.txt): whole-school timetable, student timetable, staff list, staff emails; works out classes, class lists, forms and tutors; the "Check for changes" preview |
 | `Scope.gs` | Who sees what: cuts the page data and shared records down to each person's roles |
 | `Payload.gs` | Turns the Sheet into the data the page reads (same shape as the mock-up's `data.js`), merges double lessons |
 | `Sheet.gs` | Sheet helpers, dates, and `cleanRows_` / `normYear_` from the Attendance app |
@@ -32,15 +35,18 @@ Google Sheet "Behaviour app data (private)"  ──▶  web app (staff sign in a
 
 ## What changed from the mock-up
 
-- **Who can open it**: the web app is deployed for Rainford accounts only, and the server then sends nothing (no data, not even the app) unless the email looks like a staff address, `initial.lastname@rainford.org.uk` (`STAFF_EMAIL` in `Config.gs`), **and** is in Synergy's staff list. Student accounts (`R…@rainford.org.uk`) get a "Staff only" page. Every server call (saving, the minute-by-minute check, imports, contacts) checks the same thing.
+- **Who can open it**: the web app is deployed for Rainford accounts only, and the server then sends nothing (no data, not even the app) unless the email is a `@rainford.org.uk` account **and** belongs to someone on the staff list (emails matched from the staff emails file, or set by an admin in Settings → Staff). Student accounts (`R<number>@rainford.org.uk`) always get a "Staff only" page, even if someone adds one to the staff list by mistake. Shared mailboxes (house points, praise, test accounts) aren't on the staff list, so they get "not set up". Every server call (saving, the minute-by-minute check, imports, contacts) checks the same thing.
 - **Who sees what** (`Scope.gs`): teachers get the students they teach; tutors their forms; Learning Leaders their year; Heads of department the students in their department's classes; SLT and admins everything. Leaders also get classes with an open drop-in request they could pick up. Shared records (actions, follow-ups, concerns, comments, drop-ins, tutor notes) only go to people who can see that student or are named on the record. Plans and dismissed suggestions are personal. A student named on a record you can see comes with their name and form only, never codes, SEN or PP. Contacts go to Learning Leaders (their year), SLT and admins. In the dummy data a teacher's page data is about 140 KB instead of 930 KB.
-- **Who you are**: the app matches the email to `staff.csv`. First visit shows the "What do you do?" screen. Learning Leaders and SLT are set by an admin in Settings → People.
+- **Who you are**: the app matches the email to the staff list. First visit shows the "What do you do?" screen. Learning Leaders and SLT are set by an admin in Settings → People.
 - **What staff log** (actions, follow-ups, drop-ins, plans, comments, concerns, tutor conversations, roles, Settings) is saved to the Store tab instead of the browser. Each save sends only what changed; other people's changes reach open pages within a minute. "Seen" marks on the bell are per person.
 - **Permissions on the server**: only admins can change Settings or upload contacts; people can only change their own roles; set-up and import functions only run for the owning account.
 - **Contacts** go only to Learning Leaders, SLT and admins.
 - **Now** is the real day and period. The period moves on by itself unless you picked one.
 - **Tutor lists**: once a Learning Leader approves a week, that list is kept as approved, so it doesn't change when the next week's codes arrive.
-- **Settings → Data import** (admins): folder, last import, row counts, errors, Test connection, Import now, timers on/off.
+- **Settings → Data import** (admins): folder, last import, row counts, errors, Test connection, Import now, timers on/off. **Timetables and staff**: which file is in use for each export, **Upload a file**, **Check for changes** (a plain-English preview: new and gone staff, email changes, new and gone classes, teacher changes, class list changes, anything that didn't match) and **Apply**. Nothing changes until Apply; a file that isn't one of the four exports is refused with the headings it needs.
+- **Settings → Staff** (admins, also in the mock-up): every member of staff with code, name, department and email; filters for No email, Added and Removed; **Add staff**, **Edit** (title, names, email, department) and remove/restore. These changes sit on top of the imported list, so they survive the next staff list and take effect for sign-in straight away.
+- **Settings → New school year**: the September routine as a tick list, each step with a button to the right Settings page.
+- **Years 7 to 11 only** (`YEARS_IN_APP` in `Config.gs`): sixth formers, their codes and their classes are left out at import.
 - A yellow line at the top appears only if the last import failed or is out of date, or a save hasn't gone through.
 - The demo bar, Reset demo and Tablet view don't appear in the live app.
 
@@ -52,78 +58,135 @@ Do it in this order. Parts 1 and 2 are in Microsoft, 3 and 4 in Google.
 
 ## Part 1. Power BI: the "Behaviour" model (nightly)
 
-1. In Power BI Desktop, start from the model that already reads Synergy for Attendance (Basic authentication to the data access feed), or **File → Save as** a copy called **Behaviour**.
-2. Add one query per file below, named exactly as shown (they become the table names). Use Synergy's own IDs: the student's Synergy ID, the staff code, the class code such as `9Y/En3`. Column order doesn't matter; headings do.
+Everything nightly comes from the attendance data (id, last name, first name, year, tutor group, date, period, class, lesson code, subject), 4s included. Power Query does the filtering and counting, so the flow only has to read three small tables, each well under Power Automate's 100,000-row limit for one query. Paste the code blocks as they are: the only thing you may need to change is the column names in **BehaviourAll** (the words on the left of each pair).
 
-   | Table | One row per | Columns | Rows to keep |
-   |---|---|---|---|
-   | **Codes** | student per lesson | date, period, class_id, student_id, staff_id, code, last_modified | last 21 days, codes other than 4 (L and N included) |
-   | **Lessons** | lesson (class, date, period) | date, period, class_id, staff_id, room, students, n6, n5, n4, n3, n2, n1, n0, nL, nN | last 21 days |
-   | **Timetable** | class per day and period | class_id, day, period, staff_id, room | this week's pattern |
-   | **Classes** | class | class_id, subject, department, year, set, teacher_id, room | current |
-   | **ClassStudents** | student in a class | class_id, student_id | current |
-   | **Students** | student on roll | student_id, first_name, last_name, year, form, sen, pupil_premium | current |
-   | **Staff** | member of staff | staff_id, title, first_name, last_name, email, department | current (email = school Google email) |
-   | **Forms** | tutor per form | form, year, tutor_id, room | current (a form with two tutors = two rows) |
+1. Open the Attendance `.pbix` in Power BI Desktop. **File → Save as** → `Behaviour.pbix`. (The Attendance report stays as it is.)
+2. **Home → Transform data**. In the Queries list, note the name of the query that holds the attendance rows (below it's `Attendance`).
+3. **New Source → Blank Query**, rename it **BehaviourAll**, **Home → Advanced Editor**, replace everything with:
+   ```
+   let
+       Source = Attendance,
+       // left = your column name, right = the name the app expects. Change only the left-hand words.
+       Names = {
+           {"id", "id"}, {"first name", "first name"}, {"last name", "last name"}, {"year", "year"},
+           {"tutor group", "tutor group"}, {"date", "date"}, {"period", "period"}, {"class", "class"},
+           {"lesson code", "lesson code"}, {"subject", "subject"}},
+       Renamed = Table.RenameColumns(Source, List.Select(Names, each _{0} <> _{1})),
+       Kept = Table.SelectColumns(Renamed, {"id", "first name", "last name", "year", "tutor group", "date", "period", "class", "lesson code", "subject"}),
+       Typed = Table.TransformColumnTypes(Kept, {{"date", type date}, {"lesson code", type text}, {"id", type text}, {"period", type text}, {"year", type text}}),
+       Trimmed = Table.TransformColumns(Typed, {{"lesson code", each Text.Upper(Text.Trim(_ ?? "")), type text}}),
+       Years7to11 = Table.SelectRows(Trimmed, each List.Contains({"7", "8", "9", "10", "11"}, Text.Select([year] ?? "", {"0".."9"})))
+   in
+       Years7to11
+   ```
+   Right-click it → untick **Enable load** (it's a building block, not a table).
+4. **BehaviourBase** (Blank Query, Advanced Editor), also **Enable load** off. The last 21 days:
+   ```
+   let
+       Source = BehaviourAll,
+       Last21Days = Table.SelectRows(Source, each [date] >= Date.AddDays(Date.From(DateTime.LocalNow()), -20))
+   in
+       Last21Days
+   ```
+5. **Codes** (load on): every code except 4.
+   ```
+   let
+       Source = BehaviourBase,
+       Not4 = Table.SelectRows(Source, each [lesson code] <> "4"),
+       Codes = Table.SelectColumns(Not4, {"id", "date", "period", "class", "lesson code", "subject"})
+   in
+       Codes
+   ```
+6. **Lessons** (load on): one row per lesson with how many of each code, 4s included.
+   ```
+   let
+       Source = BehaviourBase,
+       n = (t, c) => List.Count(List.Select(t[lesson code], each _ = c)),
+       Lessons = Table.Group(Source, {"date", "period", "class"}, {
+           {"students", each Table.RowCount(_), Int64.Type},
+           {"n6", each n(_, "6"), Int64.Type}, {"n5", each n(_, "5"), Int64.Type}, {"n4", each n(_, "4"), Int64.Type},
+           {"n3", each n(_, "3"), Int64.Type}, {"n2", each n(_, "2"), Int64.Type}, {"n1", each n(_, "1"), Int64.Type},
+           {"n0", each n(_, "0"), Int64.Type}, {"nL", each n(_, "L"), Int64.Type}, {"nN", each n(_, "N"), Int64.Type}})
+   in
+       Lessons
+   ```
+7. **Students** (load on): everyone in Years 7 to 11 with their latest tutor group, plus SEN and PP. Change `StudentInfo`, `sen flag` and `pp flag` to the table and columns that hold the flags; if the flags are already in the attendance table, delete the `WithFlags` and `Flags` lines and add `"sen flag", "pp flag"` to `Kept` in step 3 and to the list in `Latest`.
+   ```
+   let
+       Source = BehaviourAll,
+       Newest = Table.Buffer(Table.Sort(Source, {{"date", Order.Descending}})),
+       Latest = Table.Distinct(Table.SelectColumns(Newest, {"id", "first name", "last name", "year", "tutor group"}), {"id"}),
+       WithFlags = Table.NestedJoin(Latest, {"id"}, StudentInfo, {"id"}, "info", JoinKind.LeftOuter),
+       Flags = Table.ExpandTableColumn(WithFlags, "info", {"sen flag", "pp flag"}, {"sen", "pp"})
+   in
+       Flags
+   ```
+   The app reads Y, Yes, True, 1, K, E or EHCP as yes; anything else (blank, N) as no.
+8. **Close & Apply**. Check the row counts in the Data view: Codes a few thousand to 15,000, Lessons about 4,000, Students about 1,500.
+9. **Publish** to the same workspace as Attendance. In the service, on the **Behaviour** semantic model: **Settings → Data source credentials** (Basic, same as Attendance), **Refresh → Scheduled refresh** on, daily at **20:30** (London time). The flow runs at 21:30. Give yourself **Build** permission if you're not the owner.
+10. **Optional, codes after each period**: **File → Save as** `Behaviour today.pbix`, change BehaviourBase's filter line to `each [date] = Date.From(DateTime.LocalNow())`, delete Students, Close & Apply, publish. No scheduled refresh: the daytime flow refreshes it (Part 3, step 9). This only helps if the source gives Power BI today's codes when it refreshes.
+11. **One-off history** (go-live only, so trends work from day one), in Behaviour: a query **HistoryWeekly** from BehaviourAll (no 21-day filter), codes other than 4, doubles merged, counted per week:
+   ```
+   let
+       Source = Table.SelectRows(BehaviourAll, each [lesson code] <> "4"),
+       Digits = (t) => Text.Select(t ?? "", {"0".."9"}),
+       Firsts = Table.Distinct(Table.SelectRows(Table.AddColumn(Table.SelectColumns(BehaviourAll, {"date", "class", "period"}), "p", each Digits([period])), each [p] = "2" or [p] = "4"), {"date", "class", "p"}),
+       WithP = Table.AddColumn(Source, "p", each Digits([period])),
+       WithPrev = Table.AddColumn(WithP, "prev", each if [p] = "3" then "2" else if [p] = "5" then "4" else null),
+       Joined = Table.NestedJoin(WithPrev, {"date", "class", "prev"}, Firsts, {"date", "class", "p"}, "d", JoinKind.LeftOuter),
+       Keyed = Table.AddColumn(Joined, "slot", each if Table.RowCount([d]) > 0 then [prev] else [p]),
+       Week = Table.AddColumn(Keyed, "week_start", each Date.StartOfWeek([date], Day.Monday), type date),
+       OneEach = Table.Distinct(Week, {"id", "date", "class", "slot", "lesson code"}),
+       Counted = Table.Group(OneEach, {"week_start", "id", "class", "lesson code"}, {{"count", each Table.RowCount(_), Int64.Type}})
+   in
+       Counted
+   ```
+   Refresh once, run the history flow, then delete it.
 
-   How to build the two big ones in Power Query:
-   - **Codes**: start from the register lesson-marks table. Keep date, period, class, student, the staff who took the register, the mark and its last-changed time. Add a filter step `= Table.SelectRows(Prev, each [date] >= Date.AddDays(DateTime.Date(DateTime.LocalNow()), -20) and [code] <> "4")`. Set **code** to type **Text** so L and N travel like 3 or 5.
-   - **Lessons**: **Group By** date, period, class_id (and staff_id, room) with these aggregations: `students` = Count Rows; `n6` … `n0`, `nL`, `nN` = Count Rows where code equals that value (add the conditional columns first: `n5 = if [code] = "5" then 1 else 0`, then Sum). Same 21-day filter. Count 4s here: it's the only place they travel.
-   - Don't merge double lessons in either: the app does it (P2+P3 and P4+P5 only).
-   - Day can be Mon/Monday/1, period P1/Period 1/1, dates any ISO or dd/mm/yyyy, year 7 or Year 7. True/False, Yes/No or 1/0 for sen and pupil_premium.
-3. **Publish** to the same workspace as Attendance. In the service: **Settings → Data source credentials** (Basic), **Scheduled refresh** on, daily at **20:30**. You need Build permission on the model for Power Automate.
-4. **One-off history** (for go-live only, so trends work from day one). Add two more tables, refresh once, then delete them:
-   - **HistoryWeekly**: week_start (the Monday), student_id, class_id, code, count, from 1 September to today, codes other than 4. Merge doubles first: add `LessonKey` = date & class_id & (if period = "P3" and the class is also timetabled P2 that day then "P2" else if period = "P5" and also P4 then "P4" else period); then Group By week_start, student_id, class_id, code with **count distinct LessonKey**.
-   - **HistoryLessons**: the same columns as Lessons, from 1 September to today (no merging).
+## Part 2. Timetables and staff (when they change)
 
-## Part 2. Power Automate
+Export these from Synergy as they are, then in the app **Settings → Data import → Upload a file** (or drop them into the **Behaviour import** folder). **Check for changes** shows what would change; **Apply** makes it live straight away. The nightly import also uses the newest of each. Any file name and column order; extra columns are ignored. Do it whenever the timetable, class lists or staff change; no code or AI needed.
 
-### Flow A: "Behaviour nightly" (copy of the Attendance flow)
-1. Open the Attendance flow → **⋯ → Save As** → "Behaviour nightly".
-2. **Recurrence**: Interval 1, Frequency Week, Monday to Friday, hour **21**, minute **30**, time zone (UTC+00:00) Dublin, Edinburgh, Lisbon, London.
-3. **Initialize variable** `stamp` (String) = expression `convertFromUtc(utcNow(),'GMT Standard Time','yyyy-MM-dd-HHmm')`.
-4. **Initialize variable** `manifest` (Array), empty.
-5. For **each** of the 8 tables, add these four steps (rename the first one, for example "Query codes"):
-   1. Power BI **Run a query against a dataset**: workspace, dataset **Behaviour**, query `EVALUATE 'Codes'`, **Include nulls: Yes**.
-   2. Data Operation **Create CSV table**: From = **First table rows** of that step, Columns Automatic.
-   3. Google Drive **Create file**: folder **/Behaviour import**, file name as an *expression* `concat('behaviour-codes-', variables('stamp'), '.csv')`, content = Output of Create CSV table.
+| Export | What the app takes from it |
+|---|---|
+| **Whole-school timetable** ("Period Timetable Mon:1" … "Fri:5", a column per year, each class with "TCH ROOM" under it) | who teaches each class each period, rooms, doubles, each class's main teacher. Years 7 to 11 only. |
+| **Student timetable** ("General Student List": Full Name, Year Group, Reg Group, Class 1 … 26) | class lists. Matched to the attendance data by the student ID if the export has an Adno column, otherwise by name + reg group (name + year if the reg group differs). Anyone sharing both with another student is skipped and counted in the preview. |
+| **Staff list** (Staff Code, Full Name like "Mrs J Bloggs"; or Title, First name, Surname; Email and Department if you have them) | who's who, and the allow-list for sign-in |
+| **Staff emails**: in Outlook, open the all-staff group, select every address and paste into a .txt file (`"Jo Bloggs" <j.bloggs@rainford.org.uk>; …`), or a sheet with name and email columns | emails, matched to the staff list by first initial and surname (about 95% in Rainford's list). The rest show under **Settings → Staff → No email**, to set by hand once; that sticks. |
+
+Forms and tutors come from the reg group: `7ABB/MRM` is tutored by ABB and MRM, `10BRN` by BRN. The class subject comes from the attendance data's subject column, or the class code (`9h/Ma1` → Maths) until it's seen. Subjects can be grouped into departments in Settings → Departments. A new member of staff who isn't on the staff list yet: **Settings → Staff → Add staff** (code, name, email, department).
+
+## Part 3. Power Automate and Drive
+
+1. Signed in as the school Google account that will own the app, make a folder **Behaviour import** in **My Drive**. Don't share it: it holds pupil data. Copy its link.
+2. Open the Attendance flow → **⋯ → Save As** → "Behaviour nightly".
+3. **Recurrence**: Interval 1, Frequency Week, Monday to Friday, hour **21**, minute **30**, time zone (UTC+00:00) Dublin, Edinburgh, Lisbon, London.
+4. **Initialize variable** `stamp` (String) = expression `convertFromUtc(utcNow(),'GMT Standard Time','yyyy-MM-dd-HHmm')`, and **Initialize variable** `manifest` (Array), empty.
+5. For **Codes**, **Lessons** and **Students**, four steps each (rename the first, for example "Query codes"):
+   1. Power BI **Run a query against a dataset**: dataset **Behaviour**, query `EVALUATE 'Codes'` (then `'Lessons'`, `'Students'`), **Include nulls: Yes**.
+   2. **Create CSV table**: From = **First table rows**, Columns Automatic.
+   3. Google Drive **Create file**: folder **/Behaviour import** (signed in to Google as the owning account), file name as an *expression* `concat('behaviour-codes-', variables('stamp'), '.csv')`, content = Output of Create CSV table.
    4. **Append to array variable** `manifest`, value as an expression: `json(concat('{"file":"codes","rows":', length(body('Query_codes')?['results']?[0]?['tables']?[0]?['rows']), '}'))`.
-
-   The names for the 8 tables: `codes`, `lessons`, `timetable`, `classes`, `classstudents`, `students`, `staff`, `forms` (query `EVALUATE 'ClassStudents'` for classstudents, and so on).
-6. **Last**: Create CSV table From = `variables('manifest')`, then Google Drive Create file `concat('behaviour-manifest-', variables('stamp'), '.csv')`. Because it runs after everything else, its existence means the set is complete, and its row counts catch a cut-short file.
-7. **Test → Manually → Run**. Nine files should appear, headings like `Codes[date]` (the app strips the `Codes[ ]`).
-
-### Flow B: "Behaviour history" (once, at go-live)
-Same as one table of Flow A, run by hand, for **HistoryWeekly** → `behaviour-history-weekly-<stamp>.csv` and **HistoryLessons** → `behaviour-history-lessons-<stamp>.csv`. If HistoryWeekly is over 100,000 rows, split it by year group into several queries and Union them in Power Query first, or run the flow per term and import each (the app replaces any weeks it's given).
-
-### Flow C (optional): "Behaviour today", codes after each period
-1. In Power BI, save a small second model **Behaviour today** with two tables, **TodayCodes** and **TodayLessons**: the same queries as Codes and Lessons but filtered to `[date] = DateTime.Date(DateTime.LocalNow())`. Publish; no schedule of its own.
-2. New flow. **Recurrence**: Week, Monday to Friday, hours **10, 11, 12, 14, 15**, minute **35** (after P1 to P5 end). That is 5 of the 8 refreshes a day Power BI Pro allows for this model; the nightly model keeps its own 8.
-3. Power BI **Refresh a dataset** (Behaviour today) → **Delay** 10 minutes → `stamp` variable as above → `EVALUATE 'TodayCodes'` → Create CSV table → Create file `behaviour-today-codes-<stamp>.csv` → `EVALUATE 'TodayLessons'` → Create CSV table → Create file `behaviour-today-lessons-<stamp>.csv`.
-4. The app checks every 15 minutes between 09:00 and 16:45 and swaps in today's codes. The nightly import rewrites today anyway.
-
-### School settings (already done if the Attendance flow works)
-Power BI tenant setting *Dataset Execute Queries REST API* on; Google Workspace trusts Microsoft Power Automate; the Google Drive connector allowed by the data policy.
-
-## Part 3. Google Drive
-
-1. Signed in as the school Google account that will own the app (yours), make a folder **Behaviour import** in **My Drive**. Don't share it with anyone: it holds pupil data.
-2. In Flow A's Create file steps, sign in to Google Drive with that same account and pick that folder.
-3. Copy the folder's link.
+6. **Last**: Create CSV table From = `variables('manifest')`, then Create file `concat('behaviour-manifest-', variables('stamp'), '.csv')`. It runs after everything else, so its existence means the set is complete, and its row counts catch a cut-short file.
+7. **Test → Manually → Run**: `behaviour-codes-…`, `behaviour-lessons-…`, `behaviour-students-…` and `behaviour-manifest-…` should appear.
+8. **History** (once): the same four steps for HistoryWeekly → `behaviour-history-weekly-<stamp>.csv` (and HistoryLessons → `behaviour-history-lessons-<stamp>.csv`), run by hand.
+9. **Optional, codes after each period**: the **Behaviour today** model from Part 1, queried with `EVALUATE 'Codes'` (file `behaviour-today-codes-<stamp>.csv`) and `EVALUATE 'Lessons'` (`behaviour-today-lessons-<stamp>.csv`). A flow on Recurrence Mon–Fri, hours **10, 11, 12, 14, 15**, minute **35** → Power BI **Refresh a dataset** (Behaviour today) → **Delay** 10 minutes → `stamp` → then the four steps for each query. 5 of the 8 refreshes a day Power BI Pro allows this model. The app checks every 15 minutes, 09:00 to 16:45.
+10. School settings (already done if the Attendance flow works): Power BI *Dataset Execute Queries REST API* on; Google Workspace trusts Power Automate; the Google Drive connector allowed by the data policy.
 
 ## Part 4. Apps Script
 
 1. Go to **script.google.com → New project**, name it **Behaviour**.
 2. **Project Settings → tick "Show appsscript.json"**, then paste in `appsscript.json` from this folder.
-3. Add the script files (**+ → Script**): `Config`, `Code`, `Sheet`, `Import`, `Payload`, pasting each `.gs` file. Add **+ → HTML** named `Index` and paste `Index.html`. (Or use `clasp push` from this folder.)
+3. Add the script files (**+ → Script**): `Config`, `Code`, `Sheet`, `Import`, `Reference`, `Scope`, `Payload`, pasting each `.gs` file. Add **+ → HTML** named `Index` and paste `Index.html`. (Or use `clasp push` from this folder.)
 4. In `Config.gs`, paste the folder link and your school email into `SETUP`. Save.
 5. Pick **setup** in the function list and **Run**. Approve the permissions (Drive, Sheets, time-based triggers, your email). The log shows the new private Sheet's link and what it finds in the folder.
-6. Run **testConnection**. Each file should show ✓, its row count and which heading matched which column. Fix any ✗ in Power BI and re-run Flow A.
+6. Put the four exports from Part 2 in the folder. Run **testConnection**. Each nightly file and each export should show ✓, with row counts and which heading matched which column. Fix any ✗ and run it again.
 7. Run **runFirstImport**. The log says how many codes, lessons, students and staff came in.
-8. (Go-live) Run Flow B, then **runImportHistory**.
+8. (Go-live) Run the history flow, then **runImportHistory**.
 9. **Deploy → New deployment → Web app**. Execute as **Me**; Who has access **Anyone within Rainford High**. Copy the web app link.
 10. Open the link. You'll see "What do you do?" first. Then **Settings**:
     - **Term dates**: this year's holidays and INSET days (imports, due dates and the weeks the app compares all use them).
+    - **Staff**: anyone under **No email** (the few whose address didn't match), new starters, leavers.
     - **People**: a Learning Leader for each year, SLT, Heads of department, admins.
     - **Departments**, Lessons, Follow-ups, Form time and Rules as you want them.
     - **Contacts**: upload the student and parent contacts CSV.
@@ -132,13 +195,46 @@ Power BI tenant setting *Dataset Execute Queries REST API* on; Google Workspace 
 
 **After any change to the page**: run `python3 tools/build_appscript.py`, paste the new `Index.html`, then **Deploy → Manage deployments → Edit → Version: New version → Deploy**. Saving without a new version changes nothing for staff (Deploy → Test deployments gives a `/dev` link that runs the latest code, for you only).
 
+## Routine changes (no code, no AI)
+
+| What changed | Where |
+|---|---|
+| Timetable, class lists | Settings → Data import → Upload a file → Check for changes → Apply |
+| Staff list, new emails | the same, with the staff list and/or the staff emails file |
+| One new starter, a wrong email, a leaver | Settings → Staff (Add staff / Edit / ✕) |
+| Learning Leaders, SLT, admins | Settings → People |
+| Subjects and departments | Settings → Departments |
+| Contacts | Settings → Contacts → Import contacts |
+| Holidays and INSET days | Settings → Term dates |
+| Codes, lists, thresholds, tutor rule | Settings → Lessons, Follow-ups, Form time, Rules |
+
+If a file's headings are wrong the app says which headings it needs and which it found, and changes nothing.
+
+## New school year (September)
+
+The same list is in the app under **Settings → New school year**, with a button to each page and ticks you can clear for next year.
+
+1. **Term dates**: add the new year's holidays and INSET days.
+2. **Whole-school timetable**: upload, Check, Apply.
+3. **Student timetable**: upload once classes are set, Check, Apply.
+4. **Staff list and staff emails**: upload both, Check, Apply.
+5. **Staff**: fix anyone under No email, add new starters, remove leavers.
+6. **People**: a Learning Leader for each year, SLT, admins.
+7. **Departments**: check each subject's department.
+8. **Contacts**: import the new file.
+9. **Data import → Test connection**: the attendance data has the new Year 7 and no Year 11 leavers. (Year 11 leave the app the night they leave the attendance data; nothing to delete.)
+10. **Rules**: check the thresholds still suit.
+
+Nothing in Power BI, Power Automate or Apps Script needs changing for a new year.
+
 ## Each night (what the import does)
 1. Finds the newest set (by the stamp in the file names) that has a manifest. Skips it if it was already imported.
 2. Reads each file, strips the byte order mark and the `Table[ ]` headings, finds columns by heading, tidies dates, periods, days, years and codes.
 3. Stops and keeps yesterday's data if: a file is missing, a row count doesn't match the manifest, a code isn't 6, 5, 4, 3, 2, 1, 0, L or N, or there are under 60% of last night's codes (Import now accepts it anyway).
 4. Freezes any week whose Monday has left the window into weekly counts, from the codes as they were before tonight, merging doubles first.
-5. Replaces the 3-week codes, adds tonight's lessons to the year's lessons, replaces the reference tables.
-6. Tidies files over 14 days old into the Drive bin, records the time and row counts, and rebuilds the page data.
+5. Replaces the students (Years 7 to 11), then rebuilds the timetable, classes, class lists, staff and forms from the newest exports in the folder (keeping the last of any that's missing).
+6. Replaces the 3-week codes, and adds tonight's lessons (counted from the codes and timetable if there's no Lessons file) to the year's lessons.
+7. Tidies nightly files over 14 days old into the Drive bin, records the time and row counts, and rebuilds the page data.
 Errors show in Settings → Data import and as a yellow line for everyone.
 
 ## Speed

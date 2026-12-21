@@ -25,6 +25,18 @@ const toCsv = rows => rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? '"' + 
 const readDD = n => { const r = parseCsv(fs.readFileSync(path.join(DD, n), 'utf8').trim()); const h = r[0]; return r.slice(1).map(x => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };
 
 /* ---------- Google stand-ins ---------- */
+const zlib = require('zlib');
+function unzip(buf) {   // enough of the zip format for .xlsx files
+  let e = buf.length - 22; while (buf.readUInt32LE(e) !== 0x06054b50) e--;
+  const n = buf.readUInt16LE(e + 10); let p = buf.readUInt32LE(e + 16); const out = [];
+  for (let i = 0; i < n; i++) {
+    const method = buf.readUInt16LE(p + 10), size = buf.readUInt32LE(p + 20), nl = buf.readUInt16LE(p + 28), xl = buf.readUInt16LE(p + 30), cl = buf.readUInt16LE(p + 32), off = buf.readUInt32LE(p + 42);
+    const name = buf.slice(p + 46, p + 46 + nl).toString(), lnl = buf.readUInt16LE(off + 26), lxl = buf.readUInt16LE(off + 28), data = buf.slice(off + 30 + lnl + lxl, off + 30 + lnl + lxl + size);
+    out.push(blobOf(method ? zlib.inflateRawSync(data) : data, name)); p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+function blobOf(content, name) { return { getDataAsString: () => Buffer.isBuffer(content) ? content.toString('utf8') : content, getName: () => name, setContentType() { return this; }, buf: content }; }
 let idn = 0; const newId = p => p + (++idn).toString().padStart(24, '0');
 class Range {
   constructor(sh, r, c, nr, nc) { Object.assign(this, { sh, r, c, nr, nc }); }
@@ -49,14 +61,15 @@ class Book { constructor(name) { this.id = newId('ss'); this.name = name; this.s
   getSheets() { return this.sheets; } getId() { return this.id; } getUrl() { return 'https://docs.google.com/spreadsheets/d/' + this.id; } }
 class File {
   constructor(name, content, id) { this.name = name; this.content = content; this.id = id || newId('f'); this.created = new FakeDate(); this.trashed = false; this.parent = null; }
-  getName() { return this.name; } getId() { return this.id; } getDateCreated() { return this.created; } getMimeType() { return 'text/csv'; }
-  getBlob() { const c = this.content; return { getDataAsString: () => c }; } setContent(c) { this.content = c; return this; }
+  getName() { return this.name; } getId() { return this.id; } getDateCreated() { return this.created; } getLastUpdated() { return this.created; }
+  getMimeType() { return /\.xlsx$/.test(this.name) ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : /\.txt$/.test(this.name) ? 'text/plain' : 'text/csv'; }
+  getBlob() { return blobOf(this.content, this.name); } setContent(c) { this.content = c; return this; }
   setTrashed(t) { this.trashed = t; } getParents() { let done = false; const p = this.parent || drive.root; return { hasNext: () => !done, next: () => { done = true; return p; } }; }
 }
 class Folder { constructor(name) { this.id = newId('fo'); this.name = name; this.list = []; }
   getName() { return this.name; } getId() { return this.id; }
   getFiles() { const l = this.list.filter(f => !f.trashed); let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; }
-  createFile(n, c) { const f = new File(n, c); f.parent = this; this.list.push(f); drive.files[f.id] = f; return f; } }
+  createFile(n, c) { if (n && n.isBlob) { c = /\.(csv|txt)$/.test(n.getName()) ? n.buf.toString('utf8') : n.buf; n = n.getName(); } const f = new File(n, c); f.parent = this; this.list.push(f); drive.files[f.id] = f; return f; } }
 const drive = { files: {}, folders: {}, root: null };
 drive.root = new Folder('My Drive');
 const importFolder = new Folder('Behaviour import'); drive.folders[importFolder.id] = importFolder;
@@ -67,13 +80,16 @@ const G = {
   Date: FakeDate, console: Object.assign({}, console, { error() {} }), JSON, Math, Object, Array, String, Number, RegExp, Set, Map, Error, Intl,
   Utilities: {
     parseCsv: t => parseCsv(t.replace(/\r?\n$/, '')),
+    unzip: b => unzip(b.buf),
+    base64Decode: t => Buffer.from(t, 'base64'),
+    newBlob: (data, type, name) => Object.assign(blobOf(Buffer.from(data), name), { isBlob: true }),
     formatDate(d, zone, f) { const p = tz(d, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false, weekday: 'short' });
       if (f === 'yyyy-MM-dd') return `${p.year}-${p.month}-${p.day}`; if (f === 'HH:mm') return `${p.hour}:${p.minute}`;
       return `${p.hour}:${p.minute} ${p.weekday} ${+p.day} ${tz(d, { month: 'short' }).month}`; }
   },
   SpreadsheetApp: { create: n => new Book(n), openById: id => books[id] },
   DriveApp: { getFolderById: id => { if (!drive.folders[id]) throw new Error('no folder'); return drive.folders[id]; }, getFileById: id => { if (!drive.files[id]) throw new Error('no file'); return drive.files[id]; }, getRootFolder: () => drive.root },
-  MimeType: { PLAIN_TEXT: 'text/plain' },
+  MimeType: { PLAIN_TEXT: 'text/plain', GOOGLE_SHEETS: 'gsheet', MICROSOFT_EXCEL: 'application/vnd.ms-excel' },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => store[k] == null ? null : store[k], setProperty: (k, v) => { store[k] = String(v); }, setProperties: o => Object.entries(o).forEach(([k, v]) => store[k] = String(v)), deleteProperty: k => delete store[k] }) },
   CacheService: { getScriptCache: () => ({ get: k => cache[k] == null ? null : cache[k], put: (k, v) => { if (String(v).length > 100000) throw new Error('too big'); cache[k] = v; }, putAll: o => Object.entries(o).forEach(([k, v]) => { if (String(v).length > 100000) throw new Error('too big'); cache[k] = v; }), getAll: ks => Object.fromEntries(ks.filter(k => cache[k] != null).map(k => [k, cache[k]])), remove: k => delete cache[k] }) },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
@@ -87,31 +103,30 @@ const G = {
 };
 vm.createContext(G);
 const code = fs.readdirSync(path.join(ROOT, 'appscript')).filter(f => f.endsWith('.gs')).sort((a, b) => (a === 'Config.gs' ? -1 : b === 'Config.gs' ? 1 : a.localeCompare(b))).map(f => fs.readFileSync(path.join(ROOT, 'appscript', f), 'utf8')).join('\n');
-vm.runInContext(code + '\nthis.__api={SETUP,writeTab_,WEEKLY_HEAD,setup,runFirstImport,runImportHistory,nightlyImport,doGet,saveOps,pullChanges,readTab_,buildPayload_,describeSet_,props_};', G);
+vm.runInContext(code + '\nthis.__api={matchEmails_,uploadReference,checkReference,applyReference,staffAll_,parseStaffList_,parseEmails_,xlsxToRows_,parseWholeTT_,parseStudentTT_,refKind_,cleanRows_,SETUP,writeTab_,WEEKLY_HEAD,setup,runFirstImport,runImportHistory,nightlyImport,doGet,saveOps,pullChanges,readTab_,buildPayload_,describeSet_,props_};', G);
 const A = G.__api;
 
 /* ---------- Power BI style files from the dummy data ---------- */
 const schoolDays = JSON.parse(fs.readFileSync(path.join(DD, 'meta.json'))).school_days;
 const classes = readDD('classes.csv'), code_ = {}; classes.forEach(c => code_[c.class_id] = c.class_code);
 const sid = s => s.replace(/^S/, '');
-const STAFF = readDD('staff.csv'), EM = {}, used = {};
-STAFF.forEach(r => { let e = (r.first_name[0] + '.' + r.last_name).toLowerCase().replace(/[^a-z.'-]/g, ''); const n = used[e] = (used[e] || 0) + 1; EM[r.staff_id] = e + (n > 1 ? n : '') + '@rainford.org.uk'; });
+const STAFF = readDD('staff.csv');
+require('child_process').execFileSync('python3', [path.join(ROOT, 'tools', 'make_synergy_fixtures.py'), '/tmp/pbm-fixtures'].concat(process.argv.includes('--with-id') ? ['--with-id'] : []), { stdio: 'ignore' });
+const EM = JSON.parse(fs.readFileSync('/tmp/pbm-fixtures/emails.json', 'utf8'));
 const emailOf = id => EM[id];
 function flowRun(stamp, lastDay, opts = {}) {
   const end = schoolDays.indexOf(lastDay), win = schoolDays.slice(Math.max(0, end - 14) + (opts.skip || 0), end + 1);
   const T = (t, h, rows) => [h.map(x => t + '[' + x + ']')].concat(rows);
+  const STU = {}; readDD('students.csv').forEach(r => STU[r.student_id] = r);
+  const FORMS = {}; readDD('forms.csv').forEach(f => FORMS[f.form] = f.tutor_id);
+  const reg = r => r.year + FORMS[r.form], CL = {}; classes.forEach(c => CL[c.class_id] = c);
   const files = {
-    codes: T('Codes', ['date', 'period', 'class_id', 'student_id', 'staff_id', 'code', 'last_modified'],
-      readDD('lesson_codes_raw.csv').filter(r => win.includes(r.date)).map(r => [r.date + 'T00:00:00', r.period, code_[r.class_id], sid(r.student_id), r.staff_id, r.code, r.last_modified])),
-    lessons: T('Lessons', ['date', 'period', 'class_id', 'staff_id', 'room', 'students', 'n6', 'n5', 'n4', 'n3', 'n2', 'n1', 'n0', 'nL', 'nN'],
-      readDD('lesson_summary.csv').filter(r => win.includes(r.date)).map(r => [r.date + 'T00:00:00', r.period, code_[r.class_id], r.staff_id, r.room, r.students, r.n6, r.n5, r.n4, r.n3, r.n2, r.n1, r.n0, r.nL, r.nN])),
-    timetable: T('Timetable', ['class_id', 'day', 'period', 'staff_id', 'room'], readDD('timetable.csv').map(r => [code_[r.class_id], r.day, r.period, r.staff_id, r.room])),
-    classes: T('Classes', ['class_id', 'subject', 'department', 'year', 'set', 'teacher_id', 'room'], classes.map(r => [r.class_code, r.subject, r.department, r.year, r.set, r.teacher_id, r.room])),
-    'class-students': T('ClassStudents', ['class_id', 'student_id'], readDD('class_students.csv').map(r => [code_[r.class_id], sid(r.student_id)])),
-    students: T('Students', ['student_id', 'first_name', 'last_name', 'year', 'form', 'sen', 'pupil_premium'], readDD('students.csv').map(r => [sid(r.student_id), r.first_name, r.last_name, 'Year ' + r.year, r.form, r.sen, r.pupil_premium])),
-    staff: T('Staff', ['staff_id', 'title', 'first_name', 'last_name', 'email', 'department'], readDD('staff.csv').map(r => [r.staff_id, r.title, r.first_name, r.last_name, emailOf(r.staff_id), r.department])),
-    forms: T('Forms', ['form', 'year', 'tutor_id', 'room'], readDD('forms.csv').map(r => [r.form, r.year, r.tutor_id, r.room]))
+    codes: T('Attendance', ['id', 'last name', 'first name', 'year', 'tutor group', 'date', 'period', 'class', 'lesson code', 'subject'],
+      readDD('lesson_codes_raw.csv').filter(r => win.includes(r.date)).map(r => { const st = STU[r.student_id]; return [sid(r.student_id), st.last_name, st.first_name, st.year, reg(st), r.date + 'T00:00:00', r.period, code_[r.class_id], r.code, CL[r.class_id].subject]; })),
+    students: T('Students', ['id', 'last name', 'first name', 'year', 'tutor group', 'sen', 'pupil premium'], readDD('students.csv').map(r => [sid(r.student_id), r.last_name, r.first_name, 'Year ' + r.year, reg(r), r.sen, r.pupil_premium]))
   };
+  files.students.push(['999999', 'Sixth', 'Former', 'Year 12', '12ABC', '', '']);   // Year 12: must be left out
+  files.codes.push(['999999', 'Sixth', 'Former', '12', '12ABC', win[win.length - 1] + 'T00:00:00', 'P1', '12a/Ma1', '2', 'Maths']);
   if (opts.cut) files.codes = files.codes.slice(0, opts.cut);
   Object.entries(files).forEach(([k, rows]) => importFolder.createFile('behaviour-' + k + '-' + stamp + '.csv', '\uFEFF' + toCsv(rows)));
   const man = [['Manifest[file]', 'Manifest[rows]']].concat(Object.entries(files).map(([k, r]) => [k.replace('-', ''), r.length - 1]));
@@ -119,9 +134,27 @@ function flowRun(stamp, lastDay, opts = {}) {
   importFolder.createFile('behaviour-manifest-' + stamp + '.csv', toCsv(man));
 }
 
+/* --real <dir>: check real Synergy exports parse (prints counts only, never names) */
+const ri = process.argv.indexOf('--real');
+if (ri > 0) {
+  let staffR = null, emailR = null;
+  fs.readdirSync(process.argv[ri + 1]).filter(n => /\.(xlsx|txt)$/.test(n)).forEach(n => {
+    const f = path.join(process.argv[ri + 1], n);
+    const rows = /\.txt$/.test(n) ? [[fs.readFileSync(f, 'utf8')]] : A.cleanRows_(A.xlsxToRows_({ buf: fs.readFileSync(f), setContentType() { return this; } })), kind = A.refKind_(rows);
+    let info = '';
+    if (kind === 'wholett') { const t = A.parseWholeTT_(rows); info = t.length + ' lessons, ' + new Set(t.map(x => x.class_id)).size + ' classes, ' + new Set(t.map(x => x.staff_id)).size + ' teachers, days ' + [...new Set(t.map(x => x.day))].join('') + ', periods ' + [...new Set(t.map(x => x.period))].sort().join(''); }
+    if (kind === 'studenttt') { const c = A.parseStudentTT_(rows, []); info = rows.length + ' rows; class columns found; no ID column: ' + !c.byId; }
+    if (kind === 'stafflist') { staffR = A.parseStaffList_(rows, n); info = staffR.length + ' staff, ' + staffR.filter(s => s.last_name && s.first_name).length + ' with initial and surname'; }
+    if (kind === 'staffemails') { emailR = A.parseEmails_(rows); info = emailR.length + ' addresses'; }
+    console.log(n + ': ' + (kind || 'not recognised') + (info ? ' (' + info + ')' : ''));
+  });
+  if (staffR && emailR) { const n = A.matchEmails_(staffR, emailR); console.log('emails matched: ' + n + ' of ' + staffR.length + ' staff'); }
+  process.exit(0);
+}
 let fails = 0; const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (!ok) fails++; };
 
 console.log('Set-up');
+['whole school TT.xlsx', 'SS TT.xlsx', 'staff list.xlsx', 'Staff emails.txt'].forEach(n => importFolder.createFile(n, fs.readFileSync('/tmp/pbm-fixtures/' + n)));
 A.SETUP.folder = 'https://drive.google.com/drive/folders/' + importFolder.id;
 A.SETUP.adminEmails = 'sam@example.org, ' + emailOf('T057');
 vm.runInContext('void 0', G);
@@ -141,7 +174,7 @@ const hist = [['History[week_start]', 'History[student_id]', 'History[class_id]'
   .concat(readDD('weekly_code_counts.csv').map(r => [r.week_start, sid(r.student_id), code_[r.class_id], r.code, r.count]));
 importFolder.createFile('behaviour-history-weekly-2026-12-17-2200.csv', toCsv(hist));
 importFolder.createFile('behaviour-history-lessons-2026-12-17-2200.csv', toCsv([['Lessons[date]', 'Lessons[period]', 'Lessons[class_id]', 'Lessons[staff_id]', 'Lessons[room]', 'Lessons[students]', 'Lessons[n6]', 'Lessons[n5]', 'Lessons[n4]', 'Lessons[n3]', 'Lessons[n2]', 'Lessons[n1]', 'Lessons[n0]', 'Lessons[nL]', 'Lessons[nN]']]
-  .concat(readDD('lesson_summary.csv').filter(r => r.date < '2026-11-27').map(r => [r.date, r.period, code_[r.class_id], r.staff_id, r.room, r.students, r.n6, r.n5, r.n4, r.n3, r.n2, r.n1, r.n0, r.nL, r.nN]))));
+  .concat(readDD('lesson_summary.csv').filter(r => r.date < '2026-11-30').map(r => [r.date, r.period, code_[r.class_id], r.staff_id, r.room, r.students, r.n6, r.n5, r.n4, r.n3, r.n2, r.n1, r.n0, r.nL, r.nN]))));
 A.runImportHistory();
 const hw = new Set(A.readTab_('WeeklyCounts').rows.map(r => r[0]));
 check(hw.size === 3 && hw.has('2026-11-23'), 'three weeks of history kept (' + [...hw].join(', ') + ')');
@@ -235,5 +268,45 @@ const teaches = [...t012classes].some(c => (full.members[c] || []).includes(Numb
 check(!teaches && !p2.rows.some(x => x[1] === 'CC9' || x[1] === 'PL9' || x[0] === 'planHide'), 'another teacher\'s pull leaves out a concern about a student they don\'t teach, someone else\'s plan and plan dismissals');
 ACTIVE = emailOf('T057');
 check(A.pullChanges(NOW.getTime() - 60000).rows.some(x => x[1] === 'CC9'), 'the admin still gets it');
+
+console.log('Staff list, emails and Settings');
+ACTIVE = emailOf('T057');
+const staffNow = A.staffAll_(), withEmail = staffNow.filter(s => s.email).length;
+check(withEmail >= 70 && withEmail < staffNow.length, 'emails matched from the Outlook list: ' + withEmail + ' of ' + staffNow.length + ' (the rest share an initial and surname, or have an odd address)');
+const dotted = STAFF[3].staff_id, firstL = STAFF[5].staff_id, odd = staffNow.find(s => !s.email).staff_id;
+check(staffNow.find(s => s.staff_id === dotted).email === emailOf(dotted), 'first.last address matched too');
+check(staffNow.find(s => s.staff_id === firstL).email === emailOf(firstL), 'an address like GaynorW matched by its display name');
+check(!A.readTab_('Students').rows.some(r => r[0] === '999999') && !A.readTab_('Codes').rows.some(r => r[3] === '999999'), 'Year 12 student and their codes left out');
+for (const em of ['housepoints@rainford.org.uk', emailOf(odd)]) { ACTIVE = em; check(A.doGet().getContent().includes('not set up yet'), em.replace(/@.*/, '@…') + ': not set up (shared mailbox / unmatched)'); }
+ACTIVE = emailOf('T012'); r = A.saveOps([['staffEdit', odd, JSON.stringify({ email: emailOf(odd) })]]);
+check(r.saved === 0 && r.rejected.length === 1, 'a teacher can\'t edit staff');
+ACTIVE = emailOf('T057');
+A.saveOps([['staffEdit', odd, JSON.stringify({ email: emailOf(odd) })], ['staffEdit', 'ZZQ', JSON.stringify({ title: 'Mr', first_name: 'New', last_name: 'Starter', email: 'n.starter@rainford.org.uk', department: 'Maths' })],
+  ['staffEdit', 'RRR', JSON.stringify({ last_name: 'Pupil', email: 'r99999@rainford.org.uk' })], ['staffEdit', 'T012', JSON.stringify({ off: 1 })]]);
+ACTIVE = emailOf(odd); check(/PBM_LIVE/.test(A.doGet().getContent()), 'admin sets the missing email: they can sign in');
+ACTIVE = 'n.starter@rainford.org.uk'; const ns = A.doGet().getContent();
+check(/"me":"ZZQ"/.test(ns) && boot(ns).data.staff.some(s => s[0] === 'ZZQ'), 'admin adds a new member of staff: they can sign in and are in the staff list');
+ACTIVE = 'r99999@rainford.org.uk'; check(A.doGet().getContent().includes('Staff only'), 'a student account added by mistake is still refused');
+ACTIVE = emailOf('T012'); check(A.doGet().getContent().includes('not set up yet'), 'admin removes someone: they can\'t sign in');
+ACTIVE = emailOf('T057'); A.saveOps([['staffEdit', 'T012', '']]);
+ACTIVE = emailOf('T012'); check(/PBM_LIVE/.test(A.doGet().getContent()), '…and putting them back works');
+ACTIVE = emailOf('T057');
+check(boot(A.doGet().getContent()).live.staffEmails.length === staffNow.length + 2, 'admin page gets the staff emails for Settings → Staff');
+ACTIVE = emailOf('T012'); check(boot(A.doGet().getContent()).live.staffEmails === null, 'a teacher\'s page doesn\'t');
+
+console.log('Uploading exports from Settings');
+ACTIVE = emailOf('T057');
+const XL = require('child_process').execFileSync('python3', ['-c', `
+import openpyxl,sys,io,base64
+wb=openpyxl.load_workbook('/tmp/pbm-fixtures/staff list.xlsx'); ws=wb.active; ws.append(['QQQ','Ms A Newperson'])
+b=io.BytesIO(); wb.save(b); sys.stdout.write(base64.b64encode(b.getvalue()).decode())`]).toString();
+r = A.uploadReference({ name: 'staff list Jan.xlsx', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', data: XL });
+check(r.ok && /Staff list uploaded/.test(r.msg) && /1 new: QQQ/.test(r.msg) && /Timetable: 1250 lessons/.test(r.msg), 'upload a staff list: preview says 1 new (QQQ) before anything changes');
+check(!A.readTab_('Staff').rows.some(x => x[0] === 'QQQ'), 'nothing applied yet');
+r = A.applyReference();
+check(r.ok && A.readTab_('Staff').rows.some(x => x[0] === 'QQQ'), 'Apply: the new staff member is in');
+r = A.uploadReference({ name: 'notes.csv', type: 'text/csv', data: Buffer.from('a,b\n1,2\n').toString('base64') });
+check(!r.ok && /doesn't look like/.test(r.msg) && !importFolder.list.some(f => f.name === 'notes.csv' && !f.trashed), 'a file that isn\'t an export is refused and not kept');
+ACTIVE = emailOf('T012'); let denied = false; try { A.applyReference(); } catch (e) { denied = /Only admins/.test(e.message); } check(denied, 'teachers can\'t apply exports');
 console.log(fails ? fails + ' FAILED' : 'All checks passed');
 process.exit(fails ? 1 : 0);

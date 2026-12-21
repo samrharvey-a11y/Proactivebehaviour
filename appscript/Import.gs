@@ -1,10 +1,11 @@
 /* ---------- Reading the Power Automate files from Drive ----------
    Same route as the Attendance app: Power BI → Power Automate → CSV in a Drive folder → here.
-   File names: behaviour-<what>-<yyyy-MM-dd-HHmm>.csv, all from one run sharing one stamp,
-   with behaviour-manifest-<stamp>.csv written last. */
+   Nightly, from the attendance data: behaviour-codes-<stamp>.csv and behaviour-students-<stamp>.csv
+   (and optionally behaviour-lessons-<stamp>.csv), with behaviour-manifest-<stamp>.csv written last.
+   Timetables and the staff list are Synergy's own exports, dropped in when they change (Reference.gs). */
 
 const LESSON_HEAD = ['date', 'period', 'class_id', 'staff_id', 'room', 'students', 'n6', 'n5', 'n4', 'n3', 'n2', 'n1', 'n0', 'nL', 'nN'];
-const CODES_HEAD = ['date', 'period', 'class_id', 'student_id', 'staff_id', 'code', 'last_modified'];
+const CODES_HEAD = ['date', 'period', 'class_id', 'student_id', 'staff_id', 'code', 'last_modified', 'subject'];
 const HEADS = {
   codes: CODES_HEAD, lessons: LESSON_HEAD, timetable: ['class_id', 'day', 'period', 'staff_id', 'room'],
   classes: ['class_id', 'subject', 'department', 'year', 'set', 'teacher_id', 'room'], classstudents: ['class_id', 'student_id'],
@@ -70,24 +71,36 @@ function tidy_(key, o) {
 }
 
 function readKey_(key, file) {
-  const spec = FILES[key];
-  return objects_(readCsv_(file), spec.cols, spec.need, file.getName()).map(o => tidy_(key, o));
+  const spec = FILES[key], o = objects_(readCsv_(file), spec.cols, spec.need, file.getName()), out = o.map(x => tidy_(key, x));
+  out.matched = o.matched; return out;
 }
+/** Class codes start with the year (9h/Ma1); anything else is kept. */
+function inYears_(cls) { const m = String(cls).match(/^(\d+)/); return !m || YEARS_IN_APP.includes(Number(m[1])); }
 function toRows_(key, objs) { return objs.map(o => HEADS[key].map(h => o[h] == null ? '' : o[h])); }
 
 /** Settings → Data import → Test connection, and the editor's testConnection(). */
 function describeSet_() {
-  const sets = listFiles_(), keys = Object.keys(FILES), stamp = newest_(sets, ['manifest']) || Object.keys(sets).sort().pop();
-  if (!stamp) return 'The folder "' + folder_().getName() + '" has no behaviour-…csv files yet. Run the Power Automate flow once.';
-  const set = sets[stamp], lines = ['Newest run: ' + stamp + (set.manifest ? '' : ' (no manifest yet, so the import would wait)')];
-  const man = set.manifest ? manifest_(set.manifest) : {};
-  keys.forEach(k => {
-    if (!set[k]) { lines.push('✗ ' + k + ': missing'); return; }
-    try { const o = readKey_(k, set[k]); lines.push((man[k] != null && man[k] !== o.length ? '✗ ' : '✓ ') + k + ': ' + o.length + ' rows' + (man[k] != null ? ' (manifest says ' + man[k] + ')' : '') + '. ' + o.matched); }
-    catch (e) { lines.push('✗ ' + k + ': ' + e.message); }
+  const sets = listFiles_(), keys = Object.keys(FILES), stamp = newest_(sets, ['manifest']) || Object.keys(sets).sort().pop(), lines = [];
+  if (!stamp) lines.push('No behaviour-…csv files from the flow yet. Run the Power Automate flow once.');
+  else {
+    const set = sets[stamp], man = set.manifest ? manifest_(set.manifest) : {};
+    lines.push('Newest run: ' + stamp + (set.manifest ? '' : ' (no manifest yet, so the import would wait)'));
+    keys.forEach(k => {
+      if (!set[k]) { lines.push((NIGHTLY_NEED.includes(k) ? '✗ ' : '– ') + k + ': ' + (NIGHTLY_NEED.includes(k) ? 'missing' : 'not sent (worked out from codes and the timetable)')); return; }
+      try { const o = readKey_(k, set[k]); lines.push((man[k] != null && man[k] !== o.length ? '✗ ' : '✓ ') + k + ': ' + o.length + ' rows' + (man[k] != null ? ' (manifest says ' + man[k] + ')' : '') + '. ' + o.matched); }
+      catch (e) { lines.push('✗ ' + k + ': ' + e.message); }
+    });
+  }
+  let ref = {}; try { ref = referenceFiles_(); } catch (e) { lines.push('✗ ' + e.message); }
+  [['wholett', 'Whole-school timetable', r => parseWholeTT_(r).length + ' lessons in Years ' + YEARS_IN_APP.join(', ')],
+   ['studenttt', 'Student timetable', r => (r.length - 3) + ' rows'],
+   ['stafflist', 'Staff list', r => parseStaffList_(r, 'Staff list').length + ' staff'],
+   ['staffemails', 'Staff emails', r => parseEmails_(r).length + ' addresses']].forEach(([k, label, f]) => {
+    if (!ref[k]) { lines.push((k === 'staffemails' ? '– ' : '✗ ') + label + ': not in the folder' + (k === 'staffemails' ? ' (optional if the staff list has emails; else set them in Settings → Staff)' : '')); return; }
+    try { lines.push('✓ ' + label + ': ' + ref[k].file.getName() + ', ' + f(ref[k].rows)); } catch (e) { lines.push('✗ ' + label + ': ' + e.message); }
   });
-  const today = newest_(sets, ['todaycodes', 'todaylessons']);
-  lines.push(today ? 'Newest daytime files: ' + today : 'No daytime files (optional).');
+  const today = newest_(sets, ['todaycodes']);
+  lines.push(today ? 'Newest daytime file: ' + today : 'No daytime files (optional).');
   return lines.join('\n');
 }
 
@@ -120,32 +133,45 @@ function nightlyImport_(manual) {
 
     // 1. read and check every file before touching anything
     Object.keys(FILES).forEach(k => {
-      if (!set[k]) throw new Error('behaviour-' + k + '-' + stamp + '.csv is missing.');
+      if (!set[k]) { if (NIGHTLY_NEED.includes(k)) throw new Error('behaviour-' + k + '-' + stamp + '.csv is missing.'); return; }
       got[k] = readKey_(k, set[k]);
       if (man[k] != null && man[k] !== got[k].length) throw new Error(k + ' has ' + got[k].length + ' rows but the manifest says ' + man[k] + '. The file may be cut short.');
     });
+    // Years 7 to 11 only: sixth formers, and their codes and classes, are left out
+    got.students = got.students.filter(r => YEARS_IN_APP.includes(yearNum_(r.year)));
+    if (!got.students.length) throw new Error('The students file has nobody in Years ' + YEARS_IN_APP[0] + ' to ' + YEARS_IN_APP[YEARS_IN_APP.length - 1] + '. Check the year column.');
+    const inApp = new Set(got.students.map(r => r.student_id));
+    got.codes = got.codes.filter(r => inApp.has(r.student_id));
+    if (got.lessons) got.lessons = got.lessons.filter(r => inYears_(r.class_id));
     const bad = [...new Set(got.codes.map(r => r.code).filter(c => !CODE_LIST.includes(c)))];
     if (bad.length) throw new Error('Codes file has codes the app doesn\'t know: ' + bad.slice(0, 5).join(', ') + '.');
-    got.codes = got.codes.filter(r => r.code !== '4');
+    const allCodes = got.codes;
+    got.codes = allCodes.filter(r => r.code !== '4');
     const last = Number(p.getProperty('LAST_CODES_ROWS') || 0);
     if (!manual && last > 200 && got.codes.length < last * MIN_CODES_SHARE)
       throw new Error('Tonight\'s codes file has ' + got.codes.length + ' rows, under 60% of last night\'s ' + last + '. Kept yesterday\'s data. Use Import now to accept it anyway.');
-    if (!got.staff.some(r => r.email)) warnings.push('staff file has no emails, so nobody can sign in');
 
-    const dates = got.codes.map(r => r.date).concat(got.lessons.map(r => r.date)).filter(Boolean).sort();
-    const from = man._from || dates[0] || todayISO_();
+    const dates = allCodes.map(r => r.date).concat((got.lessons || []).map(r => r.date)).filter(Boolean).sort();
+    const from = man._from || dates[0] || todayISO_(), to = dates[dates.length - 1] || todayISO_();
 
     // 2. freeze weeks leaving the window, from the CURRENT tabs, before overwriting them
     const frozen = freeze_(from);
 
-    // 3. replace the 3-week window, keep lessons for the whole year, replace the reference tabs
+    // 3. students, then timetables, class lists, staff and forms from the newest exports
+    writeTab_('Students', HEADS.students, toRows_('students', got.students));
+    const ref = buildReference_(got.students, allCodes);
+    warnings.push.apply(warnings, ref.warnings);
+    if (!readTab_('Staff').rows.some(r => r[4])) warnings.push('the staff list has no emails, so nobody can sign in');
+
+    // 4. replace the 3-week codes; lessons (from the file, or counted from the codes) are kept for the whole year
     writeTab_('Codes', CODES_HEAD, toRows_('codes', got.codes.sort((a, b) => (a.date + a.period).localeCompare(b.date + b.period))));
-    replaceLessonsFrom_(from, toRows_('lessons', got.lessons));
-    ['timetable', 'classes', 'classstudents', 'students', 'staff', 'forms'].forEach(k => writeTab_(FILES[k].tab, HEADS[k], toRows_(k, got[k])));
-    CacheService.getScriptCache().remove('staffEmails');
+    const lessons = got.lessons || lessonsFromCodes_(allCodes, from, to);
+    replaceLessonsFrom_(from, toRows_('lessons', lessons));
+    got.lessons = lessons;
+    Object.assign(got, { timetable: { length: ref.counts.timetable }, classes: { length: ref.counts.classes }, staff: { length: ref.counts.staff } });
 
     // 4. record, tidy, rebuild what the pages load
-    const rows = {}; Object.keys(got).forEach(k => rows[k] = got[k].length);
+    const rows = {}; Object.keys(got).forEach(k => rows[k] = got[k].length); Object.assign(rows, ref.counts);
     p.setProperties({
       DRIVE_LAST_FILE: set.manifest.getId(), WINDOW_FROM: from, LAST_CODES_ROWS: String(got.codes.length),
       LAST_IMPORT: JSON.stringify({ at: prettyWhen_(new Date()), date: todayISO_(), file: set.manifest.getName(), rows: rows, frozen: frozen, warnings: warnings })
@@ -154,7 +180,7 @@ function nightlyImport_(manual) {
     try { compactStore_(); } catch (e) { console.warn(e); }
     try { tidyFolder_(); } catch (e) { console.warn(e); }
     buildPayload_();
-    return 'Imported ' + got.codes.length + ' codes, ' + got.lessons.length + ' lessons, ' + got.students.length + ' students and ' + got.staff.length + ' staff from ' + stamp +
+    return 'Imported ' + got.codes.length + ' codes, ' + got.lessons.length + ' lessons, ' + got.students.length + ' students, ' + (ref.counts.classes || 0) + ' classes and ' + (ref.counts.staff || 0) + ' staff from ' + stamp +
       (frozen.length ? '. Froze week' + (frozen.length > 1 ? 's ' : ' ') + frozen.join(', ') : '') + (warnings.length ? '. ' + warnings.join('; ') : '') + '.';
   });
 }
@@ -206,10 +232,13 @@ function todayImport() {
 }
 
 function todayImport_() {
-  const p = props_(), today = todayISO_(), sets = listFiles_(), stamp = newest_(sets, ['todaycodes', 'todaylessons']);
+  const p = props_(), today = todayISO_(), sets = listFiles_(), stamp = newest_(sets, ['todaycodes']);
   if (!stamp || stamp.slice(0, 10) !== today || stamp <= (p.getProperty('TODAY_LAST_STAMP') || '')) return;
-  const codes = readKey_('codes', sets[stamp].todaycodes).filter(r => r.date === today && r.code !== '4' && CODE_LIST.includes(r.code));
-  const lessons = readKey_('lessons', sets[stamp].todaylessons).filter(r => r.date === today);
+  const inApp = new Set(readTab_('Students').rows.map(r => String(r[0])));
+  const all = readKey_('codes', sets[stamp].todaycodes).filter(r => r.date === today && CODE_LIST.includes(r.code) && inApp.has(String(r.student_id)));
+  const codes = all.filter(r => r.code !== '4');
+  const lessons = sets[stamp].todaylessons ? readKey_('lessons', sets[stamp].todaylessons).filter(r => r.date === today && inYears_(r.class_id))
+    : lessonsFromCodes_(all, today, today).filter(l => l.period <= 'P' + Math.min(5, all.reduce((m, c) => Math.max(m, Number(c.period.slice(1)) || 0), 0)));
   withLock_(() => {
     const keep = readTab_('Codes').rows.filter(r => normDate_(r[0]) !== today);
     writeTab_('Codes', CODES_HEAD, keep.concat(toRows_('codes', codes)));
@@ -231,7 +260,7 @@ function runImportHistory() {
   const from = props_().getProperty('WINDOW_FROM') || todayISO_();
   const rows = objects_(readCsv_(sets[stamp].historyweekly), HISTORY_COLS, ['week_start', 'student_id', 'class_id', 'code', 'count'], 'history')
     .map(o => [mondayOf_(normDate_(o.week_start)), o.student_id, o.class_id, normCode_(o.code), o.count])
-    .filter(r => r[0] < from && r[3] !== '4' && CODE_LIST.includes(r[3]));
+    .filter(r => r[0] < from && r[3] !== '4' && CODE_LIST.includes(r[3]) && inYears_(r[2]));
   const weeks = new Set(rows.map(r => r[0]));
   // optional: lesson counts for the same weeks, so class trends work from day one
   const lstamp = newest_(sets, ['historylessons']);
@@ -266,7 +295,7 @@ function setup() {
     ss.getSheets()[0].setName('Store');
   }
   tab_('Store', STORE_HEAD);
-  Object.keys(FILES).forEach(k => tab_(FILES[k].tab, HEADS[k]));
+  ['codes', 'lessons', 'students', 'timetable', 'classes', 'classstudents', 'staff', 'forms'].forEach(k => tab_(k === 'classstudents' ? 'ClassStudents' : k[0].toUpperCase() + k.slice(1), HEADS[k]));
   tab_('WeeklyCounts', WEEKLY_HEAD); tab_('Contacts', ['student_id', 'json']); tab_('IdMap', ['kind', 'real_id', 'n']);
   if (SETUP.folder && !/PASTE/.test(SETUP.folder)) p.setProperty('DRIVE_FOLDER', folderId_(SETUP.folder));
   if (SETUP.adminEmails && !/PASTE/.test(SETUP.adminEmails)) p.setProperty('ADMIN_EMAILS', SETUP.adminEmails);
