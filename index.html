@@ -323,6 +323,8 @@ details.rl .body div{padding:2px 0}
 #modal h3{margin:0 0 2px;font-size:17px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#1d2330;color:#fff;padding:10px 16px;border-radius:9px;font-size:13.5px;opacity:0;transition:all .18s;z-index:60;display:flex;gap:14px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+
+.logjump{display:none}
 #toast button{background:none;border:0;color:var(--gold);font-weight:600;cursor:pointer;padding:0}
 .optin{flex:1;font:inherit;font-size:14px;padding:5px 8px;border:1px solid transparent;border-radius:6px;background:transparent;min-width:0}
 .optin:hover{border-color:var(--line)}.optin:focus{border-color:var(--line2);background:#fff;outline:none}
@@ -352,6 +354,40 @@ tr.xrow td{background:#fafbfd;padding:10px 12px 12px}
 [data-tip]{cursor:help}
 #tip{position:fixed;z-index:100;max-width:260px;background:#1d2330;color:#fff;font-size:12.5px;font-weight:500;line-height:1.4;padding:6px 9px;border-radius:6px;pointer-events:none;opacity:0;transition:opacity .12s;left:0;top:0}
 #tip.on{opacity:1}
+/* ===== PHONE (≤600px): tabs move to a bottom bar, one column, nothing wider than the screen ===== */
+@media (max-width:600px){
+  #mock{padding:5px 12px;font-size:12px}
+  header .in{padding:6px 12px;gap:8px} .logo{height:30px}
+  header nav:has(button:only-child){display:none}
+  body:has(header nav button:only-child) .logjump{bottom:calc(20px + env(safe-area-inset-bottom))} body:has(header nav button:only-child) main{padding-bottom:40px}
+  .logjump{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:24;background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 22px;font:600 15px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .actbar{scroll-margin-top:70px}
+  header nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--red);border-top:3px solid var(--gold);display:flex;justify-content:space-around;gap:0;
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom));margin:0;overflow-x:auto;scrollbar-width:none}
+  header nav::-webkit-scrollbar{display:none}
+  header nav button{flex:1 0 auto;min-width:56px;flex-direction:column;gap:2px;padding:6px 4px;font-size:10.5px;border-radius:10px}
+  header nav button svg{width:20px;height:20px}
+  .nb{margin-left:auto}
+  .menu,.npanel{position:fixed;left:10px;right:10px;top:54px;width:auto;max-height:calc(100vh - 140px);overflow:auto}
+  main{padding:14px 12px 96px}
+  #toast{bottom:84px;max-width:calc(100vw - 24px)}
+  .pagehead{margin-bottom:12px;gap:10px} .pagehead h1{font-size:20px} .pagehead>.sp{display:none}
+  .grid2,.grid3,.plan,.vault,.tgrid{grid-template-columns:minmax(0,1fr)!important}
+  .grid2>*,.grid3>*,.plan>*,.vault>*,.tgrid>*,.stats>*,.cards>*{min-width:0}
+  .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .cards,.askgrid{grid-template-columns:1fr!important}
+  .seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none} .seg::-webkit-scrollbar{display:none} .seg button{white-space:nowrap;flex:none}
+  .ph>.sp{flex-basis:100%;height:0} .ph{gap:8px}
+  .filters>*{max-width:100%} .filters input[type=text]{min-width:0!important;width:100%}
+  .todaystrip{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -12px 14px;padding:0 12px} .todaystrip::-webkit-scrollbar{display:none} .todaystrip>*{flex:0 0 86px}
+  .week{overflow-x:auto;grid-template-columns:36px repeat(5,minmax(64px,1fr))}
+  .panel{padding:14px} .scroll{max-width:100%}
+  #drawer{width:100vw;border-left:0} #drawer .dh{padding:14px 14px 12px} #drawer .db{padding:12px} #drawer .x{right:10px;top:10px}
+  #modal{padding:8px} #modal>*{max-width:100%!important;width:100%!important;max-height:calc(100vh - 16px);overflow:auto}
+  .welcome{margin:8px auto} .welcome .panel{padding:18px 16px} .wsub{margin-left:0}
+  .stu{grid-template-columns:1fr 1fr}
+  .fup{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -753,7 +789,7 @@ function renderMock(){
       <select data-ch="day">${Data.DAYS.map(d=>`<option ${d===st.day?'selected':''}>${d}</option>`).join('')}</select>
       <select data-ch="period">${['Form',...Data.PERIODS].map(p=>`<option ${p===st.period?'selected':''}>${p}</option>`).join('')}</select></div>
     <label style="display:flex;gap:5px;align-items:center;cursor:pointer" title="Admins see the Settings tab"><input type="checkbox" data-ch="admin" ${isAdmin()?'checked':''}>Admin</label>
-    ${window.self!==window.top?'':'<a href="tablet.html">Tablet view</a>'}<a data-act="firstrun">First sign-in</a><a data-act="reset">Reset demo</a><a data-act="mockmin" data-v="1" title="Fold this bar">▴</a>`;
+    ${window.self!==window.top?'':'<a href="tablet.html">Tablet view</a> <a href="phone.html">Phone view</a>'}<a data-act="firstrun">First sign-in</a><a data-act="reset">Reset demo</a><a data-act="mockmin" data-v="1" title="Fold this bar">▴</a>`;
 }
 function renderHeader(){
   const m=me(), tabs=tabsFor();
@@ -845,7 +881,8 @@ function viewLessons(){
         <button class="btn small" data-act="selall">${n?'Clear selection':'Select all'}</button>
         ${isToday&&[PORDER.indexOf(st.period),PORDER.indexOf(st.period)+1].includes(PORDER.indexOf(L.p))?'<button class="btn small gold" data-act="dropreq">Request a drop-in</button>':''}</div>
       <div class="stu">${tiles}</div>
-      <div class="actbar">
+      ${n?`<button class="logjump" data-act="logjump">Log for ${n} ↓</button>`:''}
+      <div class="actbar" id="actbar">
         <div class="row" style="margin-bottom:4px"><b style="font-size:13.5px">${n?`${n} selected:`:'No students selected'}</b>
           <span class="muted" style="font-size:13px">${n?[...st.sel].slice(0,4).map(sname).join(', ')+(n>4?` and ${n-4} more`:''):''}</span></div>
         ${incRow('lesson')}
@@ -2316,6 +2353,7 @@ document.addEventListener('click', e=>{
     case 'holadd': { const h=(Data.settings().holidays||[]).slice(), d=Data.todayISO(st.day); h.push({from:d,to:d,label:''}); Data.saveSettings({holidays:h}); break; }
     case 'holdel': { const h=(Data.settings().holidays||[]).slice(), [g]=h.splice(+el.dataset.i,1); if(!confirm(`Delete “${g.label||g.from}”?`)) return; Data.saveSettings({holidays:h}); break; }
     case 'sltdel': { if(!confirm(`Remove ${tname(v)} from SLT?`)) return; Data.saveSettings({slt:Data.allStaff().filter(t=>t.roles.includes('SLT')&&t.id!==v).map(t=>t.id)}); break; }
+    case 'logjump': { const a=$('#actbar'); if(a) a.scrollIntoView({behavior:'smooth',block:'start'}); return; }
     case 'mmcsv': mailMerge(v); return;
     case 'admdel': { const set=Data.settings(); if(!confirm(`Remove ${tname(v)} as an admin?`)) return; Data.saveSettings({admins:set.admins.filter(x=>x!==v)}); break; }
     case 'close': closeDrawer(); return;

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rainford High Behaviour – phone view</title>
+<style>
+  html,body{margin:0;height:100%;background:#2b2f36;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  .bar{position:fixed;top:0;left:0;right:0;height:48px;display:flex;align-items:center;gap:10px;padding:0 16px;color:#dfe3ea;font-size:14px;z-index:2}
+  .bar .grow{flex:1}
+  .bar a{font:inherit;color:#fff;background:#454b55;border:1px solid #5d6470;border-radius:8px;padding:6px 12px;text-decoration:none}
+  .bar a:hover{background:#565d69}
+  .stage{position:absolute;top:48px;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}
+  .device{position:relative;background:#111;border-radius:54px;padding:46px 14px 18px;box-shadow:0 20px 60px rgba(0,0,0,.55),inset 0 0 0 2px #3a3a3a;transform-origin:center center}
+  .device::before{content:"";position:absolute;top:12px;left:50%;width:96px;height:24px;margin-left:-48px;border-radius:14px;background:#000;z-index:1}
+  iframe{display:block;border:0;border-radius:8px 8px 40px 40px;background:#fff}
+</style>
+</head>
+<body>
+<div class="bar"><b>Phone view</b><span class="grow"></span><a href="tablet.html">Tablet view</a><a href="index.html">Back to full screen</a></div>
+<div class="stage"><div class="device" id="dev"><iframe id="app" src="index.html" title="Rainford High Behaviour"></iframe></div></div>
+<script>
+// iPhone 15 screen in CSS pixels: 393 × 852. The page lays itself out for that size; the phone is scaled to fit the window.
+const W = 393, H = 852, PAD = 14;
+const dev = document.getElementById('dev'), app = document.getElementById('app');
+function fit(){ app.style.width = W + 'px'; app.style.height = H + 'px';
+  const s = Math.min(1, (window.innerWidth - 40) / (W + 28), (window.innerHeight - 78) / (H + 64)); dev.style.transform = 'scale(' + s + ')'; }
+window.addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>
