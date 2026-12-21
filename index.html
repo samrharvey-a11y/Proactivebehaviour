@@ -174,6 +174,19 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .askgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .askgrid .task{margin:0;display:flex;flex-direction:column}
 .askgrid .task>.row:last-child{margin-top:auto}
+.vault{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.vleft{position:sticky;top:120px;max-height:calc(100vh - 140px);overflow:auto;padding:12px}
+.vrow{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;cursor:pointer;font-size:13.5px}
+.vrow:hover{background:#f5f6f8} .vrow.on{background:var(--red-soft)}
+.vrow .av,.vault .av{width:32px;height:32px;border-radius:50%;background:var(--gold-soft);color:var(--gold-ink);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.vday{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.vday:first-child{margin-top:0}
+.ventry{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.ventry .vk{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;min-width:74px}
+.ventry .vacts{display:flex;gap:2px;opacity:0;transition:opacity .15s;flex:none}
+.ventry:hover .vacts{opacity:1}
+.vcm{margin-top:8px;padding:7px 10px;background:#f5f6f8;border-radius:6px;font-size:13px}
+@media (max-width:1180px){.vault{grid-template-columns:1fr}.vleft{position:static;max-height:260px}.ventry .vacts{opacity:1}}
 .task{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff}
 .task.overdue{border-left-color:var(--bad)}
 .task.done{opacity:.6;border-left-color:var(--ok)}
@@ -400,7 +413,7 @@ const Data = (() => {
     status: id=>local.status[id],
     setOutcome(id,txt){ local.outcome=local.outcome||{}; local.outcome[id]=txt; save(); },
     outcome: id=>(local.outcome||{})[id]||'',
-    resetLocal(){ local={actions:[],delegations:[],dropins:[],status:{},shortlist:[],convos:[],concerns:[],done:{},assign:{},settings:local.settings}; save(); },
+    resetLocal(){ local={actions:[],delegations:[],dropins:[],status:{},shortlist:[],convos:[],concerns:[],comments:[],done:{},assign:{},settings:local.settings}; save(); },
 
     /* form time: tutors, weekly shortlist (auto-picked, LL approves), conversations */
     form: f=>forms[f], allForms: ()=>Object.values(forms), formMembers: f=>formMembers[f]||[],
@@ -439,6 +452,9 @@ const Data = (() => {
     addToShortlist(x){ local.shortlist=local.shortlist||[]; const rec={shortlist_id:'LS'+Date.now()+Math.random().toString(36).slice(2,5), reason:'added_by_ll', status:'approved', ...x}; local.shortlist.push(rec); save(); return rec; },
     conversations(){ local.convos=local.convos||[]; return (D.conversations||[]).concat(local.convos); },
     addConversation(x){ local.convos=local.convos||[]; const rec={conversation_id:'LC'+Date.now(), period:'Form', ...x}; local.convos.push(rec); save(); return rec; },
+    comments: ()=>(local.comments||[]),
+    addComment(x){ local.comments=local.comments||[]; const rec={id:'CM'+Date.now(), at:api.todayISO(st.day)+'T'+new Date().toTimeString().slice(0,5), ...x}; local.comments.push(rec); save(); return rec; },
+    removeComment(id){ local.comments=(local.comments||[]).filter(c=>c.id!==id); save(); },
     removeConversation(id){ local.convos=(local.convos||[]).filter(c=>c.conversation_id!==id); save(); },
     removeConcern(id){ local.concerns=(local.concerns||[]).filter(c=>c.id!==id); save(); },
     shortlistRule: D.meta.shortlistRule, nextTerm: D.meta.nextTerm,
@@ -454,6 +470,7 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQ0AAABgCAYAAAAHDyc4
 const ICONS = {"form": "<path d=\"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8\"/>", "lessons": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M3 9h18M8 13h2M14 13h2M8 17h2\"/>", "todo": "<path d=\"M9 11l3 3L22 4\"/><path d=\"M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11\"/>", "log": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>", "now": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "students": "<path d=\"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8\"/>", "tutor": "<path d=\"M9 11l3 3L22 4\"/><path d=\"M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11\"/>", "ana": "<path d=\"M3 3v18h18\"/><path d=\"M7 15l4-4 3 3 5-6\"/>", "inbox": "<path d=\"M22 12h-6l-2 3h-4l-2-3H2\"/><path d=\"M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z\"/>"};
 ICONS.overview = '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>';
 ICONS.staff = '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>';
+ICONS.vault = '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8V7M12 17v-1.8M15.2 12H17M7 12h1.8"/>';
 ICONS.settings = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
 const icon = k=>ICONS[k]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICONS[k]}</svg>`:'';
 const ROLES = {
@@ -487,9 +504,9 @@ function inScopeStudent(s){
 const isAdmin = ()=>Data.settings().admins.includes(st.who);
 const tabsFor = ()=> (!leaderMode()
   ? (me().tutorForm?[['form','My form'],['lessons','My lessons']]:[['lessons','My lessons']])
-  : st.role==='hod' ? [['now','Classes now'],['ana','Analytics'],['inbox','Requests']]
-  : st.role==='slt' ? [['overview','Overview'],['now','Classes now'],['students','Students'],['staff','Staff actions'],['ana','Analytics'],['inbox','Requests']]
-  : [['now','Classes now'],['students','Students'],['tutor','Tutor lists'],['ana','Analytics'],['inbox','Requests']]).concat(isAdmin()?[['settings','Settings']]:[]);
+  : st.role==='hod' ? [['now','Classes now'],['vault','Student vault'],['ana','Analytics'],['inbox','Requests']]
+  : st.role==='slt' ? [['overview','Overview'],['now','Classes now'],['students','Students'],['vault','Student vault'],['staff','Staff actions'],['ana','Analytics'],['inbox','Requests']]
+  : [['now','Classes now'],['students','Students'],['vault','Student vault'],['tutor','Tutor lists'],['ana','Analytics'],['inbox','Requests']]).concat(isAdmin()?[['settings','Settings']]:[]);
 
 /* =====================================================================
    HELPERS
@@ -806,6 +823,79 @@ function studentActionsPanel(s, acts){
         ${cons.slice(0,3).map(c=>`<div style="font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--line)"><div class="row" style="gap:6px;flex-wrap:nowrap"><b style="flex:1">Concern from ${esc(tname(c.from))}</b><span class="pill ${c.status==='dealt'?'grey':'gold'}">${c.status==='dealt'?'Dealt with':'New'}</span></div><div class="muted">${esc(fmtDate(c.date))}${c.note?' · '+esc(c.note):''}</div></div>`).join('')}
         ${fups.length||cons.length?'':'<div class="empty">None.</div>'}</div></div>`
     :'<div class="empty" style="color:var(--warn)">Nothing has been logged for this student yet.</div>'}</div>`;
+}
+
+
+/* ---------- Student vault: one file per student, like CPOMS ---------- */
+let cm = {};
+function vaultScope(S){
+  if(st.role==='hod') return Data.classesOf(S.id).some(k=>Data.cls(k).dept===me().dept);
+  return inScopeStudent(S.id);
+}
+function vaultEntries(sid){
+  const E=[], tm=p=>periodTimeX(p)||'09:00';
+  Data.actions().filter(a=>a.student===sid).forEach(a=>{ const C=a.cls&&Data.cls(a.cls); const pos=Data.settings().praise.includes(a.action);
+    E.push({id:a.id, k:pos?'praise':'action', at:a.at||(Data.dates[a.d]+'T'+tm(a.period)), title:a.action, who:a.staff, meta:(C?C.code+' · ':'')+Data.dateLabel(a.d)+(a.period?' '+a.period:''), note:a.note, c:a.cls}); });
+  Data.studentRaw(sid).filter(r=>r.code<=1).forEach(r=>{ const C=Data.cls(r.cls);
+    E.push({id:`RW-${r.d}-${r.p}-${r.cls}`, k:'incident', at:Data.dates[r.d]+'T'+tm(r.p), title:r.code===0?'Patrol called':'Removed from lesson', who:C.teacher, meta:`${C.code} · ${C.subject} · ${Data.dateLabel(r.d)} ${r.p}`, c:r.cls}); });
+  Data.conversations().filter(c=>c.student_id===sid).forEach(c=>E.push({id:c.conversation_id, k:'form', at:c.date+'T08:50', title:'Tutor conversation: '+c.topic, who:c.tutor_id, meta:'Form time · '+fmtDate(c.date), note:[c.outcome,c.note].filter(Boolean).join('. ')}));
+  Data.concerns().filter(c=>c.student_id===sid).forEach(c=>E.push({id:c.id, k:'concern', at:c.date+'T09:15', title:'Concern passed to Learning Leader', who:c.from, meta:fmtDate(c.date), note:c.note, status:c.status==='dealt'?['ok','Dealt with']:['gold','New']}));
+  const today=Data.todayISO(st.day);
+  Data.delegations().filter(d=>d.student_id===sid).forEach(d=>{ const late=d.status!=='done'&&(d.status==='overdue'||d.due<today);
+    E.push({id:d.delegation_id, k:'request', at:d.created+'T12:00', title:d.task, who:d.from_staff_id, to:d.to_staff_id, meta:`${tname(d.from_staff_id)} asked ${tname(d.to_staff_id)} · by ${fmtDate(d.due)}`, note:d.note,
+      status:d.status==='done'?['ok','Done']:late?['bad','Overdue']:['gold','Open'], reply:d.done&&[d.done.outcome,d.done.note].filter(Boolean).join('. '), c:d.class_id}); });
+  Data.dropins().filter(r=>dStu(r).includes(sid)).forEach(r=>E.push({id:r.request_id, k:'dropin', at:r.requested+'T12:00', title:'Drop-in requested', who:r.from_staff_id, meta:`${(Data.cls(r.class_id)||{}).code||''} · ${r.day} ${r.period}`, note:r.reason, status:[r.status==='completed'?'ok':r.status==='requested'?'gold':'grey', r.status[0].toUpperCase()+r.status.slice(1)], reply:r.outcome, c:r.class_id}));
+  Data.comments().filter(c=>c.student===sid&&!c.ref).forEach(c=>E.push({id:c.id, k:'comment', at:c.at, title:'Comment', who:c.staff, meta:fmtDate(c.at.slice(0,10))+', '+c.at.slice(11,16), note:c.text}));
+  return E.sort((a,b)=>b.at.localeCompare(a.at));
+}
+const VKINDS = {incident:['Incident','var(--bad)'], action:['Sanction','var(--gold)'], praise:['Praise','var(--ok)'], request:['Request','var(--red)'], concern:['Concern','#7a3db8'], form:['Form time','#2b6cb0'], dropin:['Drop-in','var(--gold-ink)'], comment:['Comment','var(--muted)']};
+function vaultList(){
+  const q=(st.vq||'').trim().toLowerCase();
+  const acts=Data.actions(), dels=Data.delegations(), cons=Data.concerns();
+  const last={}; const bump=(s,iso)=>{ if(s&&(!last[s]||iso>last[s])) last[s]=iso; };
+  acts.forEach(a=>bump(a.student, a.at||Data.dates[a.d])); dels.forEach(d=>bump(d.student_id,d.created)); cons.forEach(c=>bump(c.student_id,c.date)); Data.comments().forEach(c=>bump(c.student,c.at));
+  const openReq={}; dels.filter(d=>d.status!=='done').forEach(d=>openReq[d.student_id]=(openReq[d.student_id]||0)+1);
+  let list=Data.allStudents().filter(vaultScope);
+  if(q) list=list.filter(S=>(S.first+' '+S.last+' '+S.form).toLowerCase().includes(q));
+  else list=list.filter(S=>last[S.id]);
+  list=list.sort((a,b)=>q?a.last.localeCompare(b.last):(last[b.id]||'').localeCompare(last[a.id]||'')).slice(0,40);
+  return list.map(S=>`<div class="vrow ${st.vs===S.id?'on':''}" data-act="vpick" data-s="${S.id}"><div class="av">${initials(S)}</div><div style="flex:1;min-width:0"><b>${esc(S.first)} ${esc(S.last)}</b> ${tags(S)}<div class="muted" style="font-size:12px">${esc(S.form)}${last[S.id]?' · '+esc(fmtDate(last[S.id].slice(0,10))):''}</div></div>${openReq[S.id]?`<span class="pill gold">${openReq[S.id]}</span>`:''}</div>`).join('')||'<div class="empty">No students found.</div>';
+}
+function viewVault(){
+  const sid = st.vs && Data.student(st.vs) && vaultScope(Data.student(st.vs)) ? st.vs : null;
+  const left = `<div class="panel vleft"><input type="search" data-ch="vq" value="${esc(st.vq||'')}" placeholder="Search students" style="width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px">
+    <div id="vlist" style="margin-top:8px">${vaultList()}</div></div>`;
+  if(!sid) return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())}</div><h1>Student vault</h1></div><span class="sp"></span>${st.role==='slt'?scopeFilters():''}</div>
+    <div class="vault">${left}<div class="panel empty" style="display:grid;place-items:center;min-height:300px">Pick a student</div></div>`;
+  const S=Data.student(sid), x=Data.studentStats(sid), F=Data.form(S.form), LLs=Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===S.year);
+  const all=vaultEntries(sid), f=st.vf||'all';
+  const groups=[['all','All'],['incident','Incidents'],['action','Actions'],['request','Requests'],['form','Form time'],['concern','Concerns'],['comment','Comments']];
+  const match=e=>f==='all'||e.k===f||(f==='action'&&(e.k==='praise'||e.k==='dropin'));
+  const shown=all.filter(match);
+  const cms=Data.comments().filter(c=>c.student===sid&&c.ref);
+  const cmBox = ref=>cm.ref===ref&&cm.text!==undefined?`<div style="margin-top:8px"><textarea data-ch="cmtext" rows="2" placeholder="Comment">${esc(cm.text||'')}</textarea><div class="row" style="margin-top:6px"><span class="sp"></span><button class="btn small" data-act="cmcancel">Cancel</button><button class="btn small primary" data-act="cmsave" ${cm.text&&cm.text.trim()?'':'disabled'}>Add comment</button></div></div>`:'';
+  let lastDay='';
+  const items = shown.map(e=>{ const [lab,col]=VKINDS[e.k], day=e.at.slice(0,10); const head=day!==lastDay?`<div class="vday">${esc(fmtDate(day))}</div>`:''; lastDay=day;
+    const sub=cms.filter(c=>c.ref===e.id);
+    return `${head}<div class="ventry" style="border-left-color:${col}"><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="vk" style="color:${col}">${lab}</span><b style="flex:1">${esc(e.title)}</b>${e.k==='comment'||cm.ref===e.id?'':`<span class="vacts"><button class="btn ghost small" data-act="cmopen" data-ref="${e.id}">Comment</button><button class="btn ghost small" data-act="delegate" data-s="${sid}" data-c="${e.c||''}">Send a request</button></span>`}${e.status?`<span class="pill ${e.status[0]}">${esc(e.status[1])}</span>`:''}</div>
+      <div class="muted" style="font-size:12.5px;margin-top:2px">${e.k==='request'?'':esc(tname(e.who))+' · '}${esc(e.meta)}</div>
+      ${e.note?`<div style="font-size:13.5px;margin-top:5px">${esc(e.note)}</div>`:''}
+      ${e.reply?`<div style="font-size:13px;margin-top:5px;color:var(--ok)">↳ ${esc(e.reply)}</div>`:''}
+      ${sub.map(c=>`<div class="vcm"><b>${esc(tname(c.staff))}</b> <span class="muted">${esc(fmtDate(c.at.slice(0,10)))}, ${esc(c.at.slice(11,16))}</span><div>${esc(c.text)}</div></div>`).join('')}
+      ${cmBox(e.id)}
+</div>`; }).join('');
+  const open=all.filter(e=>e.k==='request'&&e.status[1]!=='Done').length, inc=all.filter(e=>e.k==='incident').length;
+  return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())}</div><h1>Student vault</h1></div><span class="sp"></span>${st.role==='slt'?scopeFilters():''}</div>
+  <div class="vault">${left}<div>
+    <div class="panel"><div class="row" style="gap:14px;align-items:flex-start"><div class="av" style="width:46px;height:46px;font-size:16px">${initials(S)}</div>
+      <div style="flex:1"><h2 style="font-size:21px;margin:0">${esc(S.first)} ${esc(S.last)} <span style="font-size:13px">${tags(S)}</span></h2>
+        <div class="muted" style="font-size:13px;margin-top:2px">Year ${S.year} · ${esc(S.form)}${F?' · Tutor '+esc(tname(F.tutor)):''}${LLs?' · LL '+esc(LLs.name):''}</div>
+        <div class="row" style="gap:6px;margin-top:8px"><span class="pill ${x.change>0?'red':'ok'}">${x.neg} warnings, ${x.change>0?'+':''}${x.change}</span>${inc?`<span class="pill bad">${inc} removed or patrol</span>`:''}${open?`<span class="pill gold">${open} open request${open>1?'s':''}</span>`:''}</div></div>
+      <div class="row" style="gap:6px"><button class="btn small" data-act="cmopen" data-ref="">Add comment</button><button class="btn small primary" data-act="delegate" data-s="${sid}">Send a request</button><button class="btn small ghost" data-act="openstu" data-s="${sid}">Codes</button></div></div>
+      ${cm.ref===''&&cm.text!==undefined?cmBox(''):''}</div>
+    <div class="seg" style="margin-bottom:12px">${groups.map(([k,l])=>{const n=k==='all'?all.length:all.filter(e=>e.k===k||(k==='action'&&(e.k==='praise'||e.k==='dropin'))).length; return `<button class="${f===k?'on':''}" data-act="vfilt" data-v="${k}" ${n||k==='all'?'':'disabled'}>${l} <span class="muted" style="font-size:12px">${n}</span></button>`;}).join('')}</div>
+    <div class="panel">${items||'<div class="empty">Nothing here.</div>'}</div>
+  </div></div>`;
 }
 
 /* ---------- SLT: overview ---------- */
@@ -1223,7 +1313,7 @@ function drawerStudent(s){
   const day = Data.PERIODS.map(p=>({p,l:Data.location(s,st.day,p)}));
   openDrawer(`<div class="dh"><div class="eyebrow">Year ${S.year} · ${esc(S.form)}</div><h2>${esc(S.first)} ${esc(S.last)} <span style="font-size:13px">${tags(S)}</span></h2>
     <div class="where" style="margin-top:6px"><svg class="dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-7.5 7-12a7 7 0 0 0-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>${loc?`<b>Now (${st.period}):</b> ${esc(loc.cls?Data.cls(loc.cls).code:'Form '+loc.form)} with ${esc(tname(loc.staff))} in ${esc(loc.room)}`:'Not in a lesson now'}</div>
-    <div class="row" style="margin-top:10px"><button class="btn small primary" data-act="delegate" data-s="${s}">Ask someone to follow up</button><button class="btn small" data-act="quicklog" data-s="${s}">Log an action</button></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn small primary" data-act="delegate" data-s="${s}">Ask someone to follow up</button><button class="btn small" data-act="quicklog" data-s="${s}">Log an action</button>${leaderMode()&&st.role!=='teacher'&&st.role!=='tutor'?`<button class="btn small ghost" data-act="vopen" data-s="${s}">Open in Student vault</button>`:''}</div></div>
     <div class="db">
     ${studentActionsPanel(s, acts)}
     <div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><div class="k">Warnings, 3 weeks</div><div class="v">${x.neg}</div><div class="d ${x.change>0?'up':'down'}">${x.change>0?'+':''}${x.change} on before</div></div>
@@ -1258,12 +1348,15 @@ let dlg = {};
 function drawerDelegate(s, c){
   const S=Data.student(s);
   const teachers = [...new Set(Data.classesOf(s).filter(k=>st.role!=='hod'||Data.cls(k).dept===me().dept).map(k=>Data.cls(k).teacher))];
+  const F=Data.form(S.form), LLs=Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===S.year);
+  const extra=[F&&F.tutor&&['Tutor',F.tutor], LLs&&['Learning Leader',LLs.id]].filter(x=>x&&x[1]!==st.who);
   const worst = Data.classesOf(s).map(k=>({k,n:Data.studentInClass(s,k)})).sort((a,b)=>(b.n[2]+b.n[3]+b.n[4]+b.n[5])-(a.n[2]+a.n[3]+a.n[4]+a.n[5]))[0];
   const defT = c?Data.cls(c).teacher:(worst?Data.cls(worst.k).teacher:teachers[0]);
   dlg = {s, c:c||(worst&&worst.k)||'', to:defT, task:TASKS[0], due:followDue()};
   const render=()=>openDrawer(`<div class="dh"><div class="eyebrow">Ask someone to follow up</div><h2>${esc(S.first)} ${esc(S.last)}</h2><div class="muted" style="font-size:13px">${esc(S.form)}</div></div>
    <div class="db"><div class="panel">
-    <h2 style="font-size:14px;margin-bottom:8px">Who</h2><div class="chipsel">${teachers.map(t=>{const cls=Data.classesOf(s).find(k=>Data.cls(k).teacher===t); return `<button class="${dlg.to===t?'on':''}" data-act="dlg" data-k="to" data-v="${t}">${esc(tname(t))} <span style="opacity:.7">${esc(Data.cls(cls).subject)}</span></button>`;}).join('')}</div>
+    <h2 style="font-size:14px;margin-bottom:8px">Who</h2><div class="chipsel">${extra.map(([r,t])=>`<button class="${dlg.to===t?'on':''}" data-act="dlg" data-k="to" data-v="${t}">${esc(tname(t))} <span style="opacity:.7">${r}</span></button>`).join('')}${teachers.map(t=>{const cls=Data.classesOf(s).find(k=>Data.cls(k).teacher===t); return `<button class="${dlg.to===t?'on':''}" data-act="dlg" data-k="to" data-v="${t}">${esc(tname(t))} <span style="opacity:.7">${esc(Data.cls(cls).subject)}</span></button>`;}).join('')}${dlg.to&&!teachers.includes(dlg.to)&&!extra.some(x=>x[1]===dlg.to)?`<button class="on">${esc(tname(dlg.to))}</button>`:''}</div>
+    <select data-ch="dlgto" style="margin-top:8px;width:100%"><option value="">Someone else…</option>${Data.allStaff().filter(t=>t.id!==st.who).sort((a,b)=>a.last.localeCompare(b.last)).map(t=>`<option value="${t.id}">${esc(t.name)} · ${esc(t.dept)}</option>`).join('')}</select>
     <h2 style="font-size:14px;margin:16px 0 8px">What</h2><div class="chipsel">${TASKS.map(t=>`<button class="${dlg.task===t?'on':''}" data-act="dlg" data-k="task" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <h2 style="font-size:14px;margin:16px 0 8px">By</h2><input type="date" data-ch="dlgdue" value="${dlg.due}">
     <h2 style="font-size:14px;margin:16px 0 8px">Note <span class="muted" style="font-weight:400">(optional)</span></h2><textarea data-ch="dlgnote" placeholder="Anything they should know">${esc(dlg.note||'')}</textarea>
@@ -1310,7 +1403,7 @@ function drawerDropReq(){
    ===================================================================== */
 function render(){
   renderMock(); renderHeader();
-  const v = {overview:viewOverview, staff:viewStaff, settings:viewSettings, form:viewForm, tutor:viewTutorLists, lessons:viewLessons, todo:viewTodo, log:viewLog, now:viewNow, students:viewStudents, ana:viewAna, inbox:viewInbox}[st.tab];
+  const v = {vault:viewVault, overview:viewOverview, staff:viewStaff, settings:viewSettings, form:viewForm, tutor:viewTutorLists, lessons:viewLessons, todo:viewTodo, log:viewLog, now:viewNow, students:viewStudents, ana:viewAna, inbox:viewInbox}[st.tab];
   $('#view').innerHTML = v(); persist();
 }
 document.addEventListener('click', e=>{
@@ -1323,6 +1416,12 @@ document.addEventListener('click', e=>{
     case 'lead': st.lead=v==='1'; st.tab=null; break;
     case 'period': st.period=v; break;
     case 'yr': st.yr=v; break;
+    case 'vpick': st.vs=el.dataset.s; st.vf='all'; cm={}; window.scrollTo(0,0); break;
+    case 'vfilt': st.vf=v; break;
+    case 'vopen': st.tab='vault'; st.vs=el.dataset.s; st.vf='all'; cm={}; closeDrawer(); window.scrollTo(0,0); break;
+    case 'cmopen': cm={ref:el.dataset.ref||'', text:''}; render(); setTimeout(()=>{const t=$('[data-ch=cmtext]'); if(t) t.focus();}); return;
+    case 'cmcancel': cm={}; break;
+    case 'cmsave': if(!cm.text||!cm.text.trim()) return; { const r=Data.addComment({student:st.vs, ref:cm.ref, staff:st.who, text:cm.text.trim()}); cm={}; toast('Comment added', ()=>Data.removeComment(r.id)); } break;
     case 'yrgo': st.yr=v; st.tab='now'; window.scrollTo(0,0); break;
     case 'sgrp': st.sgrp=v; break;
     case 'sort': st.sort=v; break;
@@ -1369,7 +1468,7 @@ document.addEventListener('click', e=>{
     case 'quicklog': drawerQuickLog(el.dataset.s); return;
     case 'dlg': dlg[el.dataset.k]=v; drawerDelegate.render(); return;
     case 'senddlg': Data.addDelegation({created:Data.todayISO(st.day),from_staff_id:st.who,to_staff_id:dlg.to,student_id:dlg.s,class_id:dlg.c,task:dlg.task,linked_action:'',due:dlg.due,note:dlg.note||''});
-      closeDrawer(); toast(`Sent to ${tname(dlg.to)}. It's on their To do list.`); break;
+      closeDrawer(); toast(`Sent to ${tname(dlg.to)}. It's in their Asked of you list.`); break;
     case 'visit': Data.addAction({d:Data.dayIndex(st.day),period:st.period,student:null,cls:el.dataset.c,staff:st.who,action:'Drop-in visit',note:''}); toast(`Drop-in visit to ${Data.cls(el.dataset.c).code} logged`); return;
     case 'msgteacher': toast(`In the real tool this opens an email to ${tname(el.dataset.t)}`); return;
     case 'remind': { const t=el.dataset.t;
@@ -1440,6 +1539,8 @@ document.addEventListener('change', e=>{
   else if(k==='dselall'){ dsel = e.target.checked?new Set(Data.members(dselCls)):new Set(); drawerClass(dselCls); return; }
   else if(k==='admin'){ const set=Data.settings(); Data.saveSettings({admins:e.target.checked?set.admins.concat(st.who):set.admins.filter(x=>x!==st.who)}); }
   else if(k==='followDays'){ const v=parseInt(e.target.value); if(v>0) Data.saveSettings({followDays:v}); }
+  else if(k==='dlgto'){ if(e.target.value){ dlg.to=e.target.value; drawerDelegate.render(); } }
+  else if(k==='vq'){ st.vq=e.target.value; const l=$('#vlist'); if(l) l.innerHTML=vaultList(); }
   else if(k==='dreqstu'){ if(e.target.value){ dreq.studs.push(e.target.value); drawerDropReq.render(); } }
   else if(k==='ruleImp'){ Data.saveSettings({rule:Object.assign(Data.settings().rule,{improving:e.target.checked})}); }
   else if(k==='rule'){ const v=parseFloat(e.target.value); if(!(v>0)) return; Data.saveSettings({rule:Object.assign(Data.settings().rule,{[e.target.dataset.k]:v})}); }
@@ -1454,6 +1555,8 @@ document.addEventListener('input', e=>{
   const k=e.target.dataset.ch;
   if(k==='note') st.note=e.target.value;
   else if(k==='dlgnote') dlg.note=e.target.value;
+  else if(k==='vq'){ st.vq=e.target.value; const l=$('#vlist'); if(l) l.innerHTML=vaultList(); }
+  else if(k==='cmtext'){ cm.text=e.target.value; const b=$('[data-act=cmsave]'); if(b) b.disabled=!cm.text.trim(); }
   else if(k==='dreqnote') dreq.note=e.target.value;
   else if(k==='cvnote') convo.note=e.target.value;
   else if(k==='ocnote'){ oc.note=e.target.value; const b=$('[data-act=ocsave]'); if(b) b.disabled=!(oc.done.length||oc.note.trim()||oc.fups.length); }

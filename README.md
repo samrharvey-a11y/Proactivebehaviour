@@ -34,5 +34,6 @@ instead of the browser.
 - **Student panel** opens with what's been done: actions logged, follow-ups asked for (open, late, done) and concerns.
 - **Teacher page**: Asked of you sits at the top as cards. Recently logged is ordered by when it was logged. The note box is always open. Drop-in requests can name students (selected students are added automatically).
 - **Tutor view**: cards clear once a conversation is logged or a concern is passed to the Learning Leader (that counts as the conversation); finished ones are under "Done this week". Undo on the message.
+- **Student vault** (LL, HoD for students taught in their department, SLT): search a student, then one timeline of incidents (removed/patrol), actions, requests and their replies, form time, concerns, drop-ins and comments, filterable. Comment on any entry or the whole file; Send a request to any member of staff.
 - **Design rule (Sam)**: no explanatory text on pages. If a screen needs instructions, the design needs fixing.
 - Attendance and patrol are handled by other teams and are out of scope.
