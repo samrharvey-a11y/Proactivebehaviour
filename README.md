@@ -30,4 +30,6 @@ instead of the browser.
 - **Recording a visit**: from Requests (or Record a drop-in visit on a class) senior staff tick what was done, add a note and add follow-ups for named students in one pop-up. Follow-ups land in the teacher's Asked of you list.
 - **Register reminder**: puts an "Update lesson codes on your registers" task in the teacher's Asked of you list and shows as Reminded, then Updated once they tick it off.
 - **Class cards**: Counts (bars per code) or Summary (warnings per lesson, change, 5s per lesson, one stacked bar, 6-week line).
+- **SLT**: Overview tab first (headline numbers, by year and by department, classes getting worse fastest, students rising most). **Staff actions** replaces Tutor lists for SLT: tutors' conversations done this week, Learning Leaders and Heads of department (drop-ins answered and recorded, tutor lists approved, concerns waiting, actions logged) and everyone's overdue follow-ups, furthest behind first.
+- **Student panel** opens with what's been done: actions logged, follow-ups asked for (open, late, done) and concerns.
 - Attendance and patrol are handled by other teams and are out of scope.
