@@ -25,6 +25,9 @@ instead of the browser.
 - **Class trend** = slope of warnings per lesson over 6 weeks, so one bad week doesn't flag a class.
 - **Registers not changed** = share of lessons where every student stayed on 4.
 - **Tutor list** = by default students with 6 or more warnings last week, up by 3 or more (and doubled) on the 2 weeks before, or improving (down by 3 or more and halved). Admins change the codes and numbers in **Settings**; lists still waiting for approval update straight away. The Learning Leader approves each week's list before tutors see it.
-- **Settings** (admins only; tick **Admin** in the demo bar to try it): praise and sanction buttons, follow-up outcome buttons, form-time topic and outcome options, tutor list rule, admins.
+- **Settings** (admins only; tick **Admin** in the demo bar to try it): praise and sanction buttons, follow-up outcome buttons, senior staff "What was done?" buttons, default follow-up due date (4 working days), form-time topic and outcome options, tutor list rule, admins.
 - **Drop-ins**: a teacher asks the Learning Leader or Head of Department if they're free that period, otherwise "anyone available", which any senior member of staff (LL, HoD, SLT) can pick up from Requests or Classes now.
+- **Recording a visit**: from Requests (or Record a drop-in visit on a class) senior staff tick what was done, add a note and add follow-ups for named students in one pop-up. Follow-ups land in the teacher's Asked of you list.
+- **Register reminder**: puts an "Update lesson codes on your registers" task in the teacher's Asked of you list and shows as Reminded, then Updated once they tick it off.
+- **Class cards**: Counts (bars per code) or Summary (warnings per lesson, change, 5s per lesson, one stacked bar, 6-week line).
 - Attendance and patrol are handled by other teams and are out of scope.
