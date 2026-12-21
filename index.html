@@ -411,7 +411,7 @@ const Data = (() => {
 
   const forms = {}; (D.forms||[]).forEach(f=>forms[f.form]={form:f.form,year:+f.year,tutor:f.tutor_id,room:f.room});
   const formMembers = {}; Object.values(students).forEach(x=>(formMembers[x.form]=formMembers[x.form]||[]).push(x.id));
-  const baseActions = D.actions.map(a=>({id:a[0],d:a[1],period:a[2],student:a[3]?sid(a[3]):null,cls:a[4]?cid(a[4]):null,staff:a[5],action:a[6],note:a[7]}));
+  const baseActions = D.actions.map(a=>({id:a[0],d:a[1],period:a[2],student:a[3]?sid(a[3]):null,cls:a[4]?cid(a[4]):null,staff:a[5],action:a[6]==='Referred to Learning Leader'?'Raised with Learning Leader':a[6],note:a[7]}));
   const dayOf = iso=>dates.indexOf(iso);
 
   const api = {
@@ -1499,7 +1499,7 @@ function viewInbox(){
   const reqs = Data.dropins().filter(r=>r.to_staff_id===st.who).sort((a,b)=>b.requested.localeCompare(a.requested));
   const sent = Data.delegations().filter(d=>d.from_staff_id===st.who).sort((a,b)=>b.created.localeCompare(a.created));
   const refs = st.role==='hod'?Data.concerns().filter(c=>c.to===st.who).map(c=>({id:c.id,student:c.student_id,staff:c.from,cls:c.cls||null,date:c.date,note:c.note,status:c.status,form:false})).sort((a,b)=>(a.status==='dealt')-(b.status==='dealt')||b.date.localeCompare(a.date))
-    : st.role==='ll'?Data.actions().filter(a=>a.action==='Referred to Learning Leader'&&a.student&&Data.student(a.student).year===me().year)
+    : st.role==='ll'?Data.actions().filter(a=>a.action==='Raised with Learning Leader'&&a.student&&Data.student(a.student).year===me().year)
     .map(a=>({id:a.id,student:a.student,staff:a.staff,cls:a.cls,date:Data.dates[a.d]||'',note:a.note,status:Data.status(a.id)||(a.d<25?'dealt':'new')}))
     .concat(Data.concerns().filter(c=>c.to?c.to===st.who:Data.student(c.student_id).year===me().year).map(c=>({id:c.id,student:c.student_id,staff:c.from,cls:c.cls||null,date:c.date,note:c.note,status:c.status,form:c.source!=='Lesson'})))
     .sort((a,b)=>(a.status==='dealt')-(b.status==='dealt')||b.date.localeCompare(a.date)).slice(0,25):[];
@@ -1513,10 +1513,10 @@ function viewInbox(){
     ${r.status==='accepted'?`<button class="btn small primary" data-act="ocopen" data-k="dropin" data-id="${r.request_id}" data-c="${r.class_id}">Record visit and follow-ups</button>`:''}
     ${C?`<button class="btn small ghost" data-act="openclass" data-c="${C.id}">Open class</button>`:''}</div></div>`;};
   const refCard = a=>`<div class="task ${a.status==='dealt'?'done':''}" style="border-left-color:${a.form?'var(--red)':'var(--gold)'}"><div class="row"><b style="cursor:pointer" data-act="openstu" data-s="${a.student}">${esc(sname(a.student))}</b>
-     <span class="pill ${a.form?'red':'gold'}">${a.form?'Tutor concern':'Teacher referral'}</span><span class="sp"></span>${a.status==='dealt'?'<span class="pill ok">✓ Dealt with</span>':''}</div>
+     <span class="pill ${a.form?'red':'gold'}">${a.form?'Tutor concern':'Teacher concern'}</span><span class="sp"></span>${a.status==='dealt'?'<span class="pill ok">✓ Dealt with</span>':''}</div>
      <div class="m">${esc(tname(a.staff))} · ${esc(a.cls?Data.cls(a.cls).code:a.form?'tutor '+Data.student(a.student).form:'')} · ${esc(fmtDate(a.date))}${a.note?' · “'+esc(a.note)+'”':''}</div>
      ${Data.outcome(a.id)?`<div class="m" style="color:var(--ok)">✓ ${esc(Data.outcome(a.id))}</div>`:''}
-     ${a.status==='dealt'?'':`<div class="row">${(x=>x?`<span class="pill ok">In plan ${esc(fmtDate(x.date)+' '+x.p)}</span>`:`<button class="btn small primary" data-act="refplan" data-id="${a.id}" data-s="${a.student}" data-why="${esc((a.form?'Tutor concern':'Referral')+(a.note?': '+a.note:''))}">Add to plan</button>`)(inPlanRef(a.id))}<button class="btn small" data-act="ocopen" data-k="ref" data-id="${a.id}" data-s="${a.student}" data-sub="${esc((a.form?'Tutor concern from ':'Referral from ')+tname(a.staff)+(a.note?': '+a.note:''))}">Record what was done</button><button class="btn small ghost" data-act="openstu" data-s="${a.student}">Open student</button></div>`}</div>`;
+     ${a.status==='dealt'?'':`<div class="row">${(x=>x?`<span class="pill ok">In plan ${esc(fmtDate(x.date)+' '+x.p)}</span>`:`<button class="btn small primary" data-act="refplan" data-id="${a.id}" data-s="${a.student}" data-why="${esc((a.form?'Tutor concern':'Teacher concern')+(a.note?': '+a.note:''))}">Add to plan</button>`)(inPlanRef(a.id))}<button class="btn small" data-act="ocopen" data-k="ref" data-id="${a.id}" data-s="${a.student}" data-sub="${esc((a.form?'Tutor concern from ':'Teacher concern from ')+tname(a.staff)+(a.note?': '+a.note:''))}">Record what was done</button><button class="btn small ghost" data-act="openstu" data-s="${a.student}">Open student</button></div>`}</div>`;
   return `<div class="pagehead"><div><div class="eyebrow">${esc(scopeLabel())}</div><h1>Plan</h1></div></div>
   ${waiting.length?`<div class="panel" style="border-color:#ead690"><div class="ph"><h2>Drop-ins waiting for you</h2><span class="count gold">${waiting.length}</span></div><div class="askgrid">${waiting.map(reqCard).join('')}</div></div>`:''}
   ${planSection()}
@@ -1528,7 +1528,7 @@ function viewInbox(){
       <div class="m">${esc(tname(r.from_staff_id))}: “${esc(r.reason)}”</div>${dStu(r).length?`<div class="m" style="color:var(--ink)"><b>${esc(dStuTxt(r))}</b></div>`:''}
       <div class="row"><button class="btn small primary" data-act="reqplan" data-id="${r.request_id}">Pick up and add to plan</button><button class="btn small" data-act="pickup" data-id="${r.request_id}">I'll pick this up</button>${busy?`<span class="muted" style="font-size:12.5px">⚠ You're teaching ${esc(Data.cls(busy.cls).code)} then</span>`:'<span style="font-size:12.5px;color:var(--ok)">You\'re free then</span>'}</div></div>`;}).join('')}</div>`; })()}
   ${later.length||!waiting.length?`<div class="panel"><div class="ph"><h2>Drop-in requests to you</h2></div>${later.length?later.slice(0,12).map(reqCard).join(''):'<div class="empty">No drop-in requests.</div>'}</div>`:''}
-  ${refs.length?`<div class="panel"><div class="ph"><h2>Concerns and referrals</h2>${newRefs?`<span class="count">${newRefs}</span>`:''}<span class="sp"></span>${refs.filter(a=>a.status!=='dealt'&&!inPlanRef(a.id)).length>1?`<button class="btn small primary" data-act="refplanall">Add all to plan</button>`:''}</div>
+  ${refs.length?`<div class="panel"><div class="ph"><h2>Concerns</h2>${newRefs?`<span class="count">${newRefs}</span>`:''}<span class="sp"></span>${refs.filter(a=>a.status!=='dealt'&&!inPlanRef(a.id)).length>1?`<button class="btn small primary" data-act="refplanall">Add all to plan</button>`:''}</div>
    ${refs.filter(a=>a.status!=='dealt').map(refCard).join('')||'<div class="empty">✓ All dealt with</div>'}
    ${refs.some(a=>a.status==='dealt')?`<details style="margin-top:6px"><summary class="muted" style="cursor:pointer;font-size:13px">Dealt with (${refs.filter(a=>a.status==='dealt').length})</summary>${refs.filter(a=>a.status==='dealt').map(refCard).join('')}</details>`:''}</div>`:''}
   </div>
