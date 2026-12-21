@@ -22,7 +22,12 @@ const TZ = 'Europe/London';
 const IMPORT_TIME = '22:00';            // nightly import (the flow runs at 21:30)
 const TODAY_FROM = '09:00', TODAY_TO = '16:45';   // when the daytime check looks for new codes
 const KEEP_FILES_DAYS = 14;             // older import files go to the Drive bin
-const MIN_CODES_SHARE = 0.6;            // reject a night with under 60% of last night's codes
+const CATCH_UP = [['05:30', '08:45'], ['21:35', '23:50']];   // when a file that came late is picked up
+const IMPORT_TRIES = 3;                 // a file that keeps failing isn't tried again after this many goes
+const MIN_CODES_SHARE = 0.6;            // reject a night with under 60% of last night's codes for each school day
+const WEEKS_KEPT = 8;                   // school weeks of codes kept one by one; older weeks become weekly counts
+const ARCHIVE_DAYS = 60;                // finished records older than this move to the Archive tab
+const BACKUPS_KEPT = 8, BACKUP_EVERY_DAYS = 7;
 const DOUBLE_PAIRS = [['P2', 'P3'], ['P4', 'P5']];
 const PERIODS = ['P1', 'P2', 'P3', 'P4', 'P5'];
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
@@ -32,7 +37,8 @@ const DEFAULT_HOLIDAYS = [
   { from: '2027-01-04', to: '2027-01-04', label: 'INSET day' }, { from: '2027-02-15', to: '2027-02-19', label: 'February half term' }];
 const CODE_LIST = ['6', '5', '4', '3', '2', '1', '0', 'L', 'N'];
 
-/* What the app shows for each code and period. Same as the mock-up's meta.json. */
+/* What the app shows for each code and period. Same as the mock-up's meta.json.
+   Lesson times are changed in Settings → Term dates; these are the starting ones. */
 const META = {
   periods: [
     { period: 'Form', start: '08:50', end: '09:15', taught: false },
@@ -88,6 +94,10 @@ const YEARS_IN_APP = [7, 8, 9, 10, 11];               // sixth form classes in t
 const SUBJECTS = { En: 'English', Ma: 'Maths', Sc: 'Science', Bi: 'Biology', Ch: 'Chemistry', Ph: 'Physics', Hi: 'History', Gg: 'Geography',
   Mf: 'French', Fr: 'French', Sp: 'Spanish', Mu: 'Music', Dr: 'Drama', Ar: 'Art', Dt: 'Design and Technology', Pe: 'PE', Cp: 'Computing',
   Rs: 'Religious Studies', Re: 'Religious Education', Pr: 'PSHE', Bs: 'Business', Cl: 'Childcare', Co: 'Computer Science', Fd: 'Food' };
+/* Optional nightly file behaviour-classlists-<stamp>.csv: who is in each class. It replaces the student timetable. */
+const CLASSLIST_COLS = { class_id: CLASS_COL, student_id: ID_COL };
 const HISTORY_COLS = { week_start: /^(weekstart|week|weekbeginning)$/, student_id: /^(studentid|pupilid|adno|id)$/,
   class_id: /^(classid|class|classcode|group)$/, code: /^(code|mark|lessoncode)$/, count: /^(count|n|total)$/ };
 const WEEKLY_HEAD = ['week_start', 'student_id', 'class_id', 'code', 'count'];
+/* Removals, patrol calls and skipped lessons kept with their date for the whole year, for the student vault. */
+const INCIDENT_HEAD = ['date', 'period', 'class_id', 'student_id', 'code'], INCIDENT_CODES = ['1', '0', 'N'];

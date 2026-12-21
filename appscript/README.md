@@ -10,11 +10,12 @@ Synergy reports, exported when they change ─▶ whole-school timetable, studen
         │  Power Automate: Run a query → Create CSV table → Google Drive Create file
         ▼
 Google Drive folder "Behaviour import" (private)   behaviour-<table>-<stamp>.csv + behaviour-manifest-<stamp>.csv
-        │  Apps Script timers: 22:00 nightly, every 15 min in the day, 06:00 rebuild
+        │  Apps Script timers: 22:00 nightly, every 15 min (day and late files), 06:00 rebuild
         ▼
 Google Sheet "Behaviour app data (private)"  ──▶  web app (staff sign in automatically)
    Codes, Lessons, WeeklyCounts, Students, Staff, Classes, ClassStudents, Timetable, Forms,
-   Store (everything staff log), Contacts, IdMap
+   Store (everything staff log), Incidents (removals, patrol and skipped lessons, kept all year),
+   Archive (finished records over 60 days old), Contacts, IdMap
 ```
 
 ## Files
@@ -31,21 +32,33 @@ Google Sheet "Behaviour app data (private)"  ──▶  web app (staff sign in a
 | `Index.html` | The mock-up page. Made by `python3 tools/build_appscript.py`; don't edit it by hand |
 | `appsscript.json` | Time zone and web app settings |
 
-`tools/appscript_test.js` runs all of this in Node against the dummy data (`node tools/appscript_test.js`), with stand-ins for Google's services. It plays a first import, the history file, a normal night, a repeated night, a cut-short file and a week being frozen, and checks sign-in and permissions.
+### Tests
+
+All run in Node with dummy data and stand-ins for Google's services. The page tests also need Playwright.
+
+| Command | What it checks |
+|---|---|
+| `node tools/appscript_test.js` | Imports (first, normal, repeated, cut short, late), sign-in, permissions, who sees what |
+| `node tools/appscript_year_test.js` | A dummy school year through real dates: Christmas, half term, the weeks after a holiday, the new year |
+| `node tools/pages_test.js` | Every role, tab, Settings section and pop-up on PC, tablet and phone |
+| `node tools/live_pages_test.js` | The live pages in a browser, talking to the real server code |
 
 ## What changed from the mock-up
 
 - **Who can open it**: the web app is deployed for Rainford accounts only, and the server then sends nothing (no data, not even the app) unless the email is a `@rainford.org.uk` account **and** belongs to someone on the staff list (emails matched from the staff emails file, or set by an admin in Settings → Staff). Student accounts (`R<number>@rainford.org.uk`) always get a "Staff only" page, even if someone adds one to the staff list by mistake. Shared mailboxes aren't on the staff list, so they get "not set up". Every server call (saving, the minute-by-minute check, imports, contacts) checks the same thing.
 - **Who sees what** (`Scope.gs`): teachers get the students they teach; tutors their forms; Learning Leaders their year; Heads of department the students in their department's classes; SLT and admins everything. Leaders also get classes with an open drop-in request they could pick up. Shared records (actions, follow-ups, concerns, comments, drop-ins, tutor notes) only go to people who can see that student or are named on the record. Plans and dismissed suggestions are personal. A student named on a record you can see comes with their name and form only, never codes, SEN or PP. Contacts go to Learning Leaders (their year), SLT and admins. In the dummy data a teacher's page data is about 140 KB instead of 930 KB.
 - **Who you are**: the app matches the email to the staff list. First visit shows the "What do you do?" screen. Learning Leaders and SLT are set by an admin in Settings → People.
+- **Roles staff pick themselves** (Tutor of a form, Head of department) wait for an admin: Settings → People → **Roles to approve**. A tutor whose code is already on the form in Synergy, and anyone an admin sets, needs no approval. Until then they see what a teacher sees.
+- **Comments** can be marked confidential: only the writer, the student's Learning Leader and SLT get them. Notes about a member of staff go only to the people they concern.
 - **What staff log** (actions, follow-ups, drop-ins, plans, comments, concerns, tutor conversations, roles, Settings) is saved to the Store tab instead of the browser. Each save sends only what changed; other people's changes reach open pages within a minute. "Seen" marks on the bell are per person.
-- **Permissions on the server**: only admins can change Settings or upload contacts; people can only change their own roles; set-up and import functions only run for the owning account.
+- **Permissions on the server**: only admins can change Settings or upload contacts; people can only change their own roles, and only edit records they made, were sent or lead on; set-up and import functions only run for the owning account.
 - **Contacts** go only to Learning Leaders, SLT and admins.
 - **Now** is the real day and period. The period moves on by itself unless you picked one.
 - **Tutor lists**: once a Learning Leader approves a week, that list is kept as approved, so it doesn't change when the next week's codes arrive.
 - **Settings → Data import** (admins): folder, last import, row counts, errors, Test connection, Import now, timers on/off. **Timetables and staff**: which file is in use for each export, **Upload a file**, **Check for changes** (a plain-English preview: new and gone staff, email changes, new and gone classes, teacher changes, class list changes, anything that didn't match) and **Apply**. Nothing changes until Apply; a file that isn't one of the four exports is refused with the headings it needs.
 - **Settings → Staff** (admins, also in the mock-up): every member of staff with code, name, department and email; filters for No email, Added and Removed; **Add staff**, **Edit** (title, names, email, department) and remove/restore. These changes sit on top of the imported list, so they survive the next staff list and take effect for sign-in straight away.
-- **Settings → New school year**: the September routine as a tick list, each step with a button to the right Settings page.
+- **Backups** (Settings → Data import): the data sheet is copied every week into **Behaviour app backups (private)** and the last 8 are kept. **Back up now** makes one straight away. **Second owner** gives one colleague access to the sheet, the backups and the import folder.
+- **Settings → New school year**: **Start new year** and the September routine as a tick list, each step with a button to the right Settings page.
 - **Years 7 to 11 only** (`YEARS_IN_APP` in `Config.gs`): sixth formers, their codes and their classes are left out at import.
 - A yellow line at the top appears only if the last import failed or is out of date, or a save hasn't gone through.
 - The demo bar, Reset demo and Tablet view don't appear in the live app.
@@ -125,6 +138,22 @@ in
 ```
 SEND codes E and K count as SEN; blank, (N) and M don't. PP is Y or blank. With the admission number in this table, an **Adno** column in the student timetable export matches every student exactly.
 
+**ClassLists** (optional: who is in each class, sent every night, so a student who moves set shows up without a new student timetable):
+```
+let
+    Since = Date.AddDays(Date.From(DateTime.LocalNow()), -20),
+    Recent = Table.SelectRows(Attendance, each Date.From([Date]) >= Since and [Class] <> null),
+    Kept = Table.SelectColumns(Recent, {"StudentId", "Date", "Class"}),
+    Typed = Table.TransformColumns(Kept, {{"StudentId", each Text.From(_), type text}, {"Date", each Date.From(_), type date}, {"Class", each Text.From(_), type text}}),
+    Newest = Table.Group(Typed, {"Class"}, {{"last", each List.Max([Date]), type date}}),
+    Joined = Table.ExpandTableColumn(Table.NestedJoin(Typed, {"Class"}, Newest, {"Class"}, "n", JoinKind.Inner), "n", {"last"}),
+    LastWeek = Table.SelectRows(Joined, each [Date] > Date.AddDays([last], -7)),
+    ClassLists = Table.RenameColumns(Table.Distinct(Table.SelectColumns(LastWeek, {"Class", "StudentId"})), {{"Class", "class"}, {"StudentId", "id"}})
+in
+    ClassLists
+```
+It takes everyone on the class's register in its latest week, absent or not. To send it, add it to the flow in Part 3, step 5, as `behaviour-classlists-<stamp>.csv`. When it's there, the app uses it instead of the student timetable. This block hasn't been run against Synergy yet: check the row count looks right with **Test connection** first.
+
 5. **Create a semantic model only**, name **Behaviour**, in the Attendance workspace. Then the model's **⋯ → Settings**: Data source credentials (the Basic connection) and **Scheduled refresh** daily at **20:30**. You need Build permission for Power Automate. To change a query later: open the model → **Open data model** → **Transform data**.
 6. **If the web editor refuses**: workspace **New → Dataflow (Gen1) → Add new tables → OData**, same steps and blocks (on Pro, the helper queries must have load off, or they count as Premium-only computed tables), save as **Behaviour data**, refresh 20:00. Then **Create → Get data → Dataflows**, pick Codes, Lessons and Students → **Create a semantic model only** named **Behaviour**, refresh 20:30.
 7. **Optional, codes after each period**: a second model **Behaviour today** made the same way, with BehaviourBase's `Recent` line changed to `each Date.From([Date]) = Date.From(DateTime.LocalNow())` and no Students. No scheduled refresh: the daytime flow refreshes it (Part 3, step 9).
@@ -191,11 +220,12 @@ Forms and tutors come from the reg group: `7ABB/MRM` is tutored by ABB and MRM, 
 8. (Go-live) Run the history flow, then **runImportHistory**.
 9. **Deploy → New deployment → Web app**. Execute as **Me**; Who has access **Anyone within Rainford High**. Copy the web app link.
 10. Open the link. You'll see "What do you do?" first. Then **Settings**:
-    - **Term dates**: this year's holidays and INSET days (imports, due dates and the weeks the app compares all use them).
+    - **Term dates**: this year's holidays and INSET days, and the times of the school day (imports, due dates and the weeks the app compares all use them).
     - **Staff**: anyone under **No email** (the few whose address didn't match), new starters, leavers.
-    - **People**: a Learning Leader for each year, SLT, Heads of department, admins.
+    - **People**: a Learning Leader for each year, SLT, Heads of department, admins. **Roles to approve** lists roles staff picked themselves.
     - **Departments**, Lessons, Follow-ups, Form time and Rules as you want them.
     - **Contacts**: upload the student and parent contacts CSV.
+    - **Data import → Backups**: choose a second owner. The script itself is shared by hand: in the Apps Script editor, **Share** → add the same person as Editor.
 11. Run **turnTimersOn** (or Settings → Data import → Turn timers on). That sets the nightly import at 22:00, the daytime check every 15 minutes, and a 06:00 rebuild so the week moves on.
 12. Pilot with a handful of staff (one Learning Leader, one Head of Department, a few teachers and tutors) for a week before sharing the link with everyone.
 
@@ -212,6 +242,11 @@ Forms and tutors come from the reg group: `7ABB/MRM` is tutored by ABB and MRM, 
 | Subjects and departments | Settings → Departments |
 | Contacts | Settings → Contacts → Import contacts |
 | Holidays and INSET days | Settings → Term dates |
+| Times of the school day | Settings → Term dates |
+| A role someone picked | Settings → People → Roles to approve |
+| Places | Settings → Lessons |
+| Report types and targets, support types | Settings → Follow-ups |
+| A copy of the data | Settings → Data import → Back up now |
 | Codes, lists, thresholds, tutor rule | Settings → Lessons, Follow-ups, Form time, Rules |
 
 If a file's headings are wrong the app says which headings it needs and which it found, and changes nothing.
@@ -219,6 +254,8 @@ If a file's headings are wrong the app says which headings it needs and which it
 ## New school year (September)
 
 The same list is in the app under **Settings → New school year**, with a button to each page and ticks you can clear for next year.
+
+Press **Start new year** first. It saves a full copy of last year in the backups folder, then clears the codes, lesson counts and everyone's roles. Logged records move to the archive, so each student's history stays in the vault. Settings stay.
 
 1. **Term dates**: add the new year's holidays and INSET days.
 2. **Whole-school timetable**: upload, Check, Apply.
@@ -236,11 +273,14 @@ Nothing in Power BI, Power Automate or Apps Script needs changing for a new year
 ## Each night (what the import does)
 1. Finds the newest set (by the stamp in the file names) that has a manifest. Skips it if it was already imported.
 2. Reads each file, strips the byte order mark and the `Table[ ]` headings, finds columns by heading, tidies dates, periods, days, years and codes.
-3. Stops and keeps yesterday's data if: a file is missing, a row count doesn't match the manifest, a code isn't 6, 5, 4, 3, 2, 1, 0, L or N, or there are under 60% of last night's codes (Import now accepts it anyway).
-4. Freezes any week whose Monday has left the window into weekly counts, from the codes as they were before tonight, merging doubles first.
+3. Stops and keeps yesterday's data if: a file is missing, a row count doesn't match the manifest, there are under 60% of the usual codes for each school day, or the newest codes are older than the ones already in the app (Import now accepts the last two anyway).
+4. Keeps codes one by one for the last 8 school weeks (holidays don't count), using the earlier nights for days the file no longer covers. Older weeks become weekly counts, merging doubles first, and removals, patrol calls and skipped lessons keep their dates in Incidents.
 5. Replaces the students (Years 7 to 11), then rebuilds the timetable, classes, class lists, staff and forms from the newest exports in the folder (keeping the last of any that's missing).
-6. Replaces the 3-week codes, and adds tonight's lessons (counted from the codes and timetable if there's no Lessons file) to the year's lessons.
+6. Replaces the codes from the file's first day on, and adds tonight's lessons (counted from the codes and timetable if there's no Lessons file) to the year's lessons.
 7. Tidies nightly files over 14 days old into the Drive bin, records the time and row counts, and rebuilds the page data.
+8. If the files come late, the 15-minute timer picks them up that evening or before school (05:30 to 08:45). A set that fails three times isn't tried again until a new one arrives.
+9. Once a week, copies the data sheet to the backups folder.
+
 Errors show in Settings → Data import and as a yellow line for everyone.
 
 ## Speed
@@ -252,7 +292,7 @@ Errors show in Settings → Data import and as a yellow line for everyone.
 
 ## Things to know
 - A Head of a core subject (Maths, English, Science) covers nearly every student, and gets their codes in other subjects too, so "Same in other lessons" works.
-- Staff who change roles at first sign-in aren't checked by an admin yet (still an open question).
+- How long to keep records, backups and the archive is the school's decision; nothing in Archive or an end-of-year copy is deleted by the app.
 - CSV downloads (parent mail merge, student file export) run inside Google's sandboxed frame: test them in the pilot.
 - Students who leave drop out of the data the night after Synergy drops them.
 - Size: a year of WeeklyCounts is about 130,000 rows and Lessons about 47,000; one Sheet lasts several years. The page data is about 1 MB.

@@ -32,16 +32,16 @@ function bootScript_(payloadJson, staffId, email) {
   const isAdmin = admins.includes(staffId) || (settings.admins || []).includes(staffId);
   const data = JSON.parse(payloadJson);
   const store = readStoreRows_();
-  const scope = scopeFor_(staffId, isAdmin, data, settings, store);
-  const mine = store.filter(r => visible_(r, scope)).map(r => personal_(r, staffId)).filter(Boolean);
-  const trimmed = trimData_(data, scope, mine);
+  const scope = scopeFor_(staffId, isAdmin, data, settings, store), parents = parentMap_(store);
+  const mine = store.map(r => view_(r, scope, parents)).filter(Boolean).map(r => personal_(r, staffId)).filter(Boolean);
+  const trimmed = trimData_(data, scope);
   const now = whenNow_(data.meta.days);
   const live = {
     me: staffId, admin: isAdmin, admins: admins.length ? admins : [staffId],
     today: todayISO_(), day: now.day, period: now.period,
     store: mine, storeAt: Date.now(),
     contacts: scope.contacts ? readContacts_(scope) : null,
-    banner: banner_(),
+    banner: banner_(isAdmin),
     importStatus: isAdmin ? importStatus_() : null,
     staffEmails: isAdmin ? staffAll_().map(r => [r.staff_id, r.email || '', r.title || '', r.first_name || '', r.last_name || '', r.department || '']) : null
   };
@@ -51,27 +51,27 @@ function bootScript_(payloadJson, staffId, email) {
 
 /** Which day of the app's current week, and which period, it is right now. */
 function whenNow_(days) {
-  const today = todayISO_(), week = days.slice(25), hm = nowHM_();
+  const today = todayISO_(), week = days.slice(-5), hm = nowHM_();
   let i = week.indexOf(today);
   if (i < 0) {   // weekend or holiday: show the last school day of the week
     i = 4; while (i > 0 && week[i] > today) i--;
     return { day: DAYS[i], period: 'P5' };
   }
   let period = 'Form';
-  META.periods.filter(p => p.period === 'Form' || /^P\d$/.test(p.period)).forEach(p => { if (hm >= p.start) period = p.period; });
+  periods_().filter(p => p.period === 'Form' || /^P\d$/.test(p.period)).forEach(p => { if (hm >= p.start) period = p.period; });
   return { day: DAYS[i], period: period };
 }
 
-function banner_() {
-  const p = props_(), err = p.getProperty('LAST_IMPORT_ERROR');
-  if (err) return 'The last import failed, so codes may be out of date. ' + err;
-  const last = JSON.parse(p.getProperty('LAST_IMPORT') || '{}');
+/** The bar at the top of the page. Admins see why an import failed; everyone else only sees how old the codes are. */
+function banner_(admin) {
+  const p = props_(), err = p.getProperty('LAST_IMPORT_ERROR'), last = JSON.parse(p.getProperty('LAST_IMPORT') || '{}');
+  if (err && admin) return 'The last import failed, so codes may be out of date. ' + err;
   if (last.date) {
-    // stale if there's been a school day since the last import, other than today
+    // out of date if there's been a school day since the last import, other than today
     const hols = holidays_();
     let d = addDays_(last.date, 1), today = todayISO_(), missed = 0;
     while (d < today) { if (isSchoolDay_(d, hols)) missed++; d = addDays_(d, 1); }
-    if (missed) return 'Codes were last imported ' + last.at + '. The nightly import hasn\'t run since.';
+    if (missed) return 'Codes are up to ' + prettyDate_(last.date) + '.' + (admin ? ' The nightly import hasn\'t run since.' : '');
   }
   return '';
 }
@@ -124,6 +124,13 @@ function requireAdmin_() { const u = signedIn_(); if (!u.admin) throw new Error(
 
 const STORE_HEAD = ['coll', 'key', 'json', 'updated', 'by'];
 const PERSONAL = ['seen', 'planHide'];
+const ADMIN_COLLS = ['settings', 'contactsInfo', 'staffEdit', 'roleOk'];
+/* Records that belong to whoever made them, and the field that says who that is. Nobody else can change or delete them. */
+const AUTHOR = { actions: 'staff', delegations: 'from_staff_id', dropins: 'from_staff_id', concerns: 'from', convos: 'tutor_id', comments: 'staff', plan: 'owner', support: 'by', reports: 'by' };
+const LEADER_COLLS = ['shortlist', 'slsnap', 'support'];
+/* What has happened to a request or concern: one row each, keyed by the id of the record it is about. */
+const CHILD_COLLS = ['status', 'outcome', 'done', 'dealt', 'visited', 'assign'];
+const PARENT_COLLS = ['delegations', 'dropins', 'concerns', 'actions'];
 
 /** All live rows as [coll, key, json]. */
 function readStoreRows_() {
@@ -138,44 +145,86 @@ function personal_(r, me) {
 
 function holidays_() { const h = readSettings_().holidays; return Array.isArray(h) ? h : DEFAULT_HOLIDAYS; }
 
+/** Settings are one row for each setting, so two admins changing different things don't undo each other.
+    (Before January 2027 they were one row, "_": anything not changed since still comes from it.) */
 function readSettings_() {
   const c = CacheService.getScriptCache(), hit = c.get('settings');
   if (hit) return JSON.parse(hit);
-  const row = readTab_('Store').rows.find(r => r[0] === 'settings' && r[1] === '_' && r[2] !== '');
-  const s = row ? JSON.parse(row[2]) : {};
+  const rows = readTab_('Store').rows.filter(r => r[0] === 'settings' && r[2] !== ''), old = rows.find(r => r[1] === '_');
+  const s = old ? JSON.parse(old[2]) : {};
+  rows.forEach(r => { if (r[1] !== '_') try { s[r[1]] = JSON.parse(r[2]); } catch (e) {} });
   try { c.put('settings', JSON.stringify(s), 600); } catch (e) {}
   return s;
 }
 
-/** Called by the page whenever someone saves. ops = [[coll, key, json], …]. */
+/** Called by the page whenever someone saves. ops = [[coll, key, json], …]. Anything they may not change is left as it
+    was and sent back, so their page shows what is really saved. */
 function saveOps(ops) {
-  const u = signedIn_(), rejected = [], ok = [];
-  (ops || []).forEach(op => {
-    let [c, k, j] = op.map(x => x == null ? '' : String(x));
-    if (!c || !k) return;
-    if ((c === 'settings' || c === 'contactsInfo' || c === 'staffEdit') && !u.admin) { rejected.push('only admins can change Settings'); return; }
-    if (c === 'profiles' && k !== u.id && !u.admin) { rejected.push('you can only change your own roles'); return; }
-    if (j.length > 49000) { rejected.push(c + ' record too big to save'); return; }
-    if (PERSONAL.includes(c)) k = u.id + '|' + k;
-    ok.push([c, k, j]);
+  const u = signedIn_(), rejected = [], ok = [], back = [], no = (op, why) => { rejected.push(why); back.push([op[0], op[1]]); };
+  ops = (ops || []).map(op => op.map(x => x == null ? '' : String(x))).filter(op => op[0] && op[1]);
+  if (!ops.length) return { saved: 0, rejected: [], back: [] };
+  const own = ops.every(op => PERSONAL.includes(op[0]) || op[0] === 'plan' || ADMIN_COLLS.includes(op[0]) || op[0] === 'profiles');
+  const scope = own ? null : cachedScope_(u);
+  withLock_(() => {
+    const idx = storeIndex_(), batch = {}; ops.forEach(op => { if (op[2] !== '') batch[op[0] + '\u0001' + op[1]] = op[2]; });
+    const saved = (c, k) => { const i = idx.at[c + '\u0001' + k]; return i == null ? '' : idx.json(i); };
+    const parentOf = k => { for (const c of PARENT_COLLS) { const j = saved(c, k) || batch[c + '\u0001' + k]; if (j) return [c, JSON.parse(j)]; } return null; };
+    ops.forEach(op => {
+      let [c, k, j] = op;
+      if (j.length > 49000) return no(op, 'that record is too big to save');
+      if (PERSONAL.includes(c)) { ok.push([c, u.id + '|' + k, j]); return; }
+      if (ADMIN_COLLS.includes(c)) { if (u.admin) ok.push(op); else no(op, 'only admins can change Settings'); return; }
+      if (c === 'profiles') { if (k === u.id || u.admin) ok.push(op); else no(op, 'you can only change your own roles'); return; }
+      if (LEADER_COLLS.includes(c) && !(u.admin || scope && (scope.all || scope.leader))) return no(op, 'only Learning Leaders, heads of department and SLT can change that');
+      if (c === 'shortlist' || c === 'slsnap') { ok.push(op); return; }
+      if (AUTHOR[c]) {
+        const was = saved(c, k), f = AUTHOR[c], by = x => { try { return JSON.parse(x)[f] || ''; } catch (e) { return ''; } };
+        const boss = u.admin || c === 'reports' && scope && (scope.all || scope.leader);   // any leader can end or extend a report
+        if (was && by(was) !== u.id && !boss) return no(op, 'that was logged by someone else');
+        if (!was && j !== '' && by(j) !== u.id) return no(op, 'that was logged by someone else');
+        if (was && j !== '' && by(j) !== by(was)) return no(op, 'that was logged by someone else');
+        ok.push(op); return;
+      }
+      if (CHILD_COLLS.includes(c)) {
+        const lead = u.admin || scope && (scope.all || scope.leader), P = /^(AUTO-|LS|SEED-|sent\|)/.test(k) ? null : parentOf(k);
+        if (!P) { if (lead || (j === '' && saved(c, k) === '')) ok.push(op); else no(op, 'only Learning Leaders, heads of department and SLT can change that'); return; }
+        const [pc, o] = P, taken = saved('assign', k), who = taken ? JSON.parse(taken) : '';
+        if (c === 'assign' && j !== '' && who && JSON.parse(j) !== who) return no(op, (staffName_(who) || who) + ' has already picked that up');
+        const party = who === u.id || [AUTHOR[pc], 'to', 'to_staff_id'].some(f => o[f] === u.id);
+        if (!party && !lead) return no(op, 'that isn\'t yours to change');
+        ok.push([c, k, j, pc, JSON.stringify(o)]); return;
+      }
+      no(op, 'the app doesn\'t keep “' + c + '” records');
+    });
+    // a refused pick-up takes its "accepted" with it
+    back.filter(b => b[0] === 'assign').forEach(b => { const i = ok.findIndex(o => o[0] === 'status' && o[1] === b[1]); if (i >= 0) { ok.splice(i, 1); back.push(['status', b[1]]); } });
+    if (ok.length) writeStore_(ok, u.id, idx);
+    back.forEach(b => b[2] = saved(b[0], b[1]));
   });
-  if (ok.length) withLock_(() => writeStore_(ok, u.id));
-  if (ok.some(o => o[0] === 'settings' || o[0] === 'profiles')) { CacheService.getScriptCache().remove('settings'); dropScopes_(); }
-  if (ok.some(o => o[0] === 'staffEdit')) { CacheService.getScriptCache().remove('staffEmails'); try { buildPayload_(); } catch (e) { console.warn(e); } }
-  return { saved: ok.length, rejected: rejected };
+  if (ok.some(o => o[0] === 'settings' || o[0] === 'profiles' || o[0] === 'roleOk')) { CacheService.getScriptCache().remove('settings'); dropScopes_(); }
+  if (ok.some(o => o[0] === 'staffEdit')) CacheService.getScriptCache().remove('staffEmails');
+  if (ok.some(o => o[0] === 'staffEdit' || o[0] === 'settings' && ['holidays', 'periodTimes'].includes(o[1]))) { try { buildPayload_(); } catch (e) { console.warn(e); } }
+  return { saved: ok.length, rejected: rejected, back: back };
+}
+function staffName_(id) { const s = staffAll_().find(x => x.staff_id === id); return s ? [s.title || s.first_name, s.last_name].filter(Boolean).join(' ') : ''; }
+
+/** Where each record is in the Store tab (only the coll and key columns are read), and a way to read one record's json. */
+function storeIndex_() {
+  const sh = tab_('Store', STORE_HEAD), n = sh.getLastRow() - 1, at = {};
+  if (n > 0) sh.getRange(2, 1, n, 2).getValues().forEach((r, i) => at[String(r[0]) + '\u0001' + String(r[1])] = i);
+  return { sh: sh, n: Math.max(0, n), at: at, json: i => i >= n ? '' : String(sh.getRange(i + 2, 3, 1, 1).getValues()[0][0]) };
 }
 
-/** Writes in one go: reads only the coll and key columns, updates changed rows, appends new ones.
-    Also keeps the last 15 minutes of changes in the cache, so the pages' minute-by-minute check
-    doesn't have to read the sheet. */
-function writeStore_(ops, by) {
-  const sh = tab_('Store', STORE_HEAD), n = sh.getLastRow() - 1, now = Date.now();
-  const keys = n > 0 ? sh.getRange(2, 1, n, 2).getValues().map(r => [String(r[0]), String(r[1])]) : [];
-  const at = {}; keys.forEach((r, i) => at[r[0] + '\u0001' + r[1]] = i);
-  const add = [], upd = [];
+/** Writes in one go: updates changed rows, appends new ones. When a batch holds the same record twice (logged, then
+    changed or undone before it was sent) the last one wins. Also keeps the last 15 minutes of changes in the cache, so
+    the pages' minute-by-minute check doesn't have to read the sheet. */
+function writeStore_(ops, by, idx) {
+  const now = Date.now(), lastOf = {}; ops.forEach(o => lastOf[o[0] + '\u0001' + o[1]] = o);
+  ops = Object.keys(lastOf).map(k => lastOf[k]); idx = idx || storeIndex_();
+  const sh = idx.sh, n = idx.n, add = [], upd = [];
   ops.forEach(([c, k, j]) => {
-    const key = c + '\u0001' + k, i = at[key];
-    if (i == null) { if (j !== '') { at[key] = n + add.length; add.push([c, k, j, now, by]); } }
+    const i = idx.at[c + '\u0001' + k];
+    if (i == null) { if (j !== '') add.push([c, k, j, now, by]); }
     else upd.push([i, [j, now, by]]);
   });
   if (upd.length) {
@@ -191,12 +240,13 @@ function writeStore_(ops, by) {
   recentAdd_(ops, now);
 }
 
-/* The recent-changes list in the cache: {from: ms, rows: [[coll, key, json, ms]]}. */
+/* The recent-changes list in the cache: {from: ms, rows: [[coll, key, json, ms, parent coll, parent json]]}. The parent
+   is the request or concern a status or reply is about, which decides who may see it. */
 function recentAdd_(ops, now) {
   const c = CacheService.getScriptCache();
   let r = null; try { r = JSON.parse(c.get('recent') || 'null'); } catch (e) {}
   if (!r) r = { from: now, rows: [] };
-  ops.forEach(([cl, k, j]) => r.rows.push([cl, k, j, now]));
+  ops.forEach(o => r.rows.push([o[0], o[1], o[2], now].concat(o[3] ? [o[3], o[4]] : [])));
   const cut = now - 15 * 60000;
   r.rows = r.rows.filter(x => x[3] >= cut);
   let txt = JSON.stringify(r);
@@ -209,27 +259,64 @@ function recentAdd_(ops, now) {
 /** Changes since the page last asked (the page asks every minute), filtered to what this person may see. */
 function pullChanges(since) {
   const u = signedIn_(), from = Number(since || 0) - 5000;
-  let banner; try { banner = banner_(); } catch (e) {}
-  let rows, r = null;
+  let banner; try { banner = banner_(u.admin); } catch (e) {}
+  let rows, parents = {}, r = null;
   const cache = CacheService.getScriptCache(), last = Number(cache.get('lastWrite') || 0);
   if (last && last < from) return { at: Date.now(), rows: [], banner: banner };   // nothing saved since
   try { r = JSON.parse(cache.get('recent') || 'null'); } catch (e) {}
-  if (r && r.from <= from) rows = r.rows.filter(x => x[3] >= from).map(x => [x[0], x[1], x[2]]);
-  else rows = readTab_('Store').rows.filter(x => Number(x[3]) >= from).map(x => [x[0], x[1], x[2]]);
+  if (r && r.from <= from) {
+    rows = r.rows.filter(x => x[3] >= from); rows.forEach(x => { if (x[4]) try { parents[x[1]] = [x[4], JSON.parse(x[5])]; } catch (e) {} });
+    rows = rows.map(x => [x[0], x[1], x[2]]);
+  } else { const all = readTab_('Store').rows; parents = parentMap_(all); rows = all.filter(x => Number(x[3]) >= from).map(x => [x[0], x[1], x[2]]); }
   if (!rows.length) return { at: Date.now(), rows: [], banner: banner };
   const scope = cachedScope_(u);
-  rows = rows.filter(x => x[2] === '' || visible_(x, scope)).map(x => personal_(x, u.id)).filter(Boolean);
+  rows = rows.map(x => x[2] === '' ? x : view_(x, scope, parents)).filter(Boolean).map(x => personal_(x, u.id)).filter(Boolean);
   return { at: Date.now(), rows: rows, banner: banner };
 }
 
-/** Deleted records leave an empty row for a week so other open pages hear about it, then go. */
-function compactStore_() {
-  const sh = book_().getSheetByName('Store'); if (!sh || sh.getLastRow() < 2) return;
-  const week = Date.now() - 7 * 864e5, v = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues().map(r => r.map(String));
-  const keep = v.filter(r => !(r[2] === '' && Number(r[3]) < week));
-  if (keep.length === v.length) return;
+/** Keeps the Store tab small, because every page load reads all of it. Deleted records leave an empty row for a week so
+    other open pages hear about it, then go. Finished records older than ARCHIVE_DAYS move to the Archive tab, where the
+    student vault still finds them. Anything not finished stays. */
+function tidyStore_(moveAll) {
+  const sh = book_().getSheetByName('Store'); if (!sh || sh.getLastRow() < 2) return 0;
+  const week = Date.now() - 7 * 864e5, cut = moveAll ? '9999' : addDays_(todayISO_(), -ARCHIVE_DAYS), cutMs = moveAll ? Infinity : Date.now() - ARCHIVE_DAYS * 864e5;
+  const v = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues().map(r => r.map(String)), val = {}, gone = {};
+  v.forEach(r => { if (r[0] === 'status' && r[2] !== '') val[r[1]] = r[2].replace(/"/g, ''); });
+  const old = r => {
+    if (r[2] === '' || CHILD_COLLS.includes(r[0]) || !(AUTHOR[r[0]] || r[0] === 'shortlist' || r[0] === 'slsnap')) return false;
+    let o; try { o = JSON.parse(r[2]); } catch (e) { return false; }
+    const date = String(o.until || o.date || o.created || o.requested || o.for_week || o.at || '').slice(0, 10) || new Date(Number(r[3]) || 0).toISOString().slice(0, 10);
+    if (date >= cut) return false;
+    if (moveAll) return true;
+    if (r[0] === 'delegations') return (val[r[1]] || o.status) === 'done';
+    if (r[0] === 'concerns') return (val[r[1]] || o.status) === 'dealt';
+    return true;
+  };
+  v.forEach(r => { if (old(r)) gone[r[1]] = 1; });
+  const isOld = r => gone[r[1]] && (CHILD_COLLS.includes(r[0]) || old(r)) || r[0] === 'status' && /^sent\|/.test(r[1]) && (moveAll || r[1].split('|')[2] < cut);
+  const dropped = r => r[2] === '' ? Number(r[3]) < week : PERSONAL.includes(r[0]) && Number(r[3]) < cutMs;
+  const arch = v.filter(r => r[2] !== '' && isOld(r) && r[0] !== 'plan' && r[0] !== 'slsnap'), keep = v.filter(r => !dropped(r) && !isOld(r));
+  if (keep.length === v.length) return 0;
+  appendRows_('Archive', STORE_HEAD, arch);   // first, so nothing is lost if this stops half way
   sh.getRange(2, 1, v.length, 5).clearContent();
   if (keep.length) writeRows_(sh, 2, keep, 5);
+  return arch.length;
+}
+
+/** The student vault: archived records about one student, and their removals, patrol calls and skipped lessons from
+    before the last 3 weeks. Called when someone opens the student's file. */
+function studentHistory(sid) {
+  const u = signedIn_(), scope = cachedScope_(u), n = idNum_(sid);
+  if (!scope.all && !(scope.vault && scope.vault[n])) throw new Error('That student isn\'t in your area.');
+  const A = readTab_('Archive').rows, parents = parentMap_(A), ids = {}, latest = {};
+  A.forEach(r => { if (CHILD_COLLS.includes(r[0])) return; let o; try { o = JSON.parse(r[2]); } catch (e) { return; } if (studentsIn_(o).includes(n)) ids[r[1]] = 1; });
+  A.forEach(r => { if (ids[r[1]]) latest[r[0] + '\u0001' + r[1]] = [r[0], r[1], r[2]]; });
+  const rows = Object.keys(latest).map(k => view_(latest[k], scope, parents)).filter(Boolean);
+  let real = String(n); readTab_('IdMap').rows.forEach(r => { if (r[0] === 's' && Number(r[2]) === n) real = r[1]; });
+  const slot = {}; readObjs_('Timetable').forEach(r => slot[r.class_id + '|' + r.day + '|' + r.period] = 1);
+  const codes = mergeDoubles_(readObjs_('Codes').filter(r => r.student_id === real && INCIDENT_CODES.includes(r.code)), slot);
+  const incidents = readObjs_('Incidents').filter(r => r.student_id === real).concat(codes).map(r => [r.date, r.period, r.class_id, r.code]);
+  return { rows: rows, incidents: incidents };
 }
 
 /* ---------- Contacts (admin upload in Settings → Contacts) ---------- */
@@ -290,6 +377,66 @@ function applyReference() {
     return { ok: true, msg: 'Applied: ' + Object.keys(r.counts).map(k => k + ' ' + r.counts[k]).join(', ') + '.' + (r.warnings.length ? '\n' + r.warnings.join('\n') : '') + '\nReload the page to see it.', status: importStatus_() };
   } catch (e) { return { ok: false, msg: e.message, status: importStatus_() }; }
 }
+/* ---------- Backups and the new school year (Settings → Data import, Settings → New school year) ---------- */
+
+function backupFolder_() {
+  const p = props_(), id = p.getProperty('BACKUP_FOLDER');
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) {} }
+  const parents = DriveApp.getFileById(p.getProperty('SHEET_ID')).getParents();
+  const f = (parents.hasNext() ? parents.next() : DriveApp.getRootFolder()).createFolder('Behaviour app backups (private)');
+  p.setProperty('BACKUP_FOLDER', f.getId()); return f;
+}
+/** Copies the data sheet. Weekly copies are kept BACKUPS_KEPT deep; a named copy (end of year) is never tidied away. */
+function backup_(name) {
+  const p = props_(), dir = backupFolder_(), weekly = 'Behaviour app data, week of ';
+  const copy = DriveApp.getFileById(p.getProperty('SHEET_ID')).makeCopy(name || weekly + todayISO_(), dir);
+  if (!name) {
+    const all = [], it = dir.getFiles(); while (it.hasNext()) { const f = it.next(); if (f.getName().indexOf(weekly) === 0) all.push(f); }
+    all.sort((a, b) => b.getDateCreated() - a.getDateCreated()).slice(BACKUPS_KEPT).forEach(f => f.setTrashed(true));
+    p.setProperty('LAST_BACKUP', JSON.stringify({ at: prettyWhen_(new Date()), date: todayISO_() }));
+  }
+  return copy.getName();
+}
+function backupIfDue_() {
+  const last = JSON.parse(props_().getProperty('LAST_BACKUP') || '{}');
+  if (!last.date || addDays_(last.date, BACKUP_EVERY_DAYS) <= todayISO_()) backup_();
+}
+function backupNow() { requireAdmin_(); try { return { ok: true, msg: 'Saved: ' + backup_(), status: importStatus_() }; } catch (e) { return { ok: false, msg: e.message, status: importStatus_() }; } }
+
+/** A second person who can open the data and backups if the owner is away: they become an editor of both. */
+function setSecondOwner(staffId) {
+  requireAdmin_();
+  const s = staffAll_().find(x => x.staff_id === staffId);
+  if (!s || !isStaffEmail_(s.email)) return { ok: false, msg: 'They need a school email in Settings → Staff first.', status: importStatus_() };
+  try {
+    DriveApp.getFileById(props_().getProperty('SHEET_ID')).addEditor(s.email); backupFolder_().addEditor(s.email); folder_().addEditor(s.email);
+    props_().setProperty('SECOND_OWNER', staffId);
+    return { ok: true, msg: s.email + ' can now open the data sheet, the backups and the import folder.', status: importStatus_() };
+  } catch (e) { return { ok: false, msg: e.message, status: importStatus_() }; }
+}
+
+/** September: a full copy of last year is saved first, then the codes, lesson counts and everyone's roles are cleared.
+    Records move to the Archive tab, so each student's vault keeps its history. Settings stay. */
+function startNewYear() {
+  requireAdmin_();
+  try {
+    const name = withLock_(() => {
+      const y = Number(todayISO_().slice(0, 4)), copy = backup_('Behaviour app data, end of ' + (y - 1) + ' to ' + y + ' (saved ' + todayISO_() + ')');
+      const codes = readObjs_('Codes').filter(r => INCIDENT_CODES.includes(r.code)), slot = {};
+      readObjs_('Timetable').forEach(r => slot[r.class_id + '|' + r.day + '|' + r.period] = 1);
+      appendRows_('Incidents', INCIDENT_HEAD, mergeDoubles_(codes, slot).map(r => INCIDENT_HEAD.map(h => r[h])));
+      tidyStore_(true);
+      const sh = tab_('Store', STORE_HEAD), rows = readTab_('Store').rows.filter(r => !['profiles', 'roleOk'].includes(r[0]) && !(r[0] === 'settings' && r[1] === 'yearDone'));
+      if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 5).clearContent();
+      if (rows.length) writeRows_(sh, 2, rows, 5);
+      writeTab_('Codes', CODES_HEAD, []); writeTab_('Lessons', LESSON_HEAD, []); writeTab_('WeeklyCounts', WEEKLY_HEAD, []);
+      props_().deleteProperty('LAST_CODES_DAY'); CacheService.getScriptCache().removeAll(['settings', 'recent', 'lastWrite']); dropScopes_();
+      buildPayload_(); return copy;
+    });
+    return { ok: true, msg: 'Started. Last year is saved as “' + name + '” in the backups folder. Reload the page.', status: importStatus_() };
+  } catch (e) { return { ok: false, msg: e.message, status: importStatus_() }; }
+}
+
 function setTimers(on) { requireAdmin_(); setTimers_(on); return { ok: true, msg: on ? 'Timers on.' : 'Timers off.', status: importStatus_() }; }
 
 function importStatus_() {
@@ -300,6 +447,7 @@ function importStatus_() {
     last: JSON.parse(p.getProperty('LAST_IMPORT') || '{}'),
     today: p.getProperty('TODAY_IMPORT') || '',
     error: p.getProperty('LAST_IMPORT_ERROR') || '',
+    backup: JSON.parse(p.getProperty('LAST_BACKUP') || '{}').at || '', second: p.getProperty('SECOND_OWNER') || '',
     triggers: ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction()),
     refs: refStatus_()
   };

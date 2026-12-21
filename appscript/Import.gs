@@ -1,7 +1,8 @@
 /* ---------- Reading the Power Automate files from Drive ----------
    Same route as the Attendance app: Power BI → Power Automate → CSV in a Drive folder → here.
    Nightly, from the attendance data: behaviour-codes-<stamp>.csv and behaviour-students-<stamp>.csv
-   (and optionally behaviour-lessons-<stamp>.csv), with behaviour-manifest-<stamp>.csv written last.
+   (and optionally behaviour-lessons-<stamp>.csv and behaviour-classlists-<stamp>.csv), with
+   behaviour-manifest-<stamp>.csv written last.
    Timetables and the staff list are Synergy's own exports, dropped in when they change (Reference.gs). */
 
 const LESSON_HEAD = ['date', 'period', 'class_id', 'staff_id', 'room', 'students', 'n6', 'n5', 'n4', 'n3', 'n2', 'n1', 'n0', 'nL', 'nN'];
@@ -91,6 +92,7 @@ function describeSet_() {
       catch (e) { lines.push('✗ ' + k + ': ' + e.message); }
     });
   }
+  if (stamp && sets[stamp].classlists) { try { lines.push('✓ classlists: ' + readClassLists_(sets[stamp].classlists).length + ' places (used instead of the student timetable)'); } catch (e) { lines.push('✗ ' + e.message); } }
   let ref = {}; try { ref = referenceFiles_(); } catch (e) { lines.push('✗ ' + e.message); }
   [['wholett', 'Whole-school timetable', r => parseWholeTT_(r).length + ' lessons in Years ' + YEARS_IN_APP.join(', ')],
    ['studenttt', 'Student timetable', r => (r.length - 3) + ' rows'],
@@ -116,10 +118,29 @@ function manifest_(file) {
 /** Timer (about 22:00 on weekdays). */
 function nightlyImport() {
   ownerOnly_();
-  const d = todayISO_(), hols = holidays_();
-  if (!isSchoolDay_(d, hols)) return;
-  try { nightlyImport_(false); }
-  catch (e) { props_().setProperty('LAST_IMPORT_ERROR', e.message); console.error(e); }
+  if (!isSchoolDay_(todayISO_(), holidays_())) return;
+  importIfNew_();
+}
+
+/** Imports the newest complete set of files if it hasn't been already. A flow that runs late is picked up by the
+    15-minute timer, later that evening or before school. No new files isn't an error: the banner says how old the codes
+    are once a school day has been missed. */
+function importIfNew_() {
+  const p = props_();
+  try {
+    const sets = listFiles_(), stamp = newest_(sets, ['manifest']);
+    if (!stamp) { if (!p.getProperty('LAST_IMPORT')) throw new Error('No complete set of files (no behaviour-manifest file) in the import folder. Check the flow ran.'); return; }
+    const id = sets[stamp].manifest.getId();
+    if (id === p.getProperty('DRIVE_LAST_FILE')) return;
+    const t = (p.getProperty('IMPORT_TRIES') || '').split('|'), n = t[0] === id ? Number(t[1]) : 0;
+    if (n >= IMPORT_TRIES) return;
+    p.setProperty('IMPORT_TRIES', id + '|' + (n + 1));
+    nightlyImport_(false);
+  } catch (e) { p.setProperty('LAST_IMPORT_ERROR', e.message); console.error(e); }
+}
+
+function readClassLists_(file) {
+  return objects_(readCsv_(file), CLASSLIST_COLS, ['class_id', 'student_id'], file.getName()).filter(r => r.class_id && r.student_id && inYears_(r.class_id));
 }
 
 function nightlyImport_(manual) {
@@ -148,37 +169,40 @@ function nightlyImport_(manual) {
     if (bad.length) { got.codes = got.codes.filter(r => CODE_LIST.includes(r.code)); warnings.push('skipped marks that aren\'t behaviour codes: ' + bad.slice(0, 8).join(', ')); }
     const allCodes = got.codes;
     got.codes = allCodes.filter(r => r.code !== '4');
-    const last = Number(p.getProperty('LAST_CODES_ROWS') || 0);
-    if (!manual && last > 200 && got.codes.length < last * MIN_CODES_SHARE)
-      throw new Error('Tonight\'s codes file has ' + got.codes.length + ' rows, under 60% of last night\'s ' + last + '. Kept yesterday\'s data. Use Import now to accept it anyway.');
+    // compared for each school day in the file, because a file after a holiday covers fewer days
+    const perDay = Math.round(got.codes.length / Math.max(1, new Set(allCodes.map(r => r.date)).size)), last = Number(p.getProperty('LAST_CODES_DAY') || 0);
+    if (!manual && last > 40 && perDay < last * MIN_CODES_SHARE)
+      throw new Error('Tonight\'s codes file has about ' + perDay + ' codes a day, under ' + Math.round(MIN_CODES_SHARE * 100) + '% of the last import\'s ' + last + '. Kept the data from before. Use Import now to accept it anyway.');
 
     const dates = allCodes.map(r => r.date).concat((got.lessons || []).map(r => r.date)).filter(Boolean).sort();
     const from = man._from || dates[0] || todayISO_(), to = dates[dates.length - 1] || todayISO_();
+    const newest = readTab_('Codes').rows.reduce((a, r) => r[0] > a ? r[0] : a, '');
+    if (!manual && to < newest) throw new Error('Tonight\'s file stops at ' + prettyDate_(to) + ' but the app already has codes up to ' + prettyDate_(newest) + '. Check the Power BI refresh worked. Use Import now to accept it anyway.');
 
-    // 2. freeze weeks leaving the window, from the CURRENT tabs, before overwriting them
-    const frozen = freeze_(from);
+    // 2. codes before the file's first day are kept for WEEKS_KEPT school weeks; older weeks become weekly counts first
+    const keepFrom = pickWeeks_(todayISO_(), holidays_())[0], frozen = freeze_(keepFrom < from ? keepFrom : mondayOf_(from));
+    const kept = readObjs_('Codes').filter(r => r.date >= keepFrom && r.date < from);
 
     // 3. students, then timetables, class lists, staff and forms from the newest exports
     writeTab_('Students', HEADS.students, toRows_('students', got.students));
-    const ref = buildReference_(got.students, allCodes);
+    const ref = buildReference_(got.students, kept.concat(allCodes));
     warnings.push.apply(warnings, ref.warnings);
     if (!readTab_('Staff').rows.some(r => r[4])) warnings.push('the staff list has no emails, so nobody can sign in');
 
-    // 4. replace the 3-week codes; lessons (from the file, or counted from the codes) are kept for the whole year
-    writeTab_('Codes', CODES_HEAD, toRows_('codes', got.codes.sort((a, b) => (a.date + a.period).localeCompare(b.date + b.period))));
+    // 4. replace the codes from the file's first day on; lessons (from the file, or counted from the codes) are kept for the whole year
+    writeTab_('Codes', CODES_HEAD, toRows_('codes', kept.concat(got.codes).sort((a, b) => (a.date + a.period).localeCompare(b.date + b.period))));
     const lessons = got.lessons || lessonsFromCodes_(allCodes, from, to);
     replaceLessonsFrom_(from, toRows_('lessons', lessons));
     got.lessons = lessons;
     Object.assign(got, { timetable: { length: ref.counts.timetable }, classes: { length: ref.counts.classes }, staff: { length: ref.counts.staff } });
 
-    // 4. record, tidy, rebuild what the pages load
+    // 5. record, tidy, rebuild what the pages load
     const rows = {}; Object.keys(got).forEach(k => rows[k] = got[k].length); Object.assign(rows, ref.counts);
     p.setProperties({
-      DRIVE_LAST_FILE: set.manifest.getId(), WINDOW_FROM: from, LAST_CODES_ROWS: String(got.codes.length),
-      LAST_IMPORT: JSON.stringify({ at: prettyWhen_(new Date()), date: todayISO_(), file: set.manifest.getName(), rows: rows, frozen: frozen, warnings: warnings })
+      DRIVE_LAST_FILE: set.manifest.getId(), WINDOW_FROM: from, LAST_CODES_DAY: String(perDay),
+      LAST_IMPORT: JSON.stringify({ at: prettyWhen_(new Date()), date: stamp.slice(0, 10), file: set.manifest.getName(), rows: rows, frozen: frozen, warnings: warnings })
     });
     p.deleteProperty('LAST_IMPORT_ERROR');
-    try { compactStore_(); } catch (e) { console.warn(e); }
     try { tidyFolder_(); } catch (e) { console.warn(e); }
     buildPayload_();
     return 'Imported ' + got.codes.length + ' codes, ' + got.lessons.length + ' lessons, ' + got.students.length + ' students, ' + (ref.counts.classes || 0) + ' classes and ' + (ref.counts.staff || 0) + ' staff from ' + stamp +
@@ -186,17 +210,18 @@ function nightlyImport_(manual) {
   });
 }
 
-/** Weeks whose Monday is before the new window start, counted from the Codes tab as it is now.
-    Doubles are merged first: a frozen count can't be split again. */
-function freeze_(from) {
+/** Weeks starting before `before` (a Monday) leave the Codes tab, so they are counted from it as it is now.
+    Doubles are merged first: a count can't be split again. Removals, patrol calls and skips also go to the Incidents
+    tab with their date, so the student vault keeps them all year. */
+function freeze_(before) {
   const old = readObjs_('Codes'); if (!old.length) return [];
   const done = {}; readTab_('WeeklyCounts').rows.forEach(r => done[r[0]] = 1);
-  const weeks = [...new Set(old.map(r => mondayOf_(r.date)))].filter(m => m < from && !done[m]).sort();
+  const weeks = [...new Set(old.map(r => mondayOf_(r.date)))].filter(m => m < before && !done[m]).sort();
   if (!weeks.length) return [];
   const slotSet = {}; readObjs_('Timetable').forEach(r => slotSet[r.class_id + '|' + r.day + '|' + r.period] = 1);
-  const cnt = {};
-  mergeDoubles_(old.filter(r => weeks.includes(mondayOf_(r.date))), slotSet).forEach(r => {
-    const k = [mondayOf_(r.date), r.student_id, r.class_id, r.code].join('\u0001'); cnt[k] = (cnt[k] || 0) + 1; });
+  const cnt = {}, merged = mergeDoubles_(old.filter(r => weeks.includes(mondayOf_(r.date))), slotSet);
+  merged.forEach(r => { const k = [mondayOf_(r.date), r.student_id, r.class_id, r.code].join('\u0001'); cnt[k] = (cnt[k] || 0) + 1; });
+  appendRows_('Incidents', INCIDENT_HEAD, merged.filter(r => INCIDENT_CODES.includes(r.code)).map(r => INCIDENT_HEAD.map(h => r[h])));
   appendRows_('WeeklyCounts', WEEKLY_HEAD, Object.keys(cnt).map(k => k.split('\u0001').concat(cnt[k])));
   return weeks;
 }
@@ -224,10 +249,12 @@ function tidyFolder_() {
 
 /* ---------- Optional: codes during the day ("Behaviour today" model, about 5 runs a day) ---------- */
 
-/** Timer, every 15 minutes. Does nothing outside school hours or if there's no new file. */
+/** Timer, every 15 minutes. In school hours it looks for the daytime files; in the evening and before school it
+    picks up a nightly set that came after nightlyImport ran. Does nothing if there's no new file. */
 function todayImport() {
   ownerOnly_();
   const d = todayISO_(), hm = nowHM_();
+  if (CATCH_UP.some(t => hm >= t[0] && hm <= t[1])) { importIfNew_(); return; }
   if (hm < TODAY_FROM || hm > TODAY_TO || !isSchoolDay_(d, holidays_())) return;
   try { todayImport_(); } catch (e) { props_().setProperty('TODAY_IMPORT', 'Failed at ' + hm + ': ' + e.message); console.error(e); }
 }
@@ -258,7 +285,7 @@ function runImportHistory() {
   ownerOnly_();
   const sets = listFiles_(), stamp = newest_(sets, ['historyweekly']);
   if (!stamp) throw new Error('No behaviour-history-weekly-<stamp>.csv in the import folder.');
-  const from = props_().getProperty('WINDOW_FROM') || todayISO_();
+  const from = [props_().getProperty('WINDOW_FROM') || todayISO_(), (readTab_('Codes').rows[0] || [])[0]].filter(Boolean).sort()[0];
   const rows = objects_(readCsv_(sets[stamp].historyweekly), HISTORY_COLS, ['week_start', 'student_id', 'class_id', 'code', 'count'], 'history')
     .map(o => [mondayOf_(normDate_(o.week_start)), o.student_id, o.class_id, normCode_(o.code), o.count])
     .filter(r => r[0] < from && r[3] !== '4' && CODE_LIST.includes(r[3]) && inYears_(r[2]));
@@ -297,7 +324,7 @@ function setup() {
   }
   tab_('Store', STORE_HEAD);
   ['codes', 'lessons', 'students', 'timetable', 'classes', 'classstudents', 'staff', 'forms'].forEach(k => tab_(k === 'classstudents' ? 'ClassStudents' : k[0].toUpperCase() + k.slice(1), HEADS[k]));
-  tab_('WeeklyCounts', WEEKLY_HEAD); tab_('Contacts', ['student_id', 'json']); tab_('IdMap', ['kind', 'real_id', 'n']);
+  tab_('WeeklyCounts', WEEKLY_HEAD); tab_('Incidents', INCIDENT_HEAD); tab_('Archive', STORE_HEAD); tab_('Contacts', ['student_id', 'json']); tab_('IdMap', ['kind', 'real_id', 'n']);
   if (SETUP.folder && !/PASTE/.test(SETUP.folder)) p.setProperty('DRIVE_FOLDER', folderId_(SETUP.folder));
   if (SETUP.adminEmails && !/PASTE/.test(SETUP.adminEmails)) p.setProperty('ADMIN_EMAILS', SETUP.adminEmails);
   console.log('Data sheet: ' + book_().getUrl());

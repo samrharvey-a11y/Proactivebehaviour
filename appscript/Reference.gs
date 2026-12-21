@@ -3,6 +3,7 @@
    - Whole-school timetable ("Period Timetable Mon:1" … "Fri:5" blocks, a column per year, each class row followed by
      a "TCH ROOM" row). Gives who teaches each class each period, the room, and so the doubles.
    - Student timetable ("General Student List": Full Name, Year Group, Reg Group, Class 1 … Class 26). Gives class lists.
+     Not needed when the flow also sends behaviour-classlists-<stamp>.csv every night.
    - Staff list (Staff Code and Full Name "Mrs J Bloggs", or separate title/first/last name columns; email and department
      if it has them). Gives names, and with the emails, sign-in.
    - Staff emails: the Outlook address list pasted into a .txt file ("Jo Bloggs" <j.bloggs@…>; …), or a sheet with name and
@@ -210,10 +211,11 @@ function matchEmails_(staff, pairs) {
 /** Works out Staff, Timetable, Classes, ClassStudents and Forms from the newest exports, without writing anything.
     A table is null when its file isn't there (the last one is kept). */
 function computeReference_(students, codes) {
+  const sets = listFiles_(), run = newest_(sets, ['manifest', 'classlists']), lists = run ? readClassLists_(sets[run].classlists) : null;
   const ref = referenceFiles_(), warnings = [], counts = {}, out = { files: {}, warnings: warnings, counts: counts };
   Object.keys(ref).forEach(k => out.files[k] = ref[k].file.getName() + ' (' + Utilities.formatDate(ref[k].file.getLastUpdated(), TZ, 'd MMM yyyy HH:mm') + ')');
   if (!ref.wholett) warnings.push('no whole-school timetable in the folder, kept the last one');
-  if (!ref.studenttt) warnings.push('no student timetable in the folder, kept the last class lists');
+  if (!ref.studenttt && !lists) warnings.push('no student timetable in the folder, kept the last class lists');
 
   // staff: the list, emails matched from the emails file, then anything we knew before
   const oldStaff = readObjs_('Staff'), old = {}; oldStaff.forEach(r => old[r.staff_id] = r);
@@ -253,6 +255,10 @@ function computeReference_(students, codes) {
   const subj = {}; (codes || []).forEach(c => { if (c.subject) subj[c.class_id] = c.subject; });
   const tally = {}; ttNow.forEach(t => { const o = tally[t.class_id] = tally[t.class_id] || { t: {}, r: {}, y: t.year };
     if (t.staff_id) o.t[t.staff_id] = (o.t[t.staff_id] || 0) + 1; if (t.room) o.r[t.room] = (o.r[t.room] || 0) + 1; });
+  // a class with codes but no timetable entry still counts: it has no teacher or room until the timetable has it
+  const notInTT = {}; (codes || []).forEach(c => { if (!tally[c.class_id] && c.class_id && PERIODS.includes(c.period) && /^\d+/.test(c.class_id) && inYears_(c.class_id)) notInTT[c.class_id] = (notInTT[c.class_id] || 0) + 1; });
+  const extra = Object.keys(notInTT); extra.forEach(c => tally[c] = { t: {}, r: {}, y: null });
+  if (extra.length) warnings.push(extra.length + ' classes have codes but aren\'t in the timetable (' + extra.slice(0, 5).join(', ') + '): upload a newer whole-school timetable');
   const top = o => Object.keys(o).sort((a, b) => o[b] - o[a])[0] || '';
   out.classes = Object.keys(tally).sort().map(c => {
     const ab = (c.match(/\/([A-Za-z]{2})/) || [])[1] || '';
@@ -262,12 +268,25 @@ function computeReference_(students, codes) {
   counts.classes = out.classes.length;
 
   out.cs = null;
-  if (ref.studenttt) {
-    const cs = parseStudentTT_(ref.studenttt.rows, students), inTT = new Set(out.classes.map(c => c.class_id));
-    out.cs = cs.filter(x => inTT.has(x.class_id)); counts.classstudents = out.cs.length;
+  const inTT = new Set(out.classes.map(c => c.class_id)), inApp = new Set(students.map(s => String(s.student_id)));
+  if (lists) {
+    out.cs = lists.filter(x => inTT.has(x.class_id) && inApp.has(String(x.student_id))).map(x => ({ class_id: x.class_id, student_id: x.student_id }));
+  } else if (ref.studenttt) {
+    const cs = parseStudentTT_(ref.studenttt.rows, students);
+    out.cs = cs.filter(x => inTT.has(x.class_id));
     if (cs.unmatched) warnings.push(cs.unmatched + ' students in the student timetable didn\'t match the attendance data' + (cs.byId ? '' : ' by name and reg group (an ID column would fix this)'));
     if (cs.ambiguous) warnings.push(cs.ambiguous + ' students share a name and reg group with someone else, so their classes were skipped (an ID column would fix this)');
   }
+  // anyone left without a class list, and any class that isn't in the timetable, is filled in from the codes
+  const cs = out.cs || readObjs_('ClassStudents').map(x => ({ class_id: x.class_id, student_id: x.student_id })), has = {}, pair = {};
+  cs.forEach(x => { has[x.student_id] = 1; pair[x.class_id + '|' + x.student_id] = 1; });
+  const filled = {};
+  (codes || []).forEach(c => {
+    if (!inTT.has(c.class_id) || !inApp.has(String(c.student_id)) || (has[c.student_id] && !notInTT[c.class_id]) || pair[c.class_id + '|' + c.student_id]) return;
+    pair[c.class_id + '|' + c.student_id] = 1; cs.push({ class_id: c.class_id, student_id: c.student_id }); if (!has[c.student_id]) filled[c.student_id] = 1;
+  });
+  if (Object.keys(filled).length) warnings.push(Object.keys(filled).length + ' students had no class list, so their classes come from their codes');
+  if (out.cs || Object.keys(pair).length) { out.cs = cs; counts.classstudents = cs.length; }
 
   // forms and tutors from the reg groups
   const forms = {}; students.forEach(s => { if (!forms[s.form]) forms[s.form] = s.year; });

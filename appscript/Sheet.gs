@@ -65,6 +65,7 @@ function dow_(iso) { return new Date(iso + 'T12:00:00Z').getUTCDay(); }         
 function mondayOf_(iso) { const w = dow_(iso); return addDays_(iso, w === 0 ? -6 : 1 - w); }
 function isHoliday_(iso, hols) { return (hols || []).some(h => iso >= h.from && iso <= (h.to || h.from)); }
 function isSchoolDay_(iso, hols) { const w = dow_(iso); return w >= 1 && w <= 5 && !isHoliday_(iso, hols); }
+function prettyDate_(iso) { return Utilities.formatDate(new Date(iso + 'T12:00:00Z'), TZ, 'EEE d MMM'); }
 function prettyWhen_(d) { return Utilities.formatDate(d, TZ, 'HH:mm EEE d MMM'); }
 
 /* ---------- Tidying values from Power BI ---------- */
