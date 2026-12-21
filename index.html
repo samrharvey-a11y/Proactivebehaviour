@@ -367,7 +367,7 @@ const Data = (() => {
   const staff = {}; D.staff.forEach(r=>staff[r[0]]={id:r[0],name:r[1],first:r[2],last:r[3],dept:r[4],subject:r[5],
     roles:r[6].split(';'),year:r[7]?+r[7]:null,slt:r[8],room:r[9],tutorForm:r[10]||null});
   const students = {}; D.students.forEach(r=>students[sid(r[0])]={id:sid(r[0]),first:r[1],last:r[2],year:r[3],form:r[4],sen:!!r[5],pp:!!r[6]});
-  const classes = {}; D.classes.forEach(r=>classes[cid(r[0])]={id:cid(r[0]),code:r[1],subject:r[2],dept:r[3],year:r[4],teacher:r[5],room:r[6]});
+  const classes = {}; D.classes.forEach(r=>classes[cid(r[0])]={id:cid(r[0]),code:r[1],subject:r[2],dept:r[3],importDept:r[3],year:r[4],teacher:r[5],room:r[6]});
   const members = {}, stuClasses = {};
   Object.entries(D.members).forEach(([c,list])=>{ const k=cid(+c); members[k]=list.map(sid); members[k].forEach(s=>(stuClasses[s]=stuClasses[s]||[]).push(k)); });
   const slot = {}, bySlot = {}, byStaffSlot = {};
@@ -506,8 +506,9 @@ const Data = (() => {
         praise:['Praise postcard','Positive call home'],
         sanctions:['Called home','Seating plan changed','Detention set','Restorative conversation','Moved within room','Emailed parent','Put on department report'],
         followups:['Supportive','Left message','No answer','Agreed next steps','Parent not happy','Will try again'],
-        holidays:[{from:'2026-10-26',to:'2026-10-30',label:'October half term'},{from:'2026-12-19',to:'2027-01-03',label:'Christmas holiday'},{from:'2027-01-04',to:'2027-01-04',label:'INSET day'},{from:'2027-02-15',to:'2027-02-19',label:'February half term'}], dropReasons:['Group not settling','Specific student','Support with seating plan','Second pair of eyes','Other'], llYear:{}, hodDept:{}, taskOutcomes:['Asked to call home'], incidentsPos:['Great work','Helping others','Excellent effort','Great answer'], incidentsNeg:['Low-level disruption','Off task','Talking over others','Defiance','Rudeness','Phone out','Unkind to peers','Refusal to work'], teacherTasks:TASKS_DEF.slice(), hodTasks:HOD_TASKS_DEF.slice(), followDays:4, leaderActions:['Spoke to the class','Spoke to students individually','Removed a student','Changed seating','Supported the teacher','Called home','Detention set','Restorative conversation','Put on report','No action needed']}, local.settings||{}, {th:Object.assign({}, TH_DEF, (local.settings||{}).th||{})}, {rule:Object.assign({high:6, risingBy:3, risingRatio:2, improving:true, improvingBy:3, codes:[3,2,1,0]}, (local.settings||{}).rule||{})}); },
-    saveSettings(x){ local.settings=Object.assign(api.settings(), x); save(); },
+        holidays:[{from:'2026-10-26',to:'2026-10-30',label:'October half term'},{from:'2026-12-19',to:'2027-01-03',label:'Christmas holiday'},{from:'2027-01-04',to:'2027-01-04',label:'INSET day'},{from:'2027-02-15',to:'2027-02-19',label:'February half term'}], dropReasons:['Group not settling','Specific student','Support with seating plan','Second pair of eyes','Other'], llYear:{}, hodDept:{}, subjectDept:{}, extraDepts:[], taskOutcomes:['Asked to call home'], incidentsPos:['Great work','Helping others','Excellent effort','Great answer'], incidentsNeg:['Low-level disruption','Off task','Talking over others','Defiance','Rudeness','Phone out','Unkind to peers','Refusal to work'], teacherTasks:TASKS_DEF.slice(), hodTasks:HOD_TASKS_DEF.slice(), followDays:4, leaderActions:['Spoke to the class','Spoke to students individually','Removed a student','Changed seating','Supported the teacher','Called home','Detention set','Restorative conversation','Put on report','No action needed']}, local.settings||{}, {th:Object.assign({}, TH_DEF, (local.settings||{}).th||{})}, {rule:Object.assign({high:6, risingBy:3, risingRatio:2, improving:true, improvingBy:3, codes:[3,2,1,0]}, (local.settings||{}).rule||{})}); },
+    saveSettings(x){ local.settings=Object.assign(api.settings(), x); save(); if('subjectDept' in x) api.applyDepts(); },
+    applyDepts(){ const m=api.settings().subjectDept||{}; Object.values(classes).forEach(C=>C.dept=m[C.subject]||C.importDept); },
     /* concerns a tutor passes to the Learning Leader */
     concerns(){ local.concerns=local.concerns||[];
       const fromData = (D.conversations||[]).filter(c=>c.follow_up==='Learning Leader').map(c=>({id:'CC-'+c.conversation_id, date:c.date, student_id:c.student_id, from:c.tutor_id, note:c.topic+(c.note?'. '+c.note:''), source:'Form time'}));
@@ -558,12 +559,13 @@ try{ Object.assign(st, JSON.parse(localStorage.getItem('pbm.ui.v1'))||{}); st.se
 const persist=()=>{ try{ const {sel,...rest}=st; localStorage.setItem('pbm.ui.v1',JSON.stringify(rest)); }catch(e){} };
 
 const me = ()=>Data.staff(st.who);
+const myDept = ()=>{ const h=Data.settings().hodDept||{}; return Object.keys(h).find(k=>h[k]===st.who)||me().dept; };
 const leaderMode = ()=>st.role!=='teacher' && st.role!=='tutor' && st.lead;
-const scopeLabel = ()=>st.role==='ll'?`Year ${me().year}`:st.role==='hod'?me().dept:'Whole school';
+const scopeLabel = ()=>st.role==='ll'?`Year ${me().year}`:st.role==='hod'?myDept():'Whole school';
 function inScopeClass(c){
   const C=Data.cls(c); if(!C) return false;
   if(st.role==='ll') return C.year===me().year;
-  if(st.role==='hod') return C.dept===me().dept && (st.yr==='all'||C.year==+st.yr);
+  if(st.role==='hod') return C.dept===myDept() && (st.yr==='all'||C.year==+st.yr);
   if(st.role==='slt') return st.yr==='all'||C.year==+st.yr;
   return C.teacher===st.who;
 }
@@ -687,7 +689,7 @@ const incRow = (ctx,extra='')=>{ const set=Data.settings(), b=(a,pos)=>`<button 
   return `<div class="actrow"><span class="lab">What happened</span><div class="acts">${set.incidentsPos.map(a=>b(a,true)).join('')}<span class="incsep"></span>${set.incidentsNeg.map(a=>b(a,false)).join('')}</div></div>`; };
 const raiseTo = studs=>{ const S=studs.map(Data.student).filter(Boolean); if(!S.length) return {ll:[],hod:null,tut:[]};
   const ll=[...new Set(S.map(x=>x.year))].map(y=>llOf(y)).filter(Boolean);
-  const C=st.lesson&&Data.cls(st.lesson.cls), dept=(C&&C.dept)||me().dept, hod=hodOf(dept);
+  const C=st.lesson&&Data.cls(st.lesson.cls), dept=(C&&C.dept)||myDept(), hod=hodOf(dept);
   const tut=[...new Set(S.map(x=>(Data.form(x.form)||{}).tutor))].filter(t=>t&&t!==st.who).map(Data.staff).filter(Boolean);
   return {ll:ll.filter(t=>t.id!==st.who), hod:hod&&hod.id!==st.who?hod:null, tut}; };
 const raiseRow = (studs,ctx,extra='')=>{ const r=raiseTo(studs), R=st.raise||[]; if(!r.ll.length&&!r.hod&&!r.tut.length) return '';
@@ -1061,7 +1063,7 @@ function planSection(){
 /* ---------- Student vault: one file per student, like CPOMS ---------- */
 let cm = {};
 let _hv={};
-function hodVaultSet(){ const dept=me().dept, acts=Data.actions(), cons=Data.concerns(), key=st.who+'|'+acts.length+'|'+cons.length;
+function hodVaultSet(){ const dept=myDept(), acts=Data.actions(), cons=Data.concerns(), key=st.who+'|'+acts.length+'|'+cons.length;
   if(_hv.key===key) return _hv.set; const set=new Set();
   acts.forEach(a=>{ if(a.student&&a.cls&&(Data.cls(a.cls)||{}).dept===dept) set.add(a.student); });
   cons.forEach(c=>{ if(c.to===st.who) set.add(c.student_id); });
@@ -1299,7 +1301,7 @@ function rulePanel(r){
     ${nw?`<div class="msg info" style="margin:12px 0 0;padding:10px 12px;border-radius:6px;background:var(--red-soft);color:var(--red-deep);font-size:13.5px">With these settings, <b>${picks.length}</b> students are suggested across the school for the week of ${esc(fmtDate(nw))}: ${by(['high_negatives','both'])} high, ${by(['rising_negatives','both'])} rising${r.improving?`, ${by(['improving'])} improving`:''}.</div>`:''}
   </div>`;
 }
-const SETSEC = [['lessons','Lessons'],['follow','Follow-ups'],['form','Form time'],['rules','Rules'],['calendar','Term dates'],['people','People']];
+const SETSEC = [['lessons','Lessons'],['follow','Follow-ups'],['form','Form time'],['rules','Rules'],['calendar','Term dates'],['people','People'],['depts','Departments']];
 function viewSettings(){
   const set = Data.settings(), sec = SETSEC.some(x=>x[0]===st.setSec)?st.setSec:'lessons';
   const years=[7,8,9,10,11], depts=[...new Set(Data.allClasses().map(C=>C.dept))].sort();
@@ -1317,6 +1319,11 @@ function viewSettings(){
     ${thRows('Students',[['To watch: up by at least','watchChange',1,50,1,'warnings','watchNeg','and at least','in 3 weeks']])}
     ${thRows('Analytics',[['Consistently high: above','highBar',1,3,0.05,'× school average','highWeeks','for at least','weeks running'],['Teacher “Check in”: warnings above','checkIn',1,3,0.1,'× average','checkInSerious','or removals above','× average'],['Rows in each list','anaRows',5,50,1,'']])}</div>
     <div>${thRows('Plan suggestions',[['Class needs a drop-in above','planBar',1,3,0.05,'× school average'],['Meet the teacher after','planMeet',1,10,1,'weeks running and a drop-in'],['Escalate after','planHod',1,15,1,'weeks running and 2 drop-ins']])}</div></div>`;
+  if(sec==='depts'){ const subs=[...new Set(Data.allClasses().map(C=>C.subject))].sort(), imp=Object.fromEntries(Data.allClasses().map(C=>[C.subject,C.importDept])), cur=Object.fromEntries(Data.allClasses().map(C=>[C.subject,C.dept]));
+    const all=[...new Set(Data.allClasses().map(C=>C.importDept).concat(set.extraDepts||[], Object.values(set.subjectDept||{})))].sort(), used=new Set(Object.values(cur));
+    body = `<div class="grid2"><div class="panel"><div class="ph"><h2>Subjects</h2></div>${subs.map(sb=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><b style="width:150px">${esc(sb)}</b><select data-ch="subdept" data-k="${esc(sb)}" style="flex:1">${all.map(d=>`<option ${cur[sb]===d?'selected':''}>${esc(d)}</option>`).join('')}</select>${cur[sb]!==imp[sb]?`<span class="muted" style="font-size:12px;white-space:nowrap">was ${esc(imp[sb])}</span>`:''}</div>`).join('')}</div>
+    <div class="panel"><div class="ph"><h2>Departments</h2><span class="sp"></span><span class="muted" style="font-size:13px">${all.length}</span></div>${all.map(d=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><span style="flex:1">${esc(d)}</span><span class="muted" style="font-size:12.5px">${subs.filter(sb=>cur[sb]===d).map(esc).join(', ')||'No subjects'}</span>${(set.extraDepts||[]).includes(d)&&!used.has(d)?`<button class="btn small" style="color:var(--bad)" data-act="deptdel" data-v="${esc(d)}" title="Delete">✕</button>`:''}</div>`).join('')}
+      <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" data-ch="optnew-dept" data-enter="deptadd" data-k="dept" placeholder="Add a department" style="flex:1"><button class="btn primary" data-act="deptadd" data-k="dept">Add</button></div></div></div>`; }
   if(sec==='calendar') body = `<div class="panel" style="max-width:760px"><div class="ph"><h2>Holidays and INSET days</h2><span class="sp"></span><button class="btn small primary" data-act="holadd">Add dates</button></div>
     ${(set.holidays||[]).map((h,i)=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line);flex-wrap:nowrap;gap:8px">
       <input type="text" value="${esc(h.label||'')}" data-ch="hol" data-i="${i}" data-k="label" placeholder="Name" style="flex:1">
@@ -1434,7 +1441,7 @@ function viewAna(){
   const studs = st.role==='hod' ? [] : Data.allStudents().filter(S=>inScopeStudent(S.id)).map(S=>({S,x:Data.studentStats(S.id)}));
   const totals = (()=>{ let nw=0,np=0,lw=0,lp=0,ser=0,f5=0; classes.forEach(({s})=>{nw+=s.neg; lw+=s.lessons; np+=s.prate*s.lessons; ser+=s.serious; f5+=s.fives;}); return {nw,np:Math.round(np),ser,f5}; })();
   const dec = classes.filter(x=>isDeclining(x.s)).length, imp = classes.filter(x=>isImproving(x.s)).length;
-  const actsWin = Data.actions().filter(a=>a.d>=15 && (st.role==='hod'?Data.staff(a.staff)&&Data.staff(a.staff).dept===me().dept : !a.student || inScopeStudent(a.student))).length;
+  const actsWin = Data.actions().filter(a=>a.d>=15 && (st.role==='hod'?Data.staff(a.staff)&&Data.staff(a.staff).dept===myDept() : !a.student || inScopeStudent(a.student))).length;
   const ch = totals.nw-totals.np;
 
   const schoolCls = Data.allClasses().map(C=>Data.classStats(C.id)).filter(x=>x&&x.lessons), schoolAvg = schoolCls.reduce((a,x)=>a+x.rate,0)/schoolCls.length, hbar = schoolAvg*TH('highBar');
@@ -1655,7 +1662,7 @@ const tasksFor = asHod=>asHod?Data.settings().hodTasks:Data.settings().teacherTa
 let dlg = {};
 function drawerDelegate(s, c, ref, note){
   const S=Data.student(s);
-  const teachers = [...new Set(Data.classesOf(s).filter(k=>st.role!=='hod'||Data.cls(k).dept===me().dept).map(k=>Data.cls(k).teacher))];
+  const teachers = [...new Set(Data.classesOf(s).filter(k=>st.role!=='hod'||Data.cls(k).dept===myDept()).map(k=>Data.cls(k).teacher))];
   const F=Data.form(S.form), LLs=llOf(S.year);
   const extra=[F&&F.tutor&&['Tutor',F.tutor], LLs&&['Learning Leader',LLs.id]].filter(x=>x&&x[1]!==st.who);
   const worst = Data.classesOf(s).map(k=>({k,n:Data.studentInClass(s,k)})).sort((a,b)=>(b.n[2]+b.n[3]+b.n[4]+b.n[5])-(a.n[2]+a.n[3]+a.n[4]+a.n[5]))[0];
@@ -1858,7 +1865,7 @@ document.addEventListener('click', e=>{
       openOutcome({kind:k, id:el.dataset.id||'', cls:el.dataset.c||'', student:el.dataset.s||'', sub:el.dataset.sub||'', focus:rq?dStu(rq):[], plan:el.dataset.plan||''}); return; }
     case 'ocdone': oc.done = oc.done.includes(v)?oc.done.filter(x=>x!==v):oc.done.concat(v); openOutcome(); return;
     case 'ocadd': { const sid = oc.student || (oc.focus||[]).find(x=>!oc.fups.some(f=>f.student===x)) || Data.members(oc.cls).slice().sort((a,b)=>Data.studentStats(b).neg-Data.studentStats(a).neg)[0];
-      const mineD = st.role==='hod'&&Data.classesOf(sid).find(k=>Data.cls(k).dept===me().dept);
+      const mineD = st.role==='hod'&&Data.classesOf(sid).find(k=>Data.cls(k).dept===myDept());
       const to = oc.cls?Data.cls(oc.cls).teacher:mineD||(Data.classesOf(sid).map(k=>({k,n:Data.studentInClass(sid,k)})).sort((a,b)=>(b.n[2]+b.n[3]+b.n[4]+b.n[5])-(a.n[2]+a.n[3]+a.n[4]+a.n[5]))[0]||{}).k;
       oc.fups.push({student:sid, task:Data.settings().teacherTasks.find(t=>t!=='Add details about this')||Data.settings().teacherTasks[0], to: oc.cls?to:Data.cls(to).teacher, due:followDue()}); openOutcome(); return; }
     case 'ocdel': oc.fups.splice(+el.dataset.i,1); openOutcome(); return;
@@ -1882,6 +1889,8 @@ document.addEventListener('click', e=>{
     case 'nudge': { const g=el.dataset.g, t=el.dataset.t; Data.addDelegation({created:Data.todayISO(st.day),from_staff_id:st.who,to_staff_id:t,student_id:'',class_id:'',task:NUDGE[g],linked_action:'',due:dueIn(1),note:''}); toast(`Reminder sent to ${tname(t)}`); break; }
     case 'slapprovey': { const nw=nextWeek(), xs=Data.shortlist().filter(x=>+x.year===+v&&x.for_week===nw&&x.status==='pending'); xs.forEach(x=>Data.setStatus(x.shortlist_id,'approved')); [...new Set(xs.map(x=>x.form))].forEach(f=>Data.setStatus('sent|'+f+'|'+nw,'1')); toast(`Year ${v}: ${xs.length} students sent to tutors`); break; }
     case 'ovgo': { const [t,x]=v.split('|'); st.tab=t; if(t==='students') st.sort='rise'; if(t==='ana') st.anaT='decl'; if(t==='staff'&&x) st.sgrp=x; window.scrollTo(0,0); break; }
+    case 'deptadd': { const i=$('[data-ch="optnew-dept"]'), val=(i.value||'').trim(); if(!val) return; const ex=Data.settings().extraDepts||[]; if(!ex.includes(val)) Data.saveSettings({extraDepts:ex.concat(val)}); toast(`Added ${val}`); break; }
+    case 'deptdel': Data.saveSettings({extraDepts:(Data.settings().extraDepts||[]).filter(x=>x!==v)}); break;
     case 'setsec': st.setSec=v; break;
     case 'taskout': { const t=Data.settings().taskOutcomes||[]; Data.saveSettings({taskOutcomes:t.includes(v)?t.filter(x=>x!==v):t.concat(v)}); break; }
     case 'holadd': { const h=(Data.settings().holidays||[]).slice(), d=Data.todayISO(st.day); h.push({from:d,to:d,label:''}); Data.saveSettings({holidays:h}); break; }
@@ -1908,6 +1917,7 @@ document.addEventListener('change', e=>{
   else if(k==='th'){ const v=parseFloat(e.target.value); if(!(v>=0)) return; const key=e.target.dataset.k; if(key==='followDays') return Data.saveSettings({followDays:v}); Data.saveSettings({th:Object.assign({},Data.settings().th,{[key]:v})}); }
   else if(k==='optren'){ const key=e.target.dataset.k, list=Data.settings()[key].slice(), i=+e.target.dataset.i, val=e.target.value.trim(); if(!val){ e.target.value=list[i]; return; } const old=list[i]; list[i]=val; const up={[key]:list}; if(key==='outcomes') up.taskOutcomes=(Data.settings().taskOutcomes||[]).map(x=>x===old?val:x); Data.saveSettings(up); toast('Renamed'); }
   else if(k==='hol'){ const h=(Data.settings().holidays||[]).slice(), i=+e.target.dataset.i; h[i]=Object.assign({},h[i],{[e.target.dataset.k]:e.target.value}); if(h[i].to<h[i].from) h[i].to=h[i].from; Data.saveSettings({holidays:h}); }
+  else if(k==='subdept'){ const sb=e.target.dataset.k, imp=(Data.allClasses().find(C=>C.subject===sb)||{}).importDept, m=Object.assign({},Data.settings().subjectDept); if(e.target.value===imp) delete m[sb]; else m[sb]=e.target.value; Data.saveSettings({subjectDept:m}); _hv={}; toast(`${sb} is now in ${e.target.value}`); }
   else if(k==='llset'){ Data.saveSettings({llYear:Object.assign({},Data.settings().llYear,{[e.target.dataset.k]:e.target.value})}); toast('Saved'); }
   else if(k==='hodset'){ Data.saveSettings({hodDept:Object.assign({},Data.settings().hodDept,{[e.target.dataset.k]:e.target.value})}); toast('Saved'); }
   else if(k==='dlgto'){ if(e.target.value){ dlg.to=e.target.value; dlg.asHod=false; if(!tasksFor(false).includes(dlg.task)) dlg.task=tasksFor(false)[0]; drawerDelegate.render(); } }
@@ -1935,6 +1945,7 @@ document.addEventListener('input', e=>{
   else if(k==='q'){ st.q=e.target.value; clearTimeout(window._qt); window._qt=setTimeout(()=>{ const pos=e.target.selectionStart; render(); const i=$('[data-ch=q]'); if(i){ i.focus(); i.setSelectionRange(pos,pos);} },180); }
 });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeDrawer(); closeModal(); } if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.enter){ e.preventDefault(); const b=$(`[data-act="${e.target.dataset.enter}"][data-k="${e.target.dataset.k}"]`); if(b) b.click(); } });
+Data.applyDepts();
 render();
 </script>
 </body>
