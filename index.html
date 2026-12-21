@@ -436,6 +436,8 @@ const Data = (() => {
     addToShortlist(x){ local.shortlist=local.shortlist||[]; const rec={shortlist_id:'LS'+Date.now()+Math.random().toString(36).slice(2,5), reason:'added_by_ll', status:'approved', ...x}; local.shortlist.push(rec); save(); return rec; },
     conversations(){ local.convos=local.convos||[]; return (D.conversations||[]).concat(local.convos); },
     addConversation(x){ local.convos=local.convos||[]; const rec={conversation_id:'LC'+Date.now(), period:'Form', ...x}; local.convos.push(rec); save(); return rec; },
+    removeConversation(id){ local.convos=(local.convos||[]).filter(c=>c.conversation_id!==id); save(); },
+    removeConcern(id){ local.concerns=(local.concerns||[]).filter(c=>c.id!==id); save(); },
     shortlistRule: D.meta.shortlistRule, nextTerm: D.meta.nextTerm,
     todayISO: day=>dates[25+DAYS.indexOf(day)], dayOf
   };
@@ -723,7 +725,8 @@ function viewForm(){
   const doneFor = x=>convs.find(c=>c.shortlist_id===x.shortlist_id);
   const done = list.filter(doneFor).length;
   const ll = Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===F.year);
-  const cards = list.map(x=>{
+  const todo = list.filter(x=>!doneFor(x)), finished = list.filter(doneFor);
+  const cards = todo.map(x=>{
     const S=Data.student(x.student_id), t=Data.studentStats(S.id), c=doneFor(x);
     const prev = convs.filter(v=>v.student_id===S.id && v!==c).sort((a,b)=>b.date.localeCompare(a.date))[0];
     const open = convo.id===x.shortlist_id;
@@ -744,14 +747,13 @@ function viewForm(){
       ${concernBox(S.id, !c && !open)}
     </div>`; }).join('');
   const rest = Data.formMembers(F.form).map(s=>({S:Data.student(s),t:Data.studentStats(s)})).sort((a,b)=>b.t.neg-a.t.neg);
-  const nextStatus = !next.length?'':next.some(x=>x.status==='pending')
-    ? `<div class="banner"><b>Next list: week of ${esc(fmtDate(nw))}</b><span>${(n=>n+(n===1?' student':' students'))(next.filter(x=>x.status!=='removed').length)} suggested. Waiting for ${esc(ll?ll.name:'your Learning Leader')} to approve before it appears here.</span></div>`
-    : `<div class="banner" style="background:var(--ok-soft);border-color:#bfe0cb"><b>Next list approved: week of ${esc(fmtDate(nw))}</b><span>${(n=>n+(n===1?' student':' students'))(next.filter(x=>x.status==='approved').length)}. They will appear here on Monday.</span></div>`;
   return `<div class="pagehead"><div><div class="eyebrow">Form time · 08:50 to 09:15 · ${esc(F.room)}</div><h1>${esc(F.form)}, week of ${esc(fmtDate(wk))}</h1></div>
     <span class="sp"></span><div class="stat" style="min-width:170px"><div class="k">Conversations this week</div><div class="v">${done} <span class="muted" style="font:400 15px system-ui">of ${list.length}</span></div>
     <div class="meter" style="margin-top:6px"><i style="width:${list.length?done/list.length*100:0}%;background:var(--ok)"></i></div></div></div>
-    ${nextStatus}
-    ${list.length?`<div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr));margin-bottom:18px">${cards}</div>`:'<div class="panel empty">No students on your list this week.</div>'}
+    ${!list.length?'<div class="panel empty">No students on your list this week.</div>'
+      :todo.length?`<div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr));margin-bottom:18px">${cards}</div>`
+      :'<div class="panel" style="border-left:4px solid var(--ok);text-align:center;padding:26px"><b style="font-size:17px;color:var(--ok)">✓ All done this week</b></div>'}
+    ${finished.length?`<details class="panel"><summary style="cursor:pointer;font-weight:600">Done this week (${finished.length})</summary>${finished.map(x=>{const c=doneFor(x); return `<div class="row" style="padding:7px 0;border-top:1px solid var(--line);gap:10px"><b style="cursor:pointer;min-width:160px" data-act="openstu" data-s="${x.student_id}">${esc(sname(x.student_id))}</b><span class="muted" style="font-size:13px;flex:1">${esc(fmtDate(c.date))} · ${esc(c.topic)} · ${esc(c.outcome)}</span></div>`;}).join('')}</details>`:''}
     <details class="panel"><summary style="cursor:pointer;font-weight:600">Everyone in ${esc(F.form)} (${rest.length})</summary>
      <div class="scroll" style="margin-top:12px;max-height:50vh"><table><thead><tr><th>Student</th><th class="n">Warnings, 3 weeks</th><th class="n">Change</th><th class="n">Removed / patrol</th><th>6 weeks</th></tr></thead><tbody>
      ${rest.map(({S,t})=>`<tr class="click" data-act="openstu" data-s="${S.id}"><td><b>${esc(S.first)} ${esc(S.last)}</b> ${tags(S)}</td><td class="n">${t.neg}</td><td class="n ${t.change>0?'up':t.change<0?'down':''}">${t.change>0?'+':''}${t.change}</td><td class="n">${t.serious||'·'}</td><td>${lineSpark(t.weeklyNeg,80,20)}</td></tr>`).join('')}</tbody></table></div></details>`;
@@ -1377,7 +1379,7 @@ document.addEventListener('click', e=>{
     case 'cvsave': { const x=Data.shortlist().find(y=>y.shortlist_id===convo.id);
       Data.addConversation({shortlist_id:x.shortlist_id,date:Data.todayISO(st.day),student_id:x.student_id,tutor_id:st.who,topic:convo.topic,outcome:convo.outcome,note:convo.note||'',
         follow_up:convo.outcome==='Asked to call home'?'Call home':''});
-      toast(`Conversation with ${sname(x.student_id)} saved`); convo={}; break; }
+      const cvr=Data.conversations().slice(-1)[0]; toast(`Conversation with ${sname(x.student_id)} saved`, ()=>Data.removeConversation(cvr.conversation_id)); convo={}; break; }
     case 'slt': { const x=Data.shortlist().find(y=>y.shortlist_id===el.dataset.id);
       Data.setStatus(x.shortlist_id, x.status==='removed'?(x.decided_on||x.reason==='added_by_ll'?'approved':'pending'):'removed'); break; }
     case 'slapprove': { const nw=nextWeek(); const xs=Data.shortlist().filter(x=>tutorScope(x)&&x.for_week===nw&&x.status==='pending');
@@ -1385,8 +1387,10 @@ document.addEventListener('click', e=>{
     case 'ccopen': concern={sid:el.dataset.s}; break;
     case 'cccancel': concern={}; break;
     case 'ccsend': { const S=Data.student(concern.sid), ll=Data.allStaff().find(t=>t.roles.includes('Learning Leader')&&t.year===S.year);
-      Data.addConcern({date:Data.todayISO(st.day), student_id:concern.sid, from:st.who, to:ll?ll.id:'', note:concern.note});
-      toast(`Concern about ${sname(concern.sid)} sent to ${ll?ll.name:'the Learning Leader'}`); concern={}; break; }
+      const cc=Data.addConcern({date:Data.todayISO(st.day), student_id:concern.sid, from:st.who, to:ll?ll.id:'', note:concern.note});
+      const x=Data.shortlist().find(y=>y.student_id===concern.sid&&y.for_week===thisWeek()&&y.status==='approved'&&y.tutor_id===st.who);
+      const cv=x&&!Data.conversations().some(c=>c.shortlist_id===x.shortlist_id)?Data.addConversation({shortlist_id:x.shortlist_id,date:Data.todayISO(st.day),student_id:x.student_id,tutor_id:st.who,topic:'Concern passed to Learning Leader',outcome:concern.note,note:'',follow_up:''}):null;
+      toast(`Concern about ${sname(concern.sid)} sent to ${ll?ll.name:'the Learning Leader'}`, ()=>{ Data.removeConcern(cc.id); if(cv) Data.removeConversation(cv.conversation_id); }); concern={}; break; }
     case 'rulecode': { const r=Data.settings().rule, c=+v, codes=r.codes.includes(c)?r.codes.filter(x=>x!==c):r.codes.concat(c);
       if(!codes.length){ toast('At least one code has to count'); return; } Data.saveSettings({rule:Object.assign(r,{codes})}); break; }
     case 'dlog': { const c=el.dataset.c, slot=Data.slotAt(st.day,st.period).find(o=>o.cls===c);
