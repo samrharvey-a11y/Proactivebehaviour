@@ -30,16 +30,17 @@ function message_(title, text) {
 function bootScript_(payloadJson, staffId, email) {
   const settings = readSettings_(), admins = adminIds_();
   const isAdmin = admins.includes(staffId) || (settings.admins || []).includes(staffId);
-  const data = JSON.parse(payloadJson);
+  const data = JSON.parse(payloadJson), storeAt = Date.now();   // before the read, so a save made during it is picked up by the first check
   const store = readStoreRows_();
   const scope = scopeFor_(staffId, isAdmin, data, settings, store), parents = parentMap_(store);
   const mine = store.map(r => view_(r, scope, parents)).filter(Boolean).map(r => personal_(r, staffId)).filter(Boolean);
   const trimmed = trimData_(data, scope);
   const now = whenNow_(data.meta.days);
+  let url = ''; try { url = ScriptApp.getService().getUrl(); } catch (e) {}
   const live = {
     me: staffId, admin: isAdmin, admins: admins.length ? admins : [staffId],
     today: todayISO_(), day: now.day, period: now.period,
-    store: mine, storeAt: Date.now(),
+    store: mine, storeAt: storeAt, url: url,
     contacts: scope.contacts ? readContacts_(scope) : null,
     banner: banner_(isAdmin),
     importStatus: isAdmin ? importStatus_() : null,
@@ -132,6 +133,27 @@ const LEADER_COLLS = ['shortlist', 'slsnap', 'support'];
 const CHILD_COLLS = ['status', 'outcome', 'done', 'dealt', 'visited', 'assign'];
 const PARENT_COLLS = ['delegations', 'dropins', 'concerns', 'actions'];
 
+/* What each kind of record must have: the field that repeats its key, then the fields the pages can't do without. */
+const REC_NEED = { actions: ['id'], delegations: ['delegation_id', 'created'], dropins: ['request_id', 'requested', 'status'], concerns: ['id', 'date'],
+  convos: ['conversation_id', 'date'], comments: ['id', 'at', 'text'], reports: ['id', 'from'], support: ['id', 'date'], plan: ['id'], shortlist: ['shortlist_id'], slsnap: ['shortlist_id'] };
+/* Fields people type in or pick by name. The pages show these as plain text. Every other field is an id, date or code. */
+const FREE_TEXT = ['note', 'text', 'outcome', 'topic', 'task', 'linked_action', 'follow_up', 'reason', 'action', 'incident', 'place', 'room', 'type', 'target', 'source', 'll_note'];
+/** Ids, dates and codes go into other people's pages, so they can't hold < > or ". */
+function markup_(v) {
+  if (typeof v === 'string') return /[<>"]/.test(v);
+  return !!v && typeof v === 'object' && Object.keys(v).some(k => !FREE_TEXT.includes(k) && markup_(v[k]));
+}
+/** Is this something the pages could have made? */
+function wellFormed_(c, k, j) {
+  if (markup_(k)) return false;
+  if (j === '' || ADMIN_COLLS.includes(c)) return true;
+  let o; try { o = JSON.parse(j); } catch (e) { return false; }
+  const need = REC_NEED[c];
+  if (need && (!o || typeof o !== 'object' || o[need[0]] !== k || need.some(f => typeof o[f] !== 'string' || !o[f]))) return false;
+  if (c === 'outcome') return typeof o === 'string';
+  return c === 'plan' || !markup_(o);   // a plan is only ever sent to its owner
+}
+
 /** All live rows as [coll, key, json]. */
 function readStoreRows_() {
   return readTab_('Store').rows.filter(r => r[2] !== '').map(r => [r[0], r[1], r[2]]);
@@ -143,7 +165,12 @@ function personal_(r, me) {
   return r[1].slice(0, i) === me ? [r[0], r[1].slice(i + 1), r[2] === '' ? '' : '1'] : null;
 }
 
-function holidays_() { const h = readSettings_().holidays; return Array.isArray(h) ? h : DEFAULT_HOLIDAYS; }
+/** A holiday with no proper start date, or over 100 days long (a mistyped year), is ignored: it would make every day a
+    holiday and leave the app with no weeks to show. The page does the same (isSchoolDay). */
+function holidays_() {
+  const h = readSettings_().holidays;
+  return Array.isArray(h) ? h.filter(x => x && /^20\d\d-\d\d-\d\d$/.test(x.from) && (!x.to || x.to <= addDays_(x.from, 100))) : DEFAULT_HOLIDAYS;
+}
 
 /** Settings are one row for each setting, so two admins changing different things don't undo each other.
     (Before January 2027 they were one row, "_": anything not changed since still comes from it.) */
@@ -173,16 +200,18 @@ function saveOps(ops) {
       let [c, k, j] = op;
       if (j.length > 49000) return no(op, 'that record is too big to save');
       if (PERSONAL.includes(c)) { ok.push([c, u.id + '|' + k, j]); return; }
+      if (!wellFormed_(c, k, j)) return no(op, 'that record isn\'t complete');
       if (ADMIN_COLLS.includes(c)) { if (u.admin) ok.push(op); else no(op, 'only admins can change Settings'); return; }
       if (c === 'profiles') { if (k === u.id || u.admin) ok.push(op); else no(op, 'you can only change your own roles'); return; }
       if (LEADER_COLLS.includes(c) && !(u.admin || scope && (scope.all || scope.leader))) return no(op, 'only Learning Leaders, heads of department and SLT can change that');
       if (c === 'shortlist' || c === 'slsnap') { ok.push(op); return; }
       if (AUTHOR[c]) {
-        const was = saved(c, k), f = AUTHOR[c], by = x => { try { return JSON.parse(x)[f] || ''; } catch (e) { return ''; } };
+        const old = j === '' ? archived_(c, k) : null, was = saved(c, k) || (old ? old.json : ''), f = AUTHOR[c], by = x => { try { return JSON.parse(x)[f] || ''; } catch (e) { return ''; } };
         const boss = u.admin || c === 'reports' && scope && (scope.all || scope.leader);   // any leader can end or extend a report
         if (was && by(was) !== u.id && !boss) return no(op, 'that was logged by someone else');
         if (!was && j !== '' && by(j) !== u.id) return no(op, 'that was logged by someone else');
         if (was && j !== '' && by(j) !== by(was)) return no(op, 'that was logged by someone else');
+        if (old) old.clear();
         ok.push(op); return;
       }
       if (CHILD_COLLS.includes(c)) {
@@ -203,7 +232,7 @@ function saveOps(ops) {
   });
   if (ok.some(o => o[0] === 'settings' || o[0] === 'profiles' || o[0] === 'roleOk')) { CacheService.getScriptCache().remove('settings'); dropScopes_(); }
   if (ok.some(o => o[0] === 'staffEdit')) CacheService.getScriptCache().remove('staffEmails');
-  if (ok.some(o => o[0] === 'staffEdit' || o[0] === 'settings' && ['holidays', 'periodTimes'].includes(o[1]))) { try { buildPayload_(); } catch (e) { console.warn(e); } }
+  if (ok.some(o => o[0] === 'staffEdit' || o[0] === 'settings' && ['holidays', 'periodTimes'].includes(o[1]))) { try { withLock_(() => buildPayload_()); } catch (e) { console.warn(e); } }
   return { saved: ok.length, rejected: rejected, back: back };
 }
 function staffName_(id) { const s = staffAll_().find(x => x.staff_id === id); return s ? [s.title || s.first_name, s.last_name].filter(Boolean).join(' ') : ''; }
@@ -213,6 +242,14 @@ function storeIndex_() {
   const sh = tab_('Store', STORE_HEAD), n = sh.getLastRow() - 1, at = {};
   if (n > 0) sh.getRange(2, 1, n, 2).getValues().forEach((r, i) => at[String(r[0]) + '\u0001' + String(r[1])] = i);
   return { sh: sh, n: Math.max(0, n), at: at, json: i => i >= n ? '' : String(sh.getRange(i + 2, 3, 1, 1).getValues()[0][0]) };
+}
+
+/** A record's rows in the Archive tab, or null: its latest json, and a way to empty them when it is deleted. */
+function archived_(c, k) {
+  const sh = book_().getSheetByName('Archive'), n = sh ? sh.getLastRow() - 1 : 0, rows = [];
+  if (n > 0) sh.getRange(2, 1, n, 2).getValues().forEach((r, i) => { if (String(r[0]) === c && String(r[1]) === k) rows.push(i + 2); });
+  const json = rows.length ? String(sh.getRange(rows[rows.length - 1], 3, 1, 1).getValues()[0][0]) : '';
+  return json ? { json: json, clear: () => rows.forEach(i => sh.getRange(i, 3, 1, 1).clearContent()) } : null;
 }
 
 /** Writes in one go: updates changed rows, appends new ones. When a batch holds the same record twice (logged, then
@@ -237,7 +274,8 @@ function writeStore_(ops, by, idx) {
     } else upd.forEach(([i, v]) => sh.getRange(i + 2, 3, 1, 3).setNumberFormat('@').setValues([v.map(String)]));
   }
   if (add.length) writeRows_(sh, n + 2, add, 5);
-  recentAdd_(ops, now);
+  SpreadsheetApp.flush();
+  recentAdd_(ops, Date.now());   // the time it could first be read, not when the write began: a check made in between comes back for it
 }
 
 /* The recent-changes list in the cache: {from: ms, rows: [[coll, key, json, ms, parent coll, parent json]]}. The parent
@@ -258,20 +296,22 @@ function recentAdd_(ops, now) {
 
 /** Changes since the page last asked (the page asks every minute), filtered to what this person may see. */
 function pullChanges(since) {
-  const u = signedIn_(), from = Number(since || 0) - 5000;
+  const u = signedIn_(), at = Date.now(), from = Number(since || 0) - 5000;
   let banner; try { banner = banner_(u.admin); } catch (e) {}
   let rows, parents = {}, r = null;
   const cache = CacheService.getScriptCache(), last = Number(cache.get('lastWrite') || 0);
-  if (last && last < from) return { at: Date.now(), rows: [], banner: banner };   // nothing saved since
+  if (last && last < from) return { at: at, rows: [], banner: banner };   // nothing saved since
   try { r = JSON.parse(cache.get('recent') || 'null'); } catch (e) {}
   if (r && r.from <= from) {
     rows = r.rows.filter(x => x[3] >= from); rows.forEach(x => { if (x[4]) try { parents[x[1]] = [x[4], JSON.parse(x[5])]; } catch (e) {} });
     rows = rows.map(x => [x[0], x[1], x[2]]);
-  } else { const all = readTab_('Store').rows; parents = parentMap_(all); rows = all.filter(x => Number(x[3]) >= from).map(x => [x[0], x[1], x[2]]); }
-  if (!rows.length) return { at: Date.now(), rows: [], banner: banner };
+  } else {   // the tab has the time each write began, so look a minute further back
+    const all = readTab_('Store').rows; parents = parentMap_(all); rows = all.filter(x => Number(x[3]) >= from - 60000).map(x => [x[0], x[1], x[2]]);
+  }
+  if (!rows.length) return { at: at, rows: [], banner: banner };
   const scope = cachedScope_(u);
   rows = rows.map(x => x[2] === '' ? x : view_(x, scope, parents)).filter(Boolean).map(x => personal_(x, u.id)).filter(Boolean);
-  return { at: Date.now(), rows: rows, banner: banner };
+  return { at: at, rows: rows, banner: banner };
 }
 
 /** Keeps the Store tab small, because every page load reads all of it. Deleted records leave an empty row for a week so
@@ -285,7 +325,8 @@ function tidyStore_(moveAll) {
   const old = r => {
     if (r[2] === '' || CHILD_COLLS.includes(r[0]) || !(AUTHOR[r[0]] || r[0] === 'shortlist' || r[0] === 'slsnap')) return false;
     let o; try { o = JSON.parse(r[2]); } catch (e) { return false; }
-    const date = String(o.until || o.date || o.created || o.requested || o.for_week || o.at || '').slice(0, 10) || new Date(Number(r[3]) || 0).toISOString().slice(0, 10);
+    if (r[0] === 'reports' && !o.ended && !o.until && !moveAll) return false;   // still on report
+    const date = String(o.ended || o.until || o.date || o.created || o.requested || o.for_week || o.at || '').slice(0, 10) || new Date(Number(r[3]) || 0).toISOString().slice(0, 10);
     if (date >= cut) return false;
     if (moveAll) return true;
     if (r[0] === 'delegations') return (val[r[1]] || o.status) === 'done';
@@ -298,8 +339,7 @@ function tidyStore_(moveAll) {
   const arch = v.filter(r => r[2] !== '' && isOld(r) && r[0] !== 'plan' && r[0] !== 'slsnap'), keep = v.filter(r => !dropped(r) && !isOld(r));
   if (keep.length === v.length) return 0;
   appendRows_('Archive', STORE_HEAD, arch);   // first, so nothing is lost if this stops half way
-  sh.getRange(2, 1, v.length, 5).clearContent();
-  if (keep.length) writeRows_(sh, 2, keep, 5);
+  replaceRows_(sh, 2, keep, 5);
   return arch.length;
 }
 
@@ -327,11 +367,11 @@ function saveContacts(map) {
   withLock_(() => writeTab_('Contacts', ['student_id', 'json'], rows));
   return { ok: true, n: rows.length };
 }
-/** Contacts for the students in this person's scope only (Learning Leaders: their year). */
+/** Parent contacts: everyone's for SLT and admins, a Learning Leader's own year only (not other students they teach). */
 function readContacts_(scope) {
   const out = {};
   readTab_('Contacts').rows.forEach(r => {
-    if (!scope.all && !scope.students[Number(String(r[0]).replace(/\D/g, ''))]) return;
+    if (!scope.all && !scope.own[Number(String(r[0]).replace(/\D/g, ''))]) return;
     try { out[r[0]] = JSON.parse(r[1]); } catch (e) {} });
   return out;
 }
@@ -361,7 +401,12 @@ function uploadReference(f) {
   const file = folder_().createFile(blob);
   let kind = ''; try { kind = refKind_(readAnyRows_(file)); } catch (e) {}
   if (!kind) { file.setTrashed(true); return { ok: false, msg: f.name + ' doesn\'t look like a timetable, student timetable, staff list or staff emails export, so it wasn\'t kept. Check it has its headings (for example Staff Code and Full Name).', status: importStatus_() }; }
-  return checkReference(REF_LABELS[kind] + ' uploaded.');
+  const res = checkReference(REF_LABELS[kind] + ' uploaded. It goes live at the next nightly import, or now with Apply.');
+  if (res.ok) return res;
+  // left in the folder, a file that fails its check would stop every nightly import. If the check still fails without it, the fault is elsewhere: keep it
+  file.setTrashed(true);
+  if (!checkReference().ok) { file.setTrashed(false); return res; }
+  return { ok: false, msg: res.msg + ' The file wasn\'t kept, so the app carries on with the one before.', status: importStatus_() };
 }
 /** What applying the newest exports would change. Nothing is written. */
 function checkReference(first) {
@@ -427,8 +472,7 @@ function startNewYear() {
       appendRows_('Incidents', INCIDENT_HEAD, mergeDoubles_(codes, slot).map(r => INCIDENT_HEAD.map(h => r[h])));
       tidyStore_(true);
       const sh = tab_('Store', STORE_HEAD), rows = readTab_('Store').rows.filter(r => !['profiles', 'roleOk'].includes(r[0]) && !(r[0] === 'settings' && r[1] === 'yearDone'));
-      if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 5).clearContent();
-      if (rows.length) writeRows_(sh, 2, rows, 5);
+      replaceRows_(sh, 2, rows, 5);
       writeTab_('Codes', CODES_HEAD, []); writeTab_('Lessons', LESSON_HEAD, []); writeTab_('WeeklyCounts', WEEKLY_HEAD, []);
       props_().deleteProperty('LAST_CODES_DAY'); CacheService.getScriptCache().removeAll(['settings', 'recent', 'lastWrite']); dropScopes_();
       buildPayload_(); return copy;

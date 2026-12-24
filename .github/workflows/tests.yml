@@ -1,0 +1,19 @@
+name: Tests
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install --break-system-packages openpyxl
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: node tools/appscript_test.js
+      - run: node tools/appscript_test.js --with-id
+      - run: node tools/appscript_year_test.js
+      - run: node tools/live_pages_test.js
+      - run: node tools/pages_test.js

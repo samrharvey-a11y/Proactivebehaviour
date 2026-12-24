@@ -184,8 +184,9 @@ function nightlyImport_(manual) {
     const kept = readObjs_('Codes').filter(r => r.date >= keepFrom && r.date < from);
 
     // 3. students, then timetables, class lists, staff and forms from the newest exports
+    const ref = computeReference_(got.students, kept.concat(allCodes));   // stops here, with nothing written, if one of them is wrong
     writeTab_('Students', HEADS.students, toRows_('students', got.students));
-    const ref = buildReference_(got.students, kept.concat(allCodes));
+    writeReference_(ref);
     warnings.push.apply(warnings, ref.warnings);
     if (!readTab_('Staff').rows.some(r => r[4])) warnings.push('the staff list has no emails, so nobody can sign in');
 
@@ -237,9 +238,8 @@ function replaceLessonsFrom_(from, rows) {
       writeRows_(sh, 2, all, LESSON_HEAD.length); d.splice(0, d.length, ...all.map(r => r[0]));
     }
     keep = d.findIndex(x => x >= from); if (keep < 0) keep = n;
-    if (keep < n) sh.getRange(keep + 2, 1, n - keep, LESSON_HEAD.length).clearContent();
   }
-  writeRows_(sh, keep + 2, rows.sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1])), LESSON_HEAD.length);
+  replaceRows_(sh, keep + 2, rows.sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1])), LESSON_HEAD.length);
 }
 
 function tidyFolder_() {

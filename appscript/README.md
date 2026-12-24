@@ -34,7 +34,7 @@ Google Sheet "Behaviour app data (private)"  ──▶  web app (staff sign in a
 
 ### Tests
 
-All run in Node with dummy data and stand-ins for Google's services. The page tests also need Playwright.
+All run in Node with dummy data and stand-ins for Google's services. They need Python with `openpyxl` (`pip install openpyxl`); the page tests also need Playwright. GitHub runs all four on each pull request.
 
 | Command | What it checks |
 |---|---|
@@ -55,7 +55,7 @@ All run in Node with dummy data and stand-ins for Google's services. The page te
 - **Contacts** go only to Learning Leaders, SLT and admins.
 - **Now** is the real day and period. The period moves on by itself unless you picked one.
 - **Tutor lists**: once a Learning Leader approves a week, that list is kept as approved, so it doesn't change when the next week's codes arrive.
-- **Settings → Data import** (admins): folder, last import, row counts, errors, Test connection, Import now, timers on/off. **Timetables and staff**: which file is in use for each export, **Upload a file**, **Check for changes** (a plain-English preview: new and gone staff, email changes, new and gone classes, teacher changes, class list changes, anything that didn't match) and **Apply**. Nothing changes until Apply; a file that isn't one of the four exports is refused with the headings it needs.
+- **Settings → Data import** (admins): folder, last import, row counts, errors, Test connection, Import now, timers on/off. **Timetables and staff**: which file is in use for each export, **Upload a file**, **Check for changes** (a plain-English preview: new and gone staff, email changes, new and gone classes, teacher changes, class list changes, anything that didn't match) and **Apply**. An uploaded file goes live at the next nightly import, or straight away with Apply, so don't upload next term's timetable early; a file that isn't one of the four exports is refused with the headings it needs.
 - **Settings → Staff** (admins, also in the mock-up): every member of staff with code, name, department and email; filters for No email, Added and Removed; **Add staff**, **Edit** (title, names, email, department) and remove/restore. These changes sit on top of the imported list, so they survive the next staff list and take effect for sign-in straight away.
 - **Backups** (Settings → Data import): the data sheet is copied every week into **Behaviour app backups (private)** and the last 8 are kept. **Back up now** makes one straight away. **Second owner** gives one colleague access to the sheet, the backups and the import folder.
 - **Settings → New school year**: **Start new year** and the September routine as a tick list, each step with a button to the right Settings page.
@@ -281,7 +281,7 @@ Nothing in Power BI, Power Automate or Apps Script needs changing for a new year
 8. If the files come late, the 15-minute timer picks them up that evening or before school (05:30 to 08:45). A set that fails three times isn't tried again until a new one arrives.
 9. Once a week, copies the data sheet to the backups folder.
 
-Errors show in Settings → Data import and as a yellow line for everyone.
+Errors show in Settings → Data import and as a yellow line for admins. Everyone else only sees how old the codes are.
 
 ## Speed
 - The page arrives with its data inside it: one request, no loading spinner. The data comes from the cache (in 90 KB pieces), not Drive, and is rebuilt after each import and at 06:00, never while someone waits (unless the 06:00 timer failed).
@@ -294,5 +294,8 @@ Errors show in Settings → Data import and as a yellow line for everyone.
 - A Head of a core subject (Maths, English, Science) covers nearly every student, and gets their codes in other subjects too, so "Same in other lessons" works.
 - How long to keep records, backups and the archive is the school's decision; nothing in Archive or an end-of-year copy is deleted by the app.
 - CSV downloads (parent mail merge, student file export) run inside Google's sandboxed frame: test them in the pilot.
+- A page left open overnight asks for a reload the next day, so nothing is logged against yesterday.
+- A holiday with no start date, or longer than 100 days, is ignored.
+- A timetable or staff file that fails its check when uploaded isn't kept. One put straight into the Drive folder is, and stops the nightly import until it is removed.
 - Students who leave drop out of the data the night after Synergy drops them.
 - Size: a year of WeeklyCounts is about 130,000 rows and Lessons about 47,000; one Sheet lasts several years. The page data is about 1 MB.

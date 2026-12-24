@@ -16,6 +16,7 @@ from openpyxl import Workbook
 
 src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dummy-data')
 out = sys.argv[1]; with_id = '--with-id' in sys.argv
+os.makedirs(out, exist_ok=True)
 rows = lambda n: list(csv.DictReader(open(os.path.join(src, n), encoding='utf-8')))
 NB = '\xa0'
 

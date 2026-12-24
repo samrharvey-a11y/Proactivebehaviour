@@ -152,7 +152,7 @@ check(A.pullChanges(env.NOW.getTime() - 1000).rows.some(x => x[0] === 'actions' 
 fs.writeFileSync('/tmp/live_store.json', JSON.stringify(store));
 env.ACTIVE = emailOf('T057');
 const outsider = readDD('students.csv').find(x => x.year === '11').student_id;   // not taught by T012 (Maths, checked below)
-A.saveOps([['concerns', 'CC9', JSON.stringify({ id: 'CC9', student_id: outsider, from: 'T057', to: 'T031', note: 'private' })], ['actions', 'LB1', JSON.stringify({ id: 'LB1', staff: 'T057', note: 'first' })], ['actions', 'LB1', JSON.stringify({ id: 'LB1', staff: 'T057', note: 'second' })], ['actions', 'LB2', JSON.stringify({ id: 'LB2', staff: 'T057' })], ['actions', 'LB2', ''], ['plan', 'PL9', JSON.stringify({ id: 'PL9', owner: 'T057', title: 'x' })], ['planHide', 'k1', '1']]);
+A.saveOps([['concerns', 'CC9', JSON.stringify({ id: 'CC9', student_id: outsider, from: 'T057', to: 'T031', note: 'private', date: '2026-12-18' })], ['actions', 'LB1', JSON.stringify({ id: 'LB1', staff: 'T057', note: 'first' })], ['actions', 'LB1', JSON.stringify({ id: 'LB1', staff: 'T057', note: 'second' })], ['actions', 'LB2', JSON.stringify({ id: 'LB2', staff: 'T057' })], ['actions', 'LB2', ''], ['plan', 'PL9', JSON.stringify({ id: 'PL9', owner: 'T057', title: 'x' })], ['planHide', 'k1', '1']]);
 env.ACTIVE = emailOf('T012');
 const p2 = A.pullChanges(env.NOW.getTime() - 60000);
 const t012classes = new Set(full.classes.filter(c => c[5] === 'T012').map(c => c[0]));
@@ -166,20 +166,20 @@ check(A.pullChanges(env.NOW.getTime() - 60000).rows.some(x => x[1] === 'CC9'), '
 console.log('Notes and requests');
 { const stu = full.members[[...t012classes][0]][0], y = full.students.find(x => x[0] === stu)[3], S = 'S' + stu, other = 'T0' + (['12', '31', '57', '80'].includes('20') ? '21' : '20');
   const as = (id, ops) => { env.ACTIVE = emailOf(id); return A.saveOps(ops.map(o => [o[0], o[1], typeof o[2] === 'string' ? o[2] : JSON.stringify(o[2])])); };
-  as('T057', [['concerns', 'CN1', { id: 'CN1', student_id: S, from: 'T057', to: 'T057', note: 'SECRET1' }], ['status', 'CN1', '"dealt"'], ['outcome', 'CN1', '"SECRET2"'], ['comments', 'CM1', { id: 'CM1', student: S, staff: 'T057', text: 'SECRET3' }],
-    ['convos', 'LC1', { conversation_id: 'LC1', student_id: S, tutor_id: 'T057', topic: 'SECRET4', outcome: 'SECRET5', date: '2026-12-18' }], ['delegations', 'LD1', { delegation_id: 'LD1', from_staff_id: 'T057', to_staff_id: 'T012', student_id: S, task: 'Call home', note: 'for T012' }],
-    ['dropins', 'LR1', { request_id: 'LR1', from_staff_id: 'T057', to_staff_id: '', pool: '1', class_id: 'C0001', date: '2026-12-18' }]]);
+  as('T057', [['concerns', 'CN1', { id: 'CN1', student_id: S, from: 'T057', to: 'T057', note: 'SECRET1', date: '2026-12-18' }], ['status', 'CN1', '"dealt"'], ['outcome', 'CN1', '"SECRET2"'], ['comments', 'CM1', { id: 'CM1', student: S, staff: 'T057', text: 'SECRET3', at: '2026-12-18T10:00' }],
+    ['convos', 'LC1', { conversation_id: 'LC1', student_id: S, tutor_id: 'T057', topic: 'SECRET4', outcome: 'SECRET5', date: '2026-12-18' }], ['delegations', 'LD1', { delegation_id: 'LD1', from_staff_id: 'T057', to_staff_id: 'T012', student_id: S, task: 'Call home', note: 'for T012', created: '2026-12-18' }],
+    ['dropins', 'LR1', { request_id: 'LR1', from_staff_id: 'T057', to_staff_id: '', pool: '1', class_id: 'C0001', date: '2026-12-18', requested: '2026-12-18', status: 'requested' }]]);
   env.ACTIVE = emailOf('T012'); const b = boot(A.doGet().getContent()), txt = JSON.stringify(b.live.store), p = JSON.stringify(A.pullChanges(env.NOW.getTime() - 60000).rows);
   check(txt.includes('CN1') && txt.includes('LC1') && !/SECRET/.test(txt) && !/SECRET/.test(p) && !txt.includes('CM1'), 'a class teacher sees that a concern and a conversation happened, not the notes or comments, on load and on update');
   check(txt.includes('for T012'), 'and sees all of a request sent to them');
-  check(!as('T012', [['comments', 'CM1', { id: 'CM1', student: S, staff: 'T012', text: 'x' }]]).saved && !as('T012', [['status', 'CN1', '"new"']]).saved, 'a teacher can\'t rewrite a comment or a concern\'s status');
+  check(!as('T012', [['comments', 'CM1', { id: 'CM1', student: S, staff: 'T012', text: 'x', at: '2026-12-18T10:00' }]]).saved && !as('T012', [['status', 'CN1', '"new"']]).saved, 'a teacher can\'t rewrite a comment or a concern\'s status');
   check(as('T012', [['done', 'LD1', { note: 'ok' }], ['status', 'LD1', '"done"']]).saved === 2, 'the person asked can mark it done');
   as('T057', [['settings', 'llYear', { 7: 'T031', 8: 'T031', 9: 'T031', 10: 'T031', 11: 'T031' }]]);
   check(as('T031', [['assign', 'LR1', '"T031"'], ['status', 'LR1', '"accepted"']]).saved === 2, 'a Learning Leader picks up a drop-in');
   const two = as('T057', [['assign', 'LR1', '"T057"'], ['status', 'LR1', '"accepted"']]);
   check(!two.saved && /already picked that up/.test(two.rejected[0]) && two.back.find(x => x[0] === 'assign')[2] === '"T031"', 'a second person is told who already has it: ' + two.rejected[0]);
   env.ACTIVE = emailOf('T031'); check(JSON.stringify(boot(A.doGet().getContent()).live.store).includes('SECRET4'), 'the Learning Leader reads the notes');
-  as('T057', [['comments', 'CM2', { id: 'CM2', student: S, staff: 'T057', text: 'CONF', conf: 1 }]]);
+  as('T057', [['comments', 'CM2', { id: 'CM2', student: S, staff: 'T057', text: 'CONF', conf: 1, at: '2026-12-18T10:00' }]]);
   env.ACTIVE = emailOf('T080'); check(!JSON.stringify(boot(A.doGet().getContent()).live.store).includes('CONF'), 'a head of department doesn\'t get a comment marked confidential');
   as('T057', [['settings', 'llYear', { 9: 'T031' }]]); }
 
