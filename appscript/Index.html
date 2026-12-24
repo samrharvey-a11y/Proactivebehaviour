@@ -310,6 +310,7 @@ details.rl .body div{padding:2px 0}
 /* small pop-up */
 #modal{position:fixed;inset:0;background:rgba(20,24,33,.35);display:none;place-items:center;z-index:50;padding:16px}
 #modal.on{display:grid}
+#newday{position:fixed;inset:0;background:rgba(20,24,33,.55);display:grid;place-items:center;z-index:90}#newday .panel{padding:22px 28px;text-align:center;margin:0}#newday h2{margin:0 0 14px}#newday a{text-decoration:none}
 #modal .box{background:#fff;border-radius:12px;width:min(480px,100%);max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 #modal .box.wide{width:min(660px,100%)}
 .fup{display:grid;grid-template-columns:1.2fr 1.5fr 1.2fr 130px 30px;gap:6px;align-items:center;margin-bottom:6px}
@@ -1494,8 +1495,9 @@ const pneg = s=>Math.round(s.prate*s.lessons);        // before, for the same nu
 const cnt = s=>`${s.neg} in ${s.lessons} lesson${s.lessons===1?'':'s'}`;
 const cntChg = s=>{ const d=s.neg-pneg(s); return `<b class="${d>0?'up':d<0?'down':'muted'}">${d>0?'+':''}${d}</b>`; };
 const _else={};
+const NO_LESSONS = {lates:0,skips:0,latesByP:{},win:[0,0,0,0,0,0],lessons:0,plessons:0,neg:0,rate:0,prate:0,serious:0,all4:0,slope:0};   // a class with no lessons yet
 function elsewhere(c){ // the same students in their other lessons, scaled to this class's lessons
-  if(_else[c]) return _else[c]; const s=Data.classStats(c), mem=Data.members(c); let n=0,l=0;
+  if(_else[c]) return _else[c]; const s=Data.classStats(c)||NO_LESSONS, mem=Data.members(c); let n=0,l=0;
   mem.forEach(sid=>Data.classesOf(sid).forEach(k=>{ if(k===c) return; const x=Data.studentInClass(sid,k), ks=Data.classStats(k); if(!ks) return; n+=x[2]+x[3]+x[4]+x[5]; l+=ks.lessons; }));
   const eq = l? n/l*s.lessons*mem.length : 0, here=s.neg;
   const verdict = here>=TH('minCount') && here>=TH('lessonClass')*Math.max(1,eq) ? 'lesson' : here>=TH('minCount') && here<=1.3*Math.max(1,eq) ? 'group' : '';
@@ -2029,7 +2031,7 @@ function openOutcome(o){
 }
 const dropDate = r=>{ const d=new Date(r.requested+'T12:00'); for(let k=0;k<35;k++){ const iso=d.toISOString().slice(0,10); if(Data.DAYS[d.getDay()-1]===r.day&&isSchoolDay(iso)) return iso; d.setDate(d.getDate()+1); } return r.requested; };
 const dropExpired = date=>{ let e=date; for(let k=0;k<TH('dropExpire');k++) e=nextSchoolDay(e); return Data.todayISO(st.day)>e; };
-const isSchoolDay = iso=>{ const w=new Date(iso+'T12:00').getDay(); return w!==0&&w!==6&&!(Data.settings().holidays||[]).some(h=>iso>=h.from&&iso<=(h.to||h.from)); };
+const isSchoolDay = iso=>{ const w=new Date(iso+'T12:00').getDay(); return w!==0&&w!==6&&!(Data.settings().holidays||[]).some(h=>h.from>='2000'&&(!h.to||h.to<=Data.plus(h.from,100))&&iso>=h.from&&iso<=(h.to||h.from)); };
 const nextSchoolDay = iso=>{ const d=new Date(iso+'T12:00'); do{ d.setDate(d.getDate()+1); }while(!isSchoolDay(d.toISOString().slice(0,10))); return d.toISOString().slice(0,10); };
 const dueIn = n=>{ let iso=Data.todayISO(st.day); for(let k=0;k<n;k++) iso=nextSchoolDay(iso); return iso; }; // n working days
 const followDue = ()=>dueIn(TH('followDays'));
@@ -2051,7 +2053,7 @@ let dsel = new Set(), dselCls = null;
 function drawerClass(c){
   if(dselCls!==c){ dsel = new Set(); dselCls = c; }
   const keep = $('#drawer').classList.contains('on') && $('#drawer').dataset.cls===c ? $('#drawer').scrollTop : 0;
-  const C=Data.cls(c), s=Data.classStats(c), lessons=Data.classLessons(c).filter(l=>l.d>=Data.W3);
+  const C=Data.cls(c), s=Data.classStats(c)||NO_LESSONS, lessons=Data.classLessons(c).filter(l=>l.d>=Data.W3);
   const studs = Data.members(c).map(x=>({S:Data.student(x), n:Data.studentInClass(x,c), t:Data.studentStats(x)}))
     .map(r=>({...r, neg:r.n[2]+r.n[3]+r.n[4]+r.n[5]})).sort((a,b)=>b.neg-a.neg||b.n[4]+b.n[5]-a.n[4]-a.n[5]);
   const lm = Math.max(1,...lessons.map(l=>l.n[3]+l.n[4]+l.n[5]+l.n[6]+l.n[1]));
@@ -2209,7 +2211,7 @@ function drawerDropReq(){
    <h2 style="font-size:14px;margin:16px 0 8px">About</h2>
    <div class="chipsel">${dreq.studs.length?dreq.studs.map(x=>`<button class="on" data-act="dreqstu" data-v="${x}">${esc(sname(x))} ✕</button>`).join(''):'<button class="on" disabled>Whole class</button>'}</div>
    <select data-ch="dreqstu" style="margin-top:8px;width:100%"><option value="">Add a student…</option>${Data.members(C.id).filter(x=>!dreq.studs.includes(x)).sort((a,b)=>Data.student(a).last.localeCompare(Data.student(b).last)).map(x=>`<option value="${x}">${esc(sname(x))}</option>`).join('')}</select>
-   <h2 style="font-size:14px;margin:16px 0 8px">Why</h2><div class="chipsel">${REASONS().map(r=>`<button class="${dreq.reason===r?'on':''}" data-act="dreq" data-k="reason" data-v="${r}">${r}</button>`).join('')}</div>
+   <h2 style="font-size:14px;margin:16px 0 8px">Why</h2><div class="chipsel">${REASONS().map(r=>`<button class="${dreq.reason===r?'on':''}" data-act="dreq" data-k="reason" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>
    <textarea data-ch="dreqnote" style="margin-top:12px" placeholder="Anything else (optional)">${esc(dreq.note||'')}</textarea>
    <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn primary" data-act="senddreq">Send request</button></div></div></div>`);
   drawerDropReq.render=render; render();
@@ -2764,7 +2766,8 @@ document.addEventListener('change', e=>{
   else if(k==='admin'){ const set=Data.settings(); Data.saveSettings({admins:e.target.checked?set.admins.concat(st.who):set.admins.filter(x=>x!==st.who)}); }
   else if(k==='th'){ const v=parseFloat(e.target.value); if(!(v>=0)) return; const key=e.target.dataset.k; if(key==='followDays') return Data.saveSettings({followDays:v}); Data.saveSettings({th:Object.assign({},Data.settings().th,{[key]:v})}); }
   else if(k==='optren'){ const key=e.target.dataset.k, list=Data.settings()[key].slice(), i=+e.target.dataset.i, val=e.target.value.trim(); if(!val){ e.target.value=list[i]; return; } const old=list[i]; list[i]=val; const up={[key]:list}; if(key==='outcomes') up.taskOutcomes=(Data.settings().taskOutcomes||[]).map(x=>x===old?val:x); Data.saveSettings(up); toast('Renamed'); }
-  else if(k==='hol'){ const h=(Data.settings().holidays||[]).slice(), i=+e.target.dataset.i; h[i]=Object.assign({},h[i],{[e.target.dataset.k]:e.target.value}); if(h[i].to<h[i].from) h[i].to=h[i].from; Data.saveSettings({holidays:h}); }
+  else if(k==='hol'){ if(e.target.type==='date'&&!(e.target.value>='2000')) return;   // blank, or the year is half typed
+    const h=(Data.settings().holidays||[]).slice(), i=+e.target.dataset.i; h[i]=Object.assign({},h[i],{[e.target.dataset.k]:e.target.value}); if(h[i].to<h[i].from) h[i].to=h[i].from; Data.saveSettings({holidays:h}); }
   else if(k==='ptime'){ const v=e.target.value, p=e.target.dataset.k; if(!/^\d\d:\d\d$/.test(v)){ render(); return; } const m=Object.assign({},Data.settings().periodTimes); m[p]=Object.assign({},m[p],{[e.target.dataset.f]:v}); Data.saveSettings({periodTimes:m}); toast('Saved'); }
   else if(k==='deptsub'){ const sb=e.target.value, d=e.target.dataset.k; if(!sb) return; const m=Object.assign({},Data.settings().subjectDept); if(d===Data.defaultDept(sb)) delete m[sb]; else m[sb]=d; Data.saveSettings({subjectDept:m}); _hv={}; toast(`${Data.subjectName(sb)} is now in ${d}`); }
   else if(k==='subdept'){ const sb=e.target.dataset.k, m=Object.assign({},Data.settings().subjectDept); if(e.target.value===Data.defaultDept(sb)) delete m[sb]; else m[sb]=e.target.value; Data.saveSettings({subjectDept:m}); _hv={}; toast(`${Data.subjectName(sb)} is now in ${e.target.value}`); }
@@ -2792,6 +2795,8 @@ document.addEventListener('change', e=>{
   else return;
   render();
 });
+/* a holiday date left blank goes back to the saved one */
+document.addEventListener('focusout', e=>{ const t=e.target; if(t.dataset&&t.dataset.ch==='hol'&&t.type==='date'){ const h=(Data.settings().holidays||[])[+t.dataset.i]; if(h) t.value=h[t.dataset.k]||h.from; } });
 document.addEventListener('input', e=>{
   const k=e.target.dataset.ch;
   if(k==='note') st.note=e.target.value;
@@ -2869,6 +2874,13 @@ function initLive(){
   setInterval(()=>{ if(!document.hidden) Sync.pull(after); }, 60000);
   window.addEventListener('beforeunload', e=>{ if(Sync.pending()){ e.preventDefault(); e.returnValue=''; } });
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) Sync.pull(after); });
+  /* a page left open overnight still has yesterday's date and lessons: nothing more can be logged on it until it is reloaded */
+  const opened=new Date().toDateString();
+  const newDay = e=>{ if(new Date().toDateString()===opened) return; let n=$('#newday');
+    if(!n){ n=document.createElement('div'); n.id='newday'; n.setAttribute('role','alertdialog'); n.setAttribute('aria-label','A new day'); n.innerHTML=`<div class="panel"><h2>It's a new day</h2>${LIVE.url?`<a class="btn primary" target="_top" href="${esc(LIVE.url)}">Reload</a>`:'Reload the page to carry on.'}</div>`; document.body.append(n); if(LIVE.url) n.querySelector('a').focus(); }
+    if(e&&/click|key/.test(e.type)&&!n.contains(e.target)){ e.preventDefault(); e.stopPropagation(); } };
+  ['click','keydown','change'].forEach(x=>document.addEventListener(x, newDay, true));
+  window.addEventListener('focus', newDay); document.addEventListener('visibilitychange', newDay); setInterval(newDay, 60000);
   /* move the period on as the day goes, unless someone picked one by hand */
   let auto=st.period;
   const periodNow = ()=>{ const t=new Date().toTimeString().slice(0,5), P=['Form',...Data.PERIODS];

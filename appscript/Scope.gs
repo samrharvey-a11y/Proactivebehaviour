@@ -48,10 +48,10 @@ function scopeFor_(me, isAdmin, data, settings, store) {
   return { all: false, me: me, leader: leader, contacts: llYears.length > 0, students: students, classes: classes, vault: vault, own: own };
 }
 
-/** Requests and concerns by id, so a status or reply can follow the record it is about: {id: [coll, record]}. */
+/** Requests, concerns and actions by id, so a status or reply can follow the record it is about: {id: [coll, record]}. */
 function parentMap_(rows) {
   const out = {};
-  rows.forEach(r => { if ((r[0] === 'delegations' || r[0] === 'dropins' || r[0] === 'concerns') && r[2] !== '') try { out[r[1]] = [r[0], JSON.parse(r[2])]; } catch (e) {} });
+  rows.forEach(r => { if (PARENT_COLLS.includes(r[0]) && r[2] !== '') try { out[r[1]] = [r[0], JSON.parse(r[2])]; } catch (e) {} });
   return out;
 }
 
@@ -83,6 +83,7 @@ function view_(r, scope, parents) {
     if (lv === 2) return r; if (lv === 0 || r[0] === 'outcome') return null;
     return r[0] === 'done' ? [r[0], r[1], noNotes_(r[2])] : r;
   }
+  if ((r[0] === 'outcome' || r[0] === 'done') && !scope.all) return null;   // notes on a record that has gone
   if (!REC_COLLS.includes(r[0])) return r;
   let o; try { o = JSON.parse(r[2]); } catch (e) { return null; }
   if (!o || typeof o !== 'object') return r;

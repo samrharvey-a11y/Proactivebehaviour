@@ -1,7 +1,7 @@
 /* The dummy school played as a live one: files as the live flow sends them, night by night, and the page as each person gets it.
    Used by appscript_year_test.js and live_pages_test.js. */
 const fs = require('fs'), path = require('path');
-const { RealDate, env, toCsv, readDD, importFolder, store, books, drive, A, boot } = require('./appscript_harness.js');
+const { RealDate, env, toCsv, readDD, importFolder, store, cache, books, drive, A, boot } = require('./appscript_harness.js');
 require('child_process').execFileSync('python3', [path.join(__dirname, 'make_synergy_fixtures.py'), '/tmp/pbm-fixtures'], { stdio: 'ignore' });
 const EM = JSON.parse(fs.readFileSync('/tmp/pbm-fixtures/emails.json', 'utf8')), OWNER = 'owner@example.org';
 const quiet = f => f(); env.quiet = true;
@@ -43,4 +43,4 @@ function start(to) {
     ['profiles', 'T080', P({ hod: true, dept: 'Maths' })], ['roleOk', 'T080', '{"dept":"Maths","forms":[]}'], ['profiles', 'T012', P({ tutor: true, forms: ['8T012'] })], ['profiles', 'T044', P()]]);
   for (let d = '2026-11-30'; d <= to; d = addD(d, 1)) if (!isWeekend(d)) night(d);
 }
-module.exports = { fs, path, RealDate, env, store, books, drive, A, boot, importFolder, readDD, sid, addD, code_, STUD, EM, OWNER, CODES, LESSONS, flow, at, owner, night, morning, page, quiet, start };
+module.exports = { fs, path, RealDate, env, store, cache, books, drive, A, boot, importFolder, readDD, sid, addD, code_, STUD, EM, OWNER, CODES, LESSONS, flow, at, owner, night, morning, page, quiet, start };

@@ -294,5 +294,8 @@ Errors show in Settings → Data import and as a yellow line for everyone.
 - A Head of a core subject (Maths, English, Science) covers nearly every student, and gets their codes in other subjects too, so "Same in other lessons" works.
 - How long to keep records, backups and the archive is the school's decision; nothing in Archive or an end-of-year copy is deleted by the app.
 - CSV downloads (parent mail merge, student file export) run inside Google's sandboxed frame: test them in the pilot.
+- A page left open overnight asks for a reload the next day, so nothing is logged against yesterday.
+- A holiday with no start date, or longer than 100 days, is ignored.
+- A timetable or staff file that fails its check when uploaded isn't kept. One put straight into the Drive folder is, and stops the nightly import until it is removed.
 - Students who leave drop out of the data the night after Synergy drops them.
 - Size: a year of WeeklyCounts is about 130,000 rows and Lessons about 47,000; one Sheet lasts several years. The page data is about 1 MB.

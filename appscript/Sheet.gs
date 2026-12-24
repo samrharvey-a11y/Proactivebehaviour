@@ -34,10 +34,16 @@ function readObjs_(name) {
 
 /** Replaces a whole tab. Everything is stored as plain text so IDs, dates and codes never change shape. */
 function writeTab_(name, head, rows) {
-  const sh = tab_(name, head);
-  sh.clearContents();
-  const all = [head].concat(rows);
-  writeRows_(sh, 1, all, head.length);
+  replaceRows_(tab_(name, head), 1, [head].concat(rows), head.length);
+}
+
+/** Puts `rows` in place of everything from startRow down. The new rows go in before the leftovers are cleared, so a Google
+    error half way never leaves the tab empty. */
+function replaceRows_(sh, startRow, rows, width) {
+  const last = sh.getLastRow(), cols = sh.getLastColumn(), next = startRow + rows.length;
+  if (rows.length) { writeRows_(sh, startRow, rows, width); SpreadsheetApp.flush(); }   // Google queues writes: make sure they are in
+  if (last >= next) sh.getRange(next, 1, last - next + 1, cols).clearContent();
+  if (cols > width) sh.getRange(startRow, width + 1, Math.max(last, next - 1) - startRow + 1, cols - width).clearContent();
 }
 
 function appendRows_(name, head, rows) {

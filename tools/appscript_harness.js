@@ -86,14 +86,14 @@ const G = {
       if (f === 'yyyy-MM-dd') return `${p.year}-${p.month}-${p.day}`; if (f === 'HH:mm') return `${p.hour}:${p.minute}`; if (f === 'EEE d MMM') return `${p.weekday} ${+p.day} ${tz(d, { month: 'short' }).month}`;
       return `${p.hour}:${p.minute} ${p.weekday} ${+p.day} ${tz(d, { month: 'short' }).month}`; }
   },
-  SpreadsheetApp: { create: n => new Book(n), openById: id => books[id] },
+  SpreadsheetApp: { flush() {}, create: n => new Book(n), openById: id => books[id] },
   DriveApp: { getFolderById: id => { if (!drive.folders[id]) throw new Error('no folder'); return drive.folders[id]; }, getFileById: id => { if (!drive.files[id]) throw new Error('no file'); return drive.files[id]; }, getRootFolder: () => drive.root },
   MimeType: { PLAIN_TEXT: 'text/plain', GOOGLE_SHEETS: 'gsheet', MICROSOFT_EXCEL: 'application/vnd.ms-excel' },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => store[k] == null ? null : store[k], setProperty: (k, v) => { store[k] = String(v); }, setProperties: o => Object.entries(o).forEach(([k, v]) => store[k] = String(v)), deleteProperty: k => delete store[k] }) },
   CacheService: { getScriptCache: () => ({ get: k => cache[k] == null ? null : cache[k], put: (k, v) => { if (String(v).length > 100000) throw new Error('too big'); cache[k] = v; }, putAll: o => Object.entries(o).forEach(([k, v]) => { if (String(v).length > 100000) throw new Error('too big'); cache[k] = v; }), getAll: ks => Object.fromEntries(ks.filter(k => cache[k] != null).map(k => [k, cache[k]])), remove: k => delete cache[k], removeAll: ks => ks.forEach(k => delete cache[k]) }) },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
   Session: { getActiveUser: () => ({ getEmail: () => env.ACTIVE }), getEffectiveUser: () => ({ getEmail: () => 'owner@example.org' }) },
-  ScriptApp: { getProjectTriggers: () => [], deleteTrigger() {}, newTrigger: () => { const o = { timeBased: () => o, everyDays: () => o, atHour: () => o, nearMinute: () => o, inTimezone: () => o, everyMinutes: () => o, create: () => o }; return o; } },
+  ScriptApp: { getService: () => ({ getUrl: () => 'https://school.test/' }), getProjectTriggers: () => [], deleteTrigger() {}, newTrigger: () => { const o = { timeBased: () => o, everyDays: () => o, atHour: () => o, nearMinute: () => o, inTimezone: () => o, everyMinutes: () => o, create: () => o }; return o; } },
   HtmlService: {
     XFrameOptionsMode: { DEFAULT: 0 },
     createTemplateFromFile(n) { const src = fs.readFileSync(path.join(ROOT, 'appscript', n + '.html'), 'utf8'); const t = { evaluate() { const html = src.replace(/<\?!=\s*boot\s*\?>/, t.boot); const o = { setTitle: () => o, addMetaTag: () => o, setXFrameOptionsMode: () => o, getContent: () => html }; return o; } }; return t; },
@@ -102,7 +102,7 @@ const G = {
 };
 vm.createContext(G);
 const code = fs.readdirSync(path.join(ROOT, 'appscript')).filter(f => f.endsWith('.gs')).sort((a, b) => (a === 'Config.gs' ? -1 : b === 'Config.gs' ? 1 : a.localeCompare(b))).map(f => fs.readFileSync(path.join(ROOT, 'appscript', f), 'utf8')).join('\n');
-vm.runInContext(code + '\nthis.__api={matchEmails_,uploadReference,checkReference,applyReference,staffAll_,parseStaffList_,parseEmails_,xlsxToRows_,parseWholeTT_,parseStudentTT_,refKind_,cleanRows_,SETUP,writeTab_,WEEKLY_HEAD,setup,runFirstImport,runImportHistory,nightlyImport,doGet,saveOps,pullChanges,readTab_,buildPayload_,describeSet_,props_,nightlyImport_,importIfNew_,todayImport,rebuildPayload,freeze_,tidyStore_,studentHistory,startNewYear,backupNow,setSecondOwner,importNow,blocks_,pickWeeks_,banner_,readSettings_,scopeFor_};', G);
+vm.runInContext(code + '\nthis.__api={matchEmails_,uploadReference,checkReference,applyReference,staffAll_,parseStaffList_,parseEmails_,xlsxToRows_,parseWholeTT_,parseStudentTT_,refKind_,cleanRows_,SETUP,writeTab_,WEEKLY_HEAD,setup,runFirstImport,runImportHistory,nightlyImport,doGet,saveOps,pullChanges,readTab_,buildPayload_,describeSet_,props_,nightlyImport_,importIfNew_,todayImport,rebuildPayload,freeze_,tidyStore_,studentHistory,startNewYear,backupNow,setSecondOwner,importNow,blocks_,pickWeeks_,banner_,readSettings_,scopeFor_,saveContacts,holidays_};', G);
 const A = G.__api;
 
 const boot = html => { const m = html.match(/window\.PBM_DATA=(.*?);window\.PBM_LIVE=(.*?);<\/script>/s); return m ? { data: JSON.parse(m[1]), live: JSON.parse(m[2]) } : null; };
