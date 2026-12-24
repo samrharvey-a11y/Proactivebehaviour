@@ -66,6 +66,9 @@ function chain(o){ return new Proxy({},{get:(_,k)=>k==='withSuccessHandler'?f=>c
   await from.focus(); await s.keyboard.press('Backspace'); await settle(s); check(hol() === h0 && JSON.parse(h0).from, 'clearing a holiday date saves nothing'); await s.evaluate(() => document.activeElement.blur()); check(await from.inputValue() === JSON.parse(h0).from, 'and the saved date comes back');
   await from.fill('2027-03-01'); await settle(s); check(JSON.parse(hol()).from === '2027-03-01', 'a new date is saved');
 
+  await s.evaluate(() => { window.__was = window.__call; window.__call = async () => '{"err":"signed out"}'; }); for (let i = 0; i < 3; i++) await pull(s); check(/Not updating/.test(await text(s, '#mock')), 'three failed checks in a row are shown');
+  await s.evaluate(() => { window.__call = window.__was; }); await pull(s); check(!/Not updating/.test(await text(s, '#mock')), 'and it clears when they work again');
+
   console.log('Classes with no lessons, and a page left open overnight');
   check(await s.evaluate(() => { const C = Data.allClasses()[0], was = Data.classStats; Data.classStats = c => c === C.id ? null : was(c); drawerClass(C.id); Data.classStats = was; return document.querySelector('#drawer').classList.contains('on') && document.querySelector('#drawer').innerText.includes(C.code); }), 'a class with no lessons yet opens'); await s.evaluate(() => closeDrawer());
   const n0 = A.readTab_('Store').rows.length; await l.evaluate(() => { st.tab = 'students'; render(); }); await l.clock.install({ time: Date.now() + 864e5 });

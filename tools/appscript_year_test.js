@@ -128,6 +128,8 @@ check(as('T031', [['comments', 'CMold', '']]).saved === 1 && !has('Archive', 'CM
   check(m > 1 && A.readTab_('Contacts').rows.length === 1 && c.getLastRow() === 2, '2: a shorter table leaves no old rows behind'); }
 { env.ACTIVE = EM.T057; const up = (name, t) => A.uploadReference({ name, type: 'text/csv', data: Buffer.from(t).toString('base64') }), kept = n => importFolder.list.some(f => f.name === n && !f.trashed), BAD = 'Period Timetable\nMonday,1\n9a/Ma1,ABC\n';
   const u = up('tt.csv', BAD); check(!u.ok && /wasn't kept/.test(u.msg) && !kept('tt.csv') && A.checkReference().ok, '4: a timetable with no lessons is not kept');
-  importFolder.createFile('dropped.csv', BAD); const e = up('emails.txt', fs.readFileSync('/tmp/pbm-fixtures/Staff emails.txt', 'utf8')); check(!e.ok && kept('emails.txt'), '4: a good file is kept when the fault is in another one'); }
+  importFolder.createFile('dropped.csv', BAD); at('2027-12-06T21:30:00Z'); const S0 = JSON.stringify(A.readTab_('Students').rows); STUD.push(Object.assign({}, STUD[0], { student_id: 'S777777' }));
+  night('2027-12-06'); STUD.pop(); check(/no lessons found/.test(store.LAST_IMPORT_ERROR || '') && JSON.stringify(A.readTab_('Students').rows) === S0, '13: a night stopped by a bad timetable leaves the students as they were'); env.ACTIVE = EM.T057;
+  const e = up('emails.txt', fs.readFileSync('/tmp/pbm-fixtures/Staff emails.txt', 'utf8')); check(!e.ok && kept('emails.txt'), '4: a good file is kept when the fault is in another one'); }
 console.log(fails ? fails + ' FAILED' : 'All checks passed');
 process.exit(fails ? 1 : 0);

@@ -184,8 +184,9 @@ function nightlyImport_(manual) {
     const kept = readObjs_('Codes').filter(r => r.date >= keepFrom && r.date < from);
 
     // 3. students, then timetables, class lists, staff and forms from the newest exports
+    const ref = computeReference_(got.students, kept.concat(allCodes));   // stops here, with nothing written, if one of them is wrong
     writeTab_('Students', HEADS.students, toRows_('students', got.students));
-    const ref = buildReference_(got.students, kept.concat(allCodes));
+    writeReference_(ref);
     warnings.push.apply(warnings, ref.warnings);
     if (!readTab_('Staff').rows.some(r => r[4])) warnings.push('the staff list has no emails, so nobody can sign in');
 

@@ -232,7 +232,7 @@ function saveOps(ops) {
   });
   if (ok.some(o => o[0] === 'settings' || o[0] === 'profiles' || o[0] === 'roleOk')) { CacheService.getScriptCache().remove('settings'); dropScopes_(); }
   if (ok.some(o => o[0] === 'staffEdit')) CacheService.getScriptCache().remove('staffEmails');
-  if (ok.some(o => o[0] === 'staffEdit' || o[0] === 'settings' && ['holidays', 'periodTimes'].includes(o[1]))) { try { buildPayload_(); } catch (e) { console.warn(e); } }
+  if (ok.some(o => o[0] === 'staffEdit' || o[0] === 'settings' && ['holidays', 'periodTimes'].includes(o[1]))) { try { withLock_(() => buildPayload_()); } catch (e) { console.warn(e); } }
   return { saved: ok.length, rejected: rejected, back: back };
 }
 function staffName_(id) { const s = staffAll_().find(x => x.staff_id === id); return s ? [s.title || s.first_name, s.last_name].filter(Boolean).join(' ') : ''; }
@@ -401,7 +401,7 @@ function uploadReference(f) {
   const file = folder_().createFile(blob);
   let kind = ''; try { kind = refKind_(readAnyRows_(file)); } catch (e) {}
   if (!kind) { file.setTrashed(true); return { ok: false, msg: f.name + ' doesn\'t look like a timetable, student timetable, staff list or staff emails export, so it wasn\'t kept. Check it has its headings (for example Staff Code and Full Name).', status: importStatus_() }; }
-  const res = checkReference(REF_LABELS[kind] + ' uploaded.');
+  const res = checkReference(REF_LABELS[kind] + ' uploaded. It goes live at the next nightly import, or now with Apply.');
   if (res.ok) return res;
   // left in the folder, a file that fails its check would stop every nightly import. If the check still fails without it, the fault is elsewhere: keep it
   file.setTrashed(true);

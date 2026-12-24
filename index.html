@@ -86,7 +86,6 @@ main{max-width:1440px;margin:0 auto;padding:22px 24px 80px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:16px}
 .panel>h2,.ph h2{font-size:15.5px;margin:0}
 .ph{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.hint{color:var(--muted);font-size:13.5px;margin:2px 0 12px}
 .muted{color:var(--muted)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
@@ -210,7 +209,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 @media print{ body>*:not(#printArea){display:none!important} #printArea{display:block!important;font:12px/1.4 Arial,sans-serif}
   #printArea h1{font-size:20px;margin:0 0 4px} #printArea h2{font-size:13px;font-weight:400;margin:0 0 12px}
   #printArea table{width:100%;border-collapse:collapse} #printArea th,#printArea td{border:1px solid #999;padding:5px 6px;text-align:left;vertical-align:top} #printArea th{background:#eee} }
-.sech{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
 .pdays{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .pdays button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;position:relative;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;min-width:96px;cursor:pointer;font:inherit;text-align:left}
 .pdays button small{font-size:12px;color:var(--muted)} .pdays button.on{border-color:var(--red);background:var(--red-soft)}
@@ -248,8 +246,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .banner{display:flex;gap:12px;align-items:center;background:var(--gold-soft);border:1px solid #ead690;border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:13.5px}
 .empty{padding:26px;text-align:center;color:var(--muted);font-size:14px}
-.grouphead{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--red);margin:8px 0 -2px;display:flex;gap:8px;align-items:center}
-.grouphead span{background:var(--red-soft);border-radius:99px;padding:0 8px;font-size:12px}
 
 /* drawer */
 #scrim{position:fixed;inset:0;background:rgba(20,24,33,.35);opacity:0;pointer-events:none;transition:opacity .15s;z-index:40}
@@ -346,7 +342,7 @@ tr.xrow td{background:#fafbfd;padding:10px 12px 12px}
 .nitem.new{border-left-color:var(--gold);background:#fffaf0} .nitem.click{cursor:pointer} .nitem.click:hover{background:var(--red-soft)}
 .nitem .nok{color:var(--ok);margin-top:3px} .nitem .nbad{color:var(--bad);margin-top:3px}
 .welcome{max-width:760px;margin:30px auto} .welcome .panel{padding:28px 30px}
-.wlogo{width:52px;height:52px;object-fit:contain} .wq{font-size:16px;margin:0 0 12px}
+.wq{font-size:16px;margin:0 0 12px}
 .wgrid{display:flex;flex-direction:column;gap:8px}
 .wrole{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 14px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:left;color:var(--ink)}
 .wrole:hover{border-color:#b9c0cc} .wrole.on{border-color:var(--red);background:var(--red-soft);color:var(--red)}
@@ -376,8 +372,8 @@ tr.xrow td{background:#fafbfd;padding:10px 12px 12px}
   main{padding:14px 12px 96px}
   #toast{bottom:84px;max-width:calc(100vw - 24px)}
   .pagehead{margin-bottom:12px;gap:10px} .pagehead h1{font-size:20px} .pagehead>.sp{display:none}
-  .grid2,.grid3,.plan,.vault,.tgrid{grid-template-columns:minmax(0,1fr)!important}
-  .grid2>*,.grid3>*,.plan>*,.vault>*,.tgrid>*,.stats>*,.cards>*{min-width:0}
+  .grid2,.plan,.vault,.tgrid{grid-template-columns:minmax(0,1fr)!important}
+  .grid2>*,.plan>*,.vault>*,.tgrid>*,.stats>*,.cards>*{min-width:0}
   .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px}
   .holrow input[type=text]{flex-basis:100%!important} .vault .row,.vault .panel{min-width:0} .ventry>.row{flex-wrap:wrap!important}
   .heat td{padding:10px 2px;font-size:13px}
@@ -423,7 +419,7 @@ const Sync = (()=>{
   const ARR = {actions:'id', delegations:'delegation_id', dropins:'request_id', shortlist:'shortlist_id', convos:'conversation_id', concerns:'id', comments:'id', plan:'id', reports:'id', support:'id'};
   const SETS = ['planHide','seen'], ONE = ['contactsInfo'], SKIP = ['contacts'];
   const K = (c,k)=>c+'\u0001'+k;
-  let L = null, synced = new Map(), since = LIVE.storeAt||0, queue = [], sending = [], busy = false, fails = 0;
+  let L = null, synced = new Map(), since = LIVE.storeAt||0, queue = [], sending = [], busy = false, fails = 0, missed = 0;
   function flat(o){ const m=new Map();
     Object.entries(o).forEach(([c,v])=>{ if(SKIP.includes(c)||v==null) return;
       if(ARR[c]) v.forEach(r=>m.set(K(c,String(r[ARR[c]])), JSON.stringify(r)));
@@ -459,10 +455,11 @@ const Sync = (()=>{
       now.forEach((v,k)=>{ if(synced.get(k)!==v){ const [c,key]=k.split('\u0001'); ops.push([c,key,v]); } });
       synced.forEach((v,k)=>{ if(!now.has(k)){ const [c,key]=k.split('\u0001'); ops.push([c,key,'']); } });
       synced=now; if(ops.length){ queue.push(...ops); setTimeout(flush, 0); } },
-    pull(after){ google.script.run.withSuccessHandler(res=>{ if(!res) return; since=res.at;
+    pull(after){ google.script.run.withFailureHandler(()=>{ if(++missed===3){ LIVE.banner='Not updating. Reload the page.'; renderMock(); } })
+      .withSuccessHandler(res=>{ if(!res) return; since=res.at; missed=0;
         const mine=new Set(queue.concat(sending).map(o=>K(o[0],o[1])));
         (res.rows||[]).forEach(([c,k,j])=>{ if(mine.has(K(c,k))) return; put(c,k,j); if(j==='') synced.delete(K(c,k)); else synced.set(K(c,k), SETS.includes(c)?'1':j); });
-        if(res.banner!==undefined) LIVE.banner=res.banner;
+        const b=res.banner||''; if(b!==LIVE.banner){ LIVE.banner=b; renderMock(); }
         if((res.rows||[]).length&&after) after(); }).pullChanges(since); }
   };
   return api;
@@ -521,8 +518,8 @@ const Data = (() => {
     dblRun[o.cls+'|'+o.day+'|'+pr[0]]=pr; dblRun[o.cls+'|'+o.day+'|'+pr[1]]=pr; });
   // an imported row in the second half of a timetabled double belongs to the first period
   const firstOf = (d,p,c)=>{ const r=dblRun[cid(c)+'|'+DAYS[d%5]+'|'+PERIODS[p]]; return r?PI(r[0]):p; };
-  const doubles = {}; let dblCount=0;
-  D.lessons = D.lessons.filter(L=>{ const f=firstOf(L[0],L[1],L[2]); if(f===L[1]) return true; doubles[L[0]+'|'+f+'|'+L[2]]=L[1]; dblCount++; return false; });
+  const doubles = {}; 
+  D.lessons = D.lessons.filter(L=>{ const f=firstOf(L[0],L[1],L[2]); if(f===L[1]) return true; doubles[L[0]+'|'+f+'|'+L[2]]=L[1]; return false; });
   const rawSeen = {};
   D.raw = D.raw.filter(r=>{ const f=firstOf(r[0],r[1],r[2]), k=r[0]+'|'+f+'|'+r[2]+'|'+r[3];
     if(f!==r[1]) r[1]=f;
@@ -657,7 +654,6 @@ const Data = (() => {
     dblStart: (c,day,p)=>{ const r=dblRun[c+'|'+day+'|'+p]; return r?r[0]:p; },
     plabel: (c,day,p)=>{ const r=dblRun[c+'|'+day+'|'+p]; return r?r[0]+'–'+r[1].slice(1):p; },
     isDouble: (c,day,p)=>!!dblRun[c+'|'+day+'|'+p],
-    doublesMerged: ()=>dblCount,
     staffSlot: (t,day,p)=>(byStaffSlot[t+'|'+day+'|'+p]||[])[0]||null, staffSlots: (t,day,p)=>byStaffSlot[t+'|'+day+'|'+p]||[],
     teachersOf: c=>{ const main=(classes[c]||{}).teacher; return [...new Set([main].concat([...(clsStaff[c]||[])]))].filter(Boolean); },
     teaches: (t,c)=>(classes[c]||{}).teacher===t||!!(clsStaff[c]&&clsStaff[c].has(t)),
@@ -1503,7 +1499,6 @@ function elsewhere(c){ // the same students in their other lessons, scaled to th
   const verdict = here>=TH('minCount') && here>=TH('lessonClass')*Math.max(1,eq) ? 'lesson' : here>=TH('minCount') && here<=1.3*Math.max(1,eq) ? 'group' : '';
   return _else[c]={eq:Math.round(eq), here, verdict}; }
 const elseLine = (c,short)=>{ const e=elsewhere(c); return `<span class="muted" style="font-size:12.5px">${short?'about':'Same students elsewhere: about'} ${e.eq}</span>${e.verdict==='lesson'?' <span class="pill red">Mostly this lesson</span>':e.verdict==='group'?' <span class="pill grey">Same in other lessons</span>':''}`; };
-const subjOf = sid=>{ const by={}; Data.classesOf(sid).forEach(k=>{ const n=Data.studentInClass(sid,k), C=Data.cls(k); const v=n[2]+n[3]+n[4]+n[5]; if(v) by[C.subject]=(by[C.subject]||0)+v; }); return Object.entries(by).sort((a,b)=>b[1]-a[1]); };
 function effect(series, iso){ // average warnings a week in the 2 weeks before and after (the week itself left out)
   const w=Data.blockOf(iso); if(w<1) return null; const b=[w-2,w-1].filter(i=>i>=0), a=[w+1,w+2].filter(i=>i<series.length); if(!a.length) return {soon:true};
   const av=ix=>ix.reduce((t,i)=>t+series[i],0)/ix.length, before=av(b), after=av(a); if(!before&&!after) return null;
@@ -1519,7 +1514,6 @@ function interventions(scopeStu){ // every measurable intervention, with its eff
   return out; }
 const effRoll = xs=>{ const m=xs.filter(x=>x.e&&!x.e.soon); const imp=m.filter(x=>x.e.better).length, b=m.reduce((t,x)=>t+x.e.before,0), a=m.reduce((t,x)=>t+x.e.after,0); return {n:xs.length, m:m.length, imp, pct:m.length?Math.round(imp/m.length*100):null, before:m.length?b/m.length:0, after:m.length?a/m.length:0, fall:b?Math.round((b-a)/b*100):0}; };
 const cntD = a=>{ const d=a.nw-a.np; return `<span style="color:${d>0?'var(--bad)':d<0?'var(--ok)':'var(--muted)'};font-weight:600">${d>0?'▲ +':d<0?'▼ ':'• '}${d}</span>`; };
-const chg = (now,before)=>{ const d=now-before; return `<span style="color:${d>0.02?'var(--bad)':d<-0.02?'var(--ok)':'var(--muted)'};font-weight:600">${d>0.02?'▲':d<-0.02?'▼':'•'} ${d>0?'+':''}${fmt1(d)}</span>`; };
 const isWatch = x=>x.nocmp?x.neg>=TH('watchNeg')+TH('watchChange'):x.change>=TH('watchChange')&&x.neg>=TH('watchNeg');   // nothing to compare with yet: a high count alone
 /* The same question asked of students (or classes) with about as many warnings beforehand and none of these interventions:
    high weeks tend to be followed by calmer ones anyway, so a fall only counts for something if it beats theirs. */
@@ -2142,10 +2136,9 @@ function drawerTeacher(t){
 
 const REG_TASK = 'Update lesson codes on your registers';
 const reminded = t=>Data.delegations().filter(d=>d.to_staff_id===t&&d.task===REG_TASK).sort((a,b)=>b.created.localeCompare(a.created))[0];
-const TH_DEF = {nowWatch:3, didMin:10, declSlope:0.1, declRel:10, minCount:5, seriousN:3, watchChange:2, watchNeg:3, notEntered:60, planBar:1.25, planMeet:3, planHod:5, regDays:2, tutorBehind:50, tutorBehindDay:3, formLimit:5, dropExpire:1, seriousPer:1.5, followDays:4, highBar:1.25, highWeeks:3, checkIn:1.5, checkInSerious:1.8, anaRows:12, behindMin:3, lessonClass:2, repeatRem:2, toiletN:5};
+const TH_DEF = {nowWatch:3, didMin:10, declSlope:0.1, declRel:10, minCount:5, seriousN:3, watchChange:2, watchNeg:3, notEntered:60, planBar:1.25, planMeet:3, planHod:5, regDays:2, tutorBehind:50, tutorBehindDay:3, formLimit:5, dropExpire:1, followDays:4, highBar:1.25, highWeeks:3, checkIn:1.5, checkInSerious:1.8, anaRows:12, behindMin:3, lessonClass:2, repeatRem:2, toiletN:5};
 const TASKS_DEF = ['Add details about this','Call home about recent warnings','Restorative conversation before next lesson','Check in at start of next lesson','Positive call home to recognise improvement','Set department detention','Change seating plan'];
 const HOD_TASKS_DEF = ['Speak to the class teacher','Put on subject report','Department detention','Observe the lesson','Consider a set or class move','Department call home'];
-const isHoD = t=>allHoDs().some(T=>T.id===t);
 const tasksFor = asHod=>asHod?Data.settings().hodTasks:Data.settings().teacherTasks;
 let dlg = {};
 function drawerDelegate(s, c, ref, note){
